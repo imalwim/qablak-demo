@@ -68,10 +68,38 @@ const App = (() => {
     send: ic('<path d="M3 11.5 20.5 4 13 21l-2.2-7.3z"/>', true),
     msg: ic('<path d="M4 5h16v11H9l-5 4z"/>'),
     house: ic('<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-6h5v6"/>'),
+    spark: ic('<path d="M12 2.5l2 5.6 5.5 1.9-5.5 1.9-2 5.6-2-5.6L4.5 10l5.5-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', true),
+    wifi: ic('<path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.6 12.6a9.4 9.4 0 0 1 12.8 0"/><path d="M8.8 16a4.8 4.8 0 0 1 6.4 0"/><circle cx="12" cy="19.3" r="1.3" fill="currentColor" stroke="none"/>'),
+    plan: ic('<rect x="3" y="3" width="18" height="18" rx="2.2"/><path d="M3 12.5h7.5V21M10.5 12.5V3M14.5 3v6.5H21M14.5 14H21"/>'),
+    upload: ic('<path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15.5V20h16v-4.5"/>'),
+    close: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+    chev: ic('<path d="M9.5 6l6 6-6 6"/>'),
   };
-  const LOGO = (dark) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${dark ? '#14202E' : '#F3C32B'}"/><circle cx="20" cy="20" r="10.5" fill="#fff" stroke="${dark ? '#F3C32B' : '#14202E'}" stroke-width="3.2"/><circle cx="20" cy="20" r="3.8" fill="#EE7C1A"/></svg>`;
-  const FACE = '<svg class="face" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#F3C32B"/><circle cx="14" cy="14" r="7.5" fill="#fff" stroke="#14202E" stroke-width="2.4"/><circle cx="14" cy="14" r="2.8" fill="#EE7C1A"/></svg>';
-  const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="60" y="58" text-anchor="middle" font-family="${L() === 'ar' ? 'Noto Kufi Arabic' : 'Barlow Condensed'}" font-weight="700" font-size="${L() === 'ar' ? 19 : 21}" fill="currentColor">${T('stamp')}</text><text x="60" y="80" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="14" fill="currentColor">${esc(S.today)}</text></svg>`;
+  // ---------- Brand: «قبلك» in square Kufic, every cell a fiber port, the dot of the ب the one that lights ----------
+  const NIGHT = '#101C3D';
+  const LIGHT = '#FFC233';
+  const GYPSUM = '#F3F5F8';
+  const cellsOf = (rows) => { const o = []; rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') o.push([r, c, ch]); })); return o; };
+  const WORD = cellsOf(['....#......', '....#......', '###.#...#.#', '#...#......', '#...#.#.###', '#...#.#.#.#', '###########', '...........', '......*....']);
+  const BA = cellsOf(['#...#', '#...#', '#####', '.....', '..*..']);
+  const MARK = (v = 'night', cls = 'mark') => {
+    const pal = { night: [NIGHT, GYPSUM, LIGHT], light: [LIGHT, NIGHT, '#FFFFFF'], bare: [null, 'currentColor', LIGHT] }[v];
+    const cell = 40 / 9; const ox = (40 - 5 * cell) / 2; const oy = ox - cell * 0.2; const gp = cell * 0.16; const sz = cell - gp; const rr = cell * 0.24;
+    return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${pal[0] ? `<rect width="40" height="40" rx="9.6" fill="${pal[0]}"/>` : ''}${BA.map(([r, c, ch]) => `<rect x="${(ox + c * cell + gp / 2).toFixed(2)}" y="${(oy + r * cell + gp / 2).toFixed(2)}" width="${sz.toFixed(2)}" height="${sz.toFixed(2)}" rx="${rr.toFixed(2)}" fill="${ch === '*' ? pal[2] : pal[1]}"/>`).join('')}</svg>`;
+  };
+  const LOGO = () => MARK('night');
+  const FACE = MARK('night', 'face');
+  // Tiles in reading order (right to left, top to bottom) so the word lights up the way it is read
+  function kuficTiles(x0, y0, cell, gap) {
+    const order = WORD.filter((w) => w[2] !== '*').sort((a, b) => (b[1] - a[1]) || (a[0] - b[0]));
+    const sz = cell - gap;
+    const tiles = order.map(([r, c], i) => `<rect class="tl" style="--i:${i}" x="${x0 + c * cell + gap / 2}" y="${y0 + r * cell + gap / 2}" width="${sz}" height="${sz}" rx="${(cell * 0.2).toFixed(1)}"/>`).join('');
+    const [dr, dc] = WORD.find((w) => w[2] === '*');
+    const dx = x0 + dc * cell + gap / 2;
+    const dy = y0 + dr * cell + gap / 2;
+    return { tiles, dot: `<circle class="kglow" cx="${dx + sz / 2}" cy="${dy + sz / 2}" r="${cell * 1.5}" fill="url(#kglow)"/><rect class="kdot" x="${dx}" y="${dy}" width="${sz}" height="${sz}" rx="${(cell * 0.2).toFixed(1)}"/>`, cx: dx + sz / 2, cy: dy + sz / 2, n: order.length };
+  }
+  const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="60" y="58" text-anchor="middle" font-family="Reem Kufi, Readex Pro, sans-serif" font-weight="700" font-size="${L() === 'ar' ? 20 : 17}" fill="currentColor">${T('stamp')}</text><text x="60" y="80" text-anchor="middle" font-family="Readex Pro, sans-serif" font-weight="600" font-size="13" fill="currentColor">${esc(S.today)}</text></svg>`;
 
   // ---------- Small pieces ----------
   function toast(msg, ok) {
@@ -109,7 +137,7 @@ const App = (() => {
     const n = q.getModuleCount();
     let d = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 2} ${r + 2}h1v1h-1z`;
-    return `<svg viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#14202E"/></svg>`;
+    return `<svg viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#101C3D"/></svg>`;
   }
   function shareUrl(view) {
     let base = ARTIFACT_URL.startsWith('https://') ? ARTIFACT_URL : '';
@@ -169,41 +197,111 @@ const App = (() => {
     const screens = st.peers.length > 1 ? `${comma()}${plural('nScreens', st.peers.length)}` : '';
     el.textContent = st.mode === 'shared' ? `${t('syncShared')}${screens}` : st.mode === 'local' ? `${t('syncLocal')}${screens}` : t('syncStarting');
   }
+  // ---------- The hero scene: the wordmark, a fiber line, and the building whose flat lights up ----------
+  // viewBox 1200 x 480. The word sits right (where Arabic starts), the building left; the light runs from the ب's dot.
+  const SC = { ground: 452, floorH: 84, kx: 760, ky: 30, cell: 36, gap: 5 };
+  function winOf(u) {
+    const top = SC.ground - u.floor * SC.floorH;
+    const right = u.number % 2 === 1;
+    return { x: right ? 288 : 136, y: top + 22, w: 96, h: 42, top };
+  }
+  function fiberD(u, k) {
+    const w = winOf(u);
+    const by = w.top + 74;
+    const cx = w.x + w.w / 2;
+    const head = `M${k.cx} ${k.cy + 14} V416 Q${k.cx} 440 ${k.cx - 24} 440 H590 M538 440`;
+    // Ground floor: the street line runs straight under the window
+    if (u.floor === 1) return `${head} H${cx + 12} Q${cx} 440 ${cx} ${w.y + w.h}`;
+    return `${head} H452 Q436 440 436 424 V${by + 14} Q436 ${by} 422 ${by} H${cx + 12} Q${cx} ${by} ${cx} ${by - 10}`;
+  }
+  function fiberG(u, k) {
+    const d = fiberD(u, k);
+    return `<path class="fib-base" d="${d}"/><path class="fib" d="${d}" pathLength="1"/><circle class="fib-pulse" r="6"><animateMotion dur="2.8s" begin="3.9s" repeatCount="indefinite" path="${d}"/></circle>`;
+  }
+  function heroScene(targetUnit) {
+    const k = kuficTiles(SC.kx, SC.ky, SC.cell, SC.gap);
+    const u = S.units.find((x) => x.id === targetUnit) || S.units[5];
+    const floors = [1, 2, 3].map((f) => `<line class="slab" x1="100" y1="${SC.ground - f * SC.floorH}" x2="420" y2="${SC.ground - f * SC.floorH}"/>`).join('');
+    const wins = S.units.map((x) => { const w = winOf(x); return `<g class="win" data-u="${x.id}"><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" rx="5"/><line x1="${w.x + w.w / 2}" y1="${w.y + 4}" x2="${w.x + w.w / 2}" y2="${w.y + w.h - 4}"/></g>`; }).join('');
+    const branches = [1, 2, 3, 4].map((f) => { const by = SC.ground - f * SC.floorH + 74; return `<path class="branch" d="M436 ${by} H420"/>`; }).join('');
+    return `<svg class="scene" viewBox="0 0 1200 480" role="img" aria-label="${T('sceneLabel')}">
+      <defs><radialGradient id="kglow"><stop offset="0" stop-color="${LIGHT}" stop-opacity=".75"/><stop offset=".45" stop-color="${LIGHT}" stop-opacity=".22"/><stop offset="1" stop-color="${LIGHT}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22336A"/><stop offset="1" stop-color="#1A2858"/></linearGradient></defs>
+      <line class="ground" x1="30" y1="${SC.ground}" x2="1170" y2="${SC.ground}"/>
+      <rect class="bld-body" x="100" y="${SC.ground - 4 * SC.floorH - 18}" width="320" height="${4 * SC.floorH + 18}" rx="6" fill="url(#bldg)"/>
+      <rect class="bld-cap" x="90" y="${SC.ground - 4 * SC.floorH - 26}" width="340" height="12" rx="4"/>
+      ${floors}${wins}
+      <path class="riser" d="M436 ${SC.ground} V${SC.ground - 4 * SC.floorH + 60}"/>${branches}
+      <g class="fiber" data-u="${u.id}">${fiberG(u, k)}</g>
+      <g class="cab"><rect x="538" y="392" width="52" height="60" rx="7"/><circle cx="552" cy="410" r="3.4"/><circle cx="564" cy="410" r="3.4"/><circle cx="576" cy="410" r="3.4"/><line x1="548" y1="428" x2="580" y2="428"/></g>
+      <g class="kufic">${k.tiles}</g>${k.dot}
+    </svg>`;
+  }
+  function updateScene(box, c) {
+    const svg = box.querySelector('svg.scene');
+    if (!svg) return;
+    const target = c ? c.unitId : S.selectedUnit;
+    const g = svg.querySelector('g.fiber');
+    if (g.dataset.u !== target) {
+      const u = S.units.find((x) => x.id === target);
+      const k = kuficTiles(SC.kx, SC.ky, SC.cell, SC.gap);
+      g.dataset.u = target;
+      g.innerHTML = fiberG(u, k);
+      svg.classList.remove('again');
+      void svg.getBoundingClientRect();
+      svg.classList.add('again');
+    }
+    svg.querySelectorAll('.win').forEach((w) => {
+      const u = S.units.find((x) => x.id === w.dataset.u);
+      const p = S.ports[u.portId];
+      const st = p.status === 'active' ? 'on' : p.status === 'held' ? 'ghost' : p.status === 'reserved' ? 'res' : 'off';
+      const isT = u.id === target;
+      w.setAttribute('class', `win ${st}${isT ? ' target' : ''}${isT && c && c.status === 'online' ? ' live' : ''}`);
+    });
+  }
+
   const Hub = {
     mount(el) {
+      const c0 = latestCase();
       el.innerHTML = `<div class="hub">
         <header class="hub-top">
-          <a class="brand" href="#hub">${LOGO(true)}<span class="wm">Qablak</span><span class="wm-ar">قبلك</span></a>
+          <a class="brand" href="#hub">${MARK('light')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a>
           <div class="hub-ctrl">
             <label class="pick"><span>${T('scenario')}</span><select id="h-scn">${scenarioOptions(S.selectedUnit)}</select></label>
             ${langSeg()}
             <button type="button" class="btn line sm" id="h-reset">${I.refresh}${T('reset')}</button>
           </div>
         </header>
-        <section class="hub-head">
-          <h1>${T('hubTitle')}</h1>
-          <p class="hub-lead">${T('hubLead')}</p>
-          <p class="hub-pick">${T('hubPick')}</p>
-        </section>
-        <section class="route" aria-label="${T('hubTitle')}">
-          <div class="cable" aria-hidden="true"><span class="pulse"></span></div>
-          <ol class="stations">${STATIONS.map((s) => `
-            <li class="station" data-app="${s.app}">
-              <span class="plug" aria-hidden="true"><i></i></span>
-              <div class="st-card">
-                <div class="st-meta"><span class="dev">${I[s.dev]}${T(s.dev === 'phone' ? 'onPhone' : 'onLaptop')}</span><span class="st-live">${T('notOpen')}</span></div>
-                <h2>${T(s.name)}</h2>
-                <p>${T(s.who)}</p>
-                <div class="st-act">${s.dev === 'phone' && shareUrl(s.app)
-                  ? `<div class="qr">${qrSvg(shareUrl(s.app))}</div><div class="qr-side"><span>${T('scanWithPhone')}</span><a class="st-go" href="#${s.app}">${T('openHere')}</a></div>`
-                  : `<a class="btn ink st-go" href="#${s.app}">${T('open')}</a>`}</div>
-              </div>
-            </li>`).join('')}</ol>
+        <section class="hero">
+          <div class="hero-art" id="h-art">${heroScene(c0 ? c0.unitId : S.selectedUnit)}</div>
+          <div class="hero-copy">
+            <h1>${T('heroTitle')}</h1>
+            <div class="hero-side">
+              <p class="hero-lead">${T('heroLead')}</p>
+              <div class="hero-cta"><a class="btn light lg" href="#ejar">${I.house}${T('heroStart')}</a><a class="btn line lg" href="#stage">${I.grid}${T('stageView')}</a></div>
+            </div>
+          </div>
         </section>
         <section class="hub-live" id="h-live" aria-live="polite"></section>
-        <div class="hub-spacer"></div>
+        <section class="route-wrap">
+          <div class="route-h"><h2>${T('hubTitle')}</h2><p class="hub-lead">${T('hubLead')}</p><p class="hub-pick">${T('hubPick')}</p></div>
+          <div class="route">
+            <div class="cable" aria-hidden="true"><span class="pulse"></span></div>
+            <ol class="stations">${STATIONS.map((st) => `
+              <li class="station" data-app="${st.app}">
+                <span class="plug" aria-hidden="true"><i></i></span>
+                <div class="st-card">
+                  <div class="st-meta"><span class="dev">${I[st.dev]}${T(st.dev === 'phone' ? 'onPhone' : 'onLaptop')}</span><span class="st-live">${T('notOpen')}</span></div>
+                  <h3>${T(st.name)}</h3>
+                  <p>${T(st.who)}</p>
+                  <div class="st-act">${st.dev === 'phone' && shareUrl(st.app)
+                    ? `<div class="qr">${qrSvg(shareUrl(st.app))}</div><div class="qr-side"><span>${T('scanWithPhone')}</span><a class="st-go" href="#${st.app}">${T('openHere')}</a></div>`
+                    : `<a class="btn light st-go" href="#${st.app}">${T('open')}</a>`}</div>
+                </div>
+              </li>`).join('')}</ol>
+          </div>
+        </section>
         <footer class="hub-foot">
-          <a class="btn line sm" href="#stage">${I.grid}${T('stageView')}</a>
           <span class="sync" id="h-sync"></span>
           <span class="hub-stat" id="h-stat"></span>
         </footer>
@@ -222,8 +320,9 @@ const App = (() => {
         li.querySelector('.st-live').textContent = on ? t('liveNow') : t('notOpen');
       });
       syncChip(el.querySelector('#h-sync'));
-      // The request in flight, live: who, where it is now, and how fast the port was released
       const c = latestCase();
+      updateScene(el.querySelector('#h-art'), c);
+      // The request in flight, live: who, where it is now, and how fast the port was released
       const live = el.querySelector('#h-live');
       if (!c) live.innerHTML = `<p class="hl-empty">${T('hubEmpty')}</p>`;
       else {
@@ -233,7 +332,7 @@ const App = (() => {
           <div class="hl-now"><b>${esc(h.head)}</b><span class="hl-dots">${c.steps.map((s) => `<i class="${esc(s.status)}" title="${P(s.label)}"></i>`).join('')}</span></div>
           <div class="hl-time"><span>${T('kpiRelease')}</span><b>${c.portReleasedAt ? esc(fmtDur(new Date(c.portReleasedAt) - new Date(c.createdAt))) : '–'}</b></div>`;
       }
-      const waiting = S.cases.filter((c) => c.landlordApproval === 'pending').length;
+      const waiting = S.cases.filter((x) => x.landlordApproval === 'pending').length;
       el.querySelector('#h-stat').textContent = S.cases.length ? t('statLine', { cases: plural('nCases', S.cases.length), waiting: plural('nWaiting', waiting) }) : '';
     },
   };
@@ -341,6 +440,7 @@ const App = (() => {
   const fiberBoxHtml = () => `
     <div class="fiber-box" id="e-fiber">
       <p>${T('readyBody')}</p>
+      <p class="fb-plan">${I.wifi}<span>${T('fiberUses')}</span></p>
       <label class="check"><input type="checkbox" id="e-consent"${EJ.consent ? ' checked' : ''}><span>${T('consent')}</span></label>
       <button type="button" class="btn blue" id="e-nafath"${EJ.consent ? '' : ' disabled'}>${I.shield}${T('approveNafath')}</button>
     </div>`;
@@ -432,6 +532,9 @@ const App = (() => {
             <div><dt>${T('property')}</dt><dd>${P(unit.label)}${comma()}${P(S.building.name)}</dd></div>
             <div><dt>${T('starts')}</dt><dd>${esc(fmtDate(lease.start))}</dd></div>
             <div><dt>${T('ends')}</dt><dd>${esc(fmtDate(lease.end, { day: 'numeric', month: 'long', year: 'numeric' }))}</dd></div>
+            <div><dt>${T('unitType')}</dt><dd>${T('unitTypeValue', { floor: unit.floor })}</dd></div>
+            <div class="wide"><dt>${T('roomsLbl')}</dt><dd>${esc(Planner.ejarRooms(unit.layout, L()).join(comma()))}</dd></div>
+            <div><dt>${T('acsLbl')}</dt><dd>${T('acsValue', { n: (Planner.EJAR[unit.layout] || Planner.EJAR.A).acs })}</dd></div>
           </dl>${stamp()}`;
       }
       for (const id of ['#e-elec', '#e-water']) {
@@ -459,41 +562,679 @@ const App = (() => {
   };
 
   // ================= TENANT APP =================
-  const TN = { pending: null, lastKey: '', lastCount: 0 };
+  // ================= HOME PLAN: the flat, its Wi-Fi coverage, and the speed that suits the household =================
+  const RAMP = [[-80, [229, 72, 77]], [-71, [255, 176, 32]], [-64, [183, 216, 75]], [-56, [22, 178, 110]]];
+  function ramp(v) {
+    if (v <= RAMP[0][0]) return RAMP[0][1];
+    for (let i = 1; i < RAMP.length; i++) {
+      if (v <= RAMP[i][0]) {
+        const [a, ca] = RAMP[i - 1];
+        const [b, cb] = RAMP[i];
+        const k = (v - a) / (b - a);
+        return ca.map((x, j) => Math.round(x + (cb[j] - x) * k));
+      }
+    }
+    return RAMP[RAMP.length - 1][1];
+  }
+  const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+  // Draws the plan: rooms, heatmap, walls, cable from the fiber point, labels, the router and the mesh point
+  function drawPlan(cv, m, st) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = st.width || cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 320;
+    const pad = st.compact ? 10 : 14;
+    const s = (cssW - pad * 2) / m.W;
+    const cssH = Math.round(m.H * s + pad * 2);
+    if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
+      cv.width = Math.round(cssW * dpr);
+      cv.height = Math.round(cssH * dpr);
+    }
+    cv.style.height = `${cssH}px`;
+    if (st.width) cv.style.width = `${cssW}px`;
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cssW, cssH);
+    const X = (x) => pad + x * s;
+    const Y = (y) => pad + y * s;
+    const roomsPath = () => { g.beginPath(); for (const r of m.rooms) g.rect(X(r.x), Y(r.y), r.w * s, r.h * s); };
+    g.fillStyle = '#FFFFFF';
+    roomsPath();
+    g.fill();
+    if (st.f) {
+      const off = document.createElement('canvas');
+      off.width = m.hc;
+      off.height = m.hr;
+      const og = off.getContext('2d');
+      const img = og.createImageData(m.hc, m.hr);
+      for (let k = 0; k < m.hc * m.hr; k++) {
+        if (m.inside[k] < 0) continue;
+        const [r, gg, b] = ramp(st.f[k]);
+        img.data[k * 4] = r; img.data[k * 4 + 1] = gg; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 150;
+      }
+      og.putImageData(img, 0, 0);
+      g.save();
+      roomsPath();
+      g.clip();
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      if ('filter' in g) g.filter = `blur(${Math.max(2, s * 0.22).toFixed(1)}px)`;
+      g.drawImage(off, X(0), Y(0), m.W * s, m.H * s);
+      if ('filter' in g) g.filter = 'none';
+      g.restore();
+    }
+    // cable from the fiber point to the router, along the walls
+    const router = (st.aps || []).find((a) => a.k === 'router');
+    if (router && !st.compact) {
+      g.save();
+      g.strokeStyle = '#B07C00';
+      g.lineWidth = 2;
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      g.moveTo(X(m.outlet.x), Y(m.outlet.y));
+      g.lineTo(X(router.x), Y(m.outlet.y));
+      g.lineTo(X(router.x), Y(router.y));
+      g.stroke();
+      g.restore();
+    }
+    // walls
+    g.strokeStyle = NIGHT;
+    g.lineCap = 'square';
+    for (const w of m.segs) {
+      g.lineWidth = w.ext ? (st.compact ? 2.6 : 3.4) : (st.compact ? 1.5 : 2);
+      g.beginPath();
+      if (w.h) { g.moveTo(X(w.a), Y(w.c)); g.lineTo(X(w.b), Y(w.c)); } else { g.moveTo(X(w.c), Y(w.a)); g.lineTo(X(w.c), Y(w.b)); }
+      g.stroke();
+    }
+    if (m.front) {
+      const [x1, y1, x2] = m.front;
+      g.strokeStyle = '#FFFFFF';
+      g.lineWidth = 5;
+      g.beginPath(); g.moveTo(X(x1) + 1, Y(y1)); g.lineTo(X(x2) - 1, Y(y1)); g.stroke();
+      g.strokeStyle = NIGHT;
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(X(x1), Y(y1), (x2 - x1) * s, -Math.PI / 2, 0); g.stroke();
+    }
+    // room labels
+    const lang = st.lang || 'ar';
+    g.direction = lang === 'ar' ? 'rtl' : 'ltr';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `600 ${st.compact ? 9.5 : 11}px "Readex Pro", system-ui, sans-serif`;
+    g.lineJoin = 'round';
+    m.rooms.forEach((r) => {
+      if (r.w * s < 30 || r.h * s < 18) return;
+      const label = Planner.roomName(r, lang, false);
+      if (g.measureText(label).width > r.w * s - 8) return;
+      const cx = X(r.x + r.w / 2);
+      const cy = Y(r.y + r.h / 2);
+      g.lineWidth = 3.5;
+      g.strokeStyle = 'rgba(255,255,255,.85)';
+      g.strokeText(label, cx, cy);
+      g.fillStyle = '#3B4660';
+      g.fillText(label, cx, cy);
+    });
+    // search trail
+    if (st.scan) {
+      for (const p of st.scan) {
+        const [r, gg, b] = ramp(-78 + p.v * 24);
+        g.fillStyle = `rgba(${r},${gg},${b},.95)`;
+        g.beginPath(); g.arc(X(p.x), Y(p.y), st.compact ? 1.6 : 2.2, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // the fiber point: the brand's ب with its lit dot
+    const ox = X(m.outlet.x); const oy = Y(m.outlet.y);
+    const os = st.compact ? 14 : 18;
+    g.fillStyle = NIGHT;
+    g.beginPath(); g.roundRect ? g.roundRect(ox - os / 2, oy - os / 2, os, os, 4) : g.rect(ox - os / 2, oy - os / 2, os, os); g.fill();
+    g.fillStyle = LIGHT;
+    g.beginPath(); g.arc(ox, oy + os * 0.12, os * 0.18, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = GYPSUM; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(ox - os * 0.28, oy - os * 0.28); g.lineTo(ox - os * 0.28, oy - os * 0.05); g.lineTo(ox + os * 0.28, oy - os * 0.05); g.lineTo(ox + os * 0.28, oy - os * 0.28); g.stroke();
+    // access points
+    for (const a of st.aps || []) {
+      const ax = X(a.x); const ay = Y(a.y);
+      const r = a.k === 'router' ? (st.compact ? 9 : 13) : (st.compact ? 8 : 11);
+      if (!st.compact) {
+        g.fillStyle = a.k === 'router' ? 'rgba(255,194,51,.28)' : 'rgba(16,28,61,.14)';
+        g.beginPath(); g.arc(ax, ay, r + 9, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = a.k === 'router' ? LIGHT : '#FFFFFF';
+      g.strokeStyle = NIGHT;
+      g.lineWidth = 2.2;
+      g.beginPath(); g.arc(ax, ay, r, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = NIGHT;
+      g.lineWidth = 1.7;
+      g.lineCap = 'round';
+      for (const rr of [r * 0.62, r * 0.36]) { g.beginPath(); g.arc(ax, ay + r * 0.32, rr, -Math.PI * 0.78, -Math.PI * 0.22); g.stroke(); }
+      g.fillStyle = NIGHT;
+      g.beginPath(); g.arc(ax, ay + r * 0.32, 1.6, 0, Math.PI * 2); g.fill();
+      g.lineCap = 'square';
+    }
+    return { s, pad, cssW, cssH };
+  }
+
+  function planSheetHtml() {
+    return `<section class="sheet" id="t-plan" hidden role="dialog" aria-modal="true" aria-labelledby="pl-t">
+      <header class="sheet-h">
+        <span class="sheet-ic">${I.wifi}</span>
+        <div class="sheet-t"><b id="pl-t">${T('planTitle')}</b><span id="pl-where"></span></div>
+        <button type="button" class="icon-btn" id="pl-close" aria-label="${T('close')}">${I.close}</button>
+      </header>
+      <div class="sheet-body">
+        <p class="pl-src" id="pl-src"></p>
+        <div class="pl-stage"><canvas id="pl-cv" role="img" aria-label="${T('planCanvas')}"></canvas><span class="pl-hint" id="pl-hint">${T('planHint')}</span></div>
+        <ul class="pl-legend"><li><i class="g"></i>${T('sigGreat')}</li><li><i class="o"></i>${T('sigOk')}</li><li><i class="w"></i>${T('sigWeak')}</li><li><i class="f"></i>${T('sigFiber')}</li></ul>
+        <div class="pl-stats">
+          <div class="cov"><b id="pl-cov">–</b><span>${T('statCov')}</span></div>
+          <div><b id="pl-cab">–</b><span>${T('statCable')}</span></div>
+          <div><b id="pl-wal">–</b><span>${T('statWalls')}</span></div>
+        </div>
+        <p class="pl-why" id="pl-why"></p>
+        <div class="pl-act"><button type="button" class="btn light" id="pl-best">${I.spark}${T('planBest')}</button><button type="button" class="btn ink" id="pl-send">${I.send}${T('planSend')}</button></div>
+        <p class="pl-sent" id="pl-sent" hidden></p>
+        <section class="pl-sec">
+          <h3>${T('speedTitle')}</h3>
+          <p class="pl-note">${T('speedNote')}</p>
+          <div class="pl-q"><span>${T('qPeople')}</span><div class="pills" id="pl-people">${Planner.PEOPLE.map((n) => `<button type="button" data-p="${n}">${T(`people${n}`)}</button>`).join('')}</div></div>
+          <div class="pl-q"><span>${T('qUses')}</span><div class="pills wrap" id="pl-uses">${Planner.USES.map((u) => `<button type="button" data-u="${u}" aria-pressed="false">${T(`use_${u}`)}</button>`).join('')}</div></div>
+          <div class="tier" id="pl-tier"></div>
+        </section>
+        <section class="pl-sec pl-up" id="pl-up" hidden>
+          <h3>${T('upTitle')}</h3>
+          <p class="pl-note">${T('upBody')}</p>
+          <label class="btn ghost" id="pl-up-btn">${I.upload}<span id="pl-up-t">${T('upBtn')}</span><input type="file" accept="image/*" id="pl-file" hidden></label>
+        </section>
+      </div>
+    </section>`;
+  }
+
+  const PLN = {
+    el: null, isOpen: false, caseId: null, mkey: '', m: null, pl: null, router: null, mesh: null, f: null, sc: null, scan: null,
+    anim: false, drag: null, geo: null, lastRemote: '', shownCov: null, hh: null, uploading: false,
+    model(c) { return Engine.homeModel(S, c); },
+    sheet(el) { return el.querySelector('#t-plan'); },
+    bind(el) {
+      const sh = this.sheet(el);
+      if (!sh) return;
+      sh.querySelector('#pl-close').addEventListener('click', () => this.close(el));
+      sh.querySelector('#pl-best').addEventListener('click', () => this.best(el));
+      sh.querySelector('#pl-send').addEventListener('click', (e) => {
+        const c = latestCase();
+        if (!c) return;
+        this.push(c);
+        Sync.dispatch({ type: 'plan_send', caseId: c.id });
+        e.currentTarget.disabled = true;
+        toast(t('planSentToast'), true);
+      });
+      sh.querySelectorAll('#pl-people button').forEach((b) => b.addEventListener('click', () => this.setHousehold(el, { people: Number(b.dataset.p) })));
+      sh.querySelectorAll('#pl-uses button').forEach((b) => b.addEventListener('click', () => {
+        const cur = this.household();
+        const uses = new Set(cur.uses);
+        if (uses.has(b.dataset.u)) uses.delete(b.dataset.u); else uses.add(b.dataset.u);
+        this.setHousehold(el, { uses: [...uses] });
+      }));
+      sh.querySelector('#pl-file').addEventListener('change', (e) => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) this.upload(el, file); });
+      const cv = sh.querySelector('#pl-cv');
+      const toPlan = (ev) => {
+        const r = cv.getBoundingClientRect();
+        return { x: (ev.clientX - r.left - this.geo.pad) / this.geo.s, y: (ev.clientY - r.top - this.geo.pad) / this.geo.s };
+      };
+      cv.addEventListener('pointerdown', (ev) => {
+        if (!this.m || !this.geo || this.anim) return;
+        const p = toPlan(ev);
+        const near = (a) => a && Math.hypot(a.x - p.x, a.y - p.y) < Math.max(1, 26 / this.geo.s);
+        const k = near(this.router) ? 'router' : near(this.mesh) ? 'mesh' : null;
+        if (!k) return;
+        this.drag = k;
+        cv.setPointerCapture(ev.pointerId);
+        sh.querySelector('#pl-hint').classList.add('gone');
+        ev.preventDefault();
+      });
+      cv.addEventListener('pointermove', (ev) => {
+        if (!this.drag) return;
+        const p = toPlan(ev);
+        const q = Planner.clampInside(this.m, p.x, p.y);
+        this[this.drag] = q;
+        if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = null; this.compute(); this.draw(el); this.stats(el, false); });
+      });
+      const end = () => {
+        if (!this.drag) return;
+        this.drag = null;
+        const c = latestCase();
+        if (c) this.push(c);
+      };
+      cv.addEventListener('pointerup', end);
+      cv.addEventListener('pointercancel', end);
+      window.addEventListener('resize', () => { if (this.isOpen && this.el === el) this.draw(el); });
+    },
+    household() {
+      const c = latestCase();
+      return this.hh || (c && c.home && c.home.household) || { people: 4, uses: [] };
+    },
+    setHousehold(el, patch) {
+      const c = latestCase();
+      if (!c) return;
+      const cur = this.household();
+      this.hh = { people: patch.people || cur.people, uses: patch.uses || cur.uses };
+      Sync.dispatch({ type: 'household', caseId: c.id, people: this.hh.people, uses: this.hh.uses });
+      this.renderSpeed(el);
+    },
+    push(c) {
+      const k = `${this.router ? `${this.router.x.toFixed(1)},${this.router.y.toFixed(1)}` : ''}|${this.mesh ? `${this.mesh.x.toFixed(1)},${this.mesh.y.toFixed(1)}` : ''}`;
+      this.lastRemote = k;
+      Sync.dispatch({ type: 'router', caseId: c.id, router: this.router, mesh: this.mesh });
+    },
+    aps() { return [...(this.router ? [{ ...this.router, k: 'router' }] : []), ...(this.mesh ? [{ ...this.mesh, k: 'mesh' }] : [])]; },
+    compute() {
+      const aps = this.aps();
+      this.f = Planner.field(this.m, aps);
+      this.sc = Planner.score(this.m, this.f);
+    },
+    load(c) {
+      this.caseId = c.id;
+      this.m = this.model(c);
+      this.mkey = this.m.key;
+      this.pl = Planner.plan(this.m);
+      const h = c.home || {};
+      // Start where routers usually end up, by the door, unless someone already chose a spot
+      this.router = h.router ? { ...h.router } : { ...this.pl.at };
+      this.mesh = h.mesh ? { ...h.mesh } : null;
+      this.lastRemote = `${h.router ? `${h.router.x.toFixed(1)},${h.router.y.toFixed(1)}` : ''}|${h.mesh ? `${h.mesh.x.toFixed(1)},${h.mesh.y.toFixed(1)}` : ''}`;
+      this.hh = null;
+      this.shownCov = null;
+      this.compute();
+    },
+    open(el) {
+      const c = latestCase();
+      if (!c) return;
+      this.el = el;
+      this.isOpen = true;
+      const sh = this.sheet(el);
+      sh.hidden = false;
+      sh.classList.remove('in');
+      void sh.offsetWidth;
+      sh.classList.add('in');
+      if (this.caseId !== c.id || this.mkey !== this.model(c).key) this.load(c);
+      sh.querySelector('#pl-up').hidden = !AI.images;
+      requestAnimationFrame(() => { this.draw(el); this.stats(el, true); this.renderSpeed(el); this.render(el, c); });
+      sh.querySelector('#pl-close').focus();
+    },
+    close(el) {
+      this.isOpen = false;
+      const sh = this.sheet(el);
+      if (sh) sh.hidden = true;
+    },
+    draw(el) {
+      const sh = this.sheet(el);
+      if (!sh || sh.hidden || !this.m) return;
+      const cv = sh.querySelector('#pl-cv');
+      this.geo = drawPlan(cv, this.m, { aps: this.aps(), f: this.f, scan: this.scan, lang: L() });
+    },
+    stats(el, animate) {
+      const sh = this.sheet(el);
+      if (!sh || !this.sc) return;
+      const cov = Math.round(this.sc.pct * 100);
+      const covEl = sh.querySelector('#pl-cov');
+      const from = this.shownCov;
+      this.shownCov = cov;
+      if (animate && from !== null && from !== cov) {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const k = Math.min(1, (now - t0) / 650);
+          covEl.textContent = `${Math.round(from + (cov - from) * easeIO(k))}٪`;
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      } else covEl.textContent = `${cov}٪`;
+      sh.querySelector('.pl-stats .cov').className = `cov ${cov >= 90 ? 'good' : cov >= 70 ? 'mid' : 'low'}`;
+      const cab = Planner.cable(this.m, this.router);
+      sh.querySelector('#pl-cab').textContent = `${cab} ${t('m')}`;
+      const mw = Planner.maxWalls(this.m, this.router);
+      sh.querySelector('#pl-wal').textContent = String(mw.n);
+      // Why, in one or two sentences
+      const lang = L();
+      const worst = Planner.worstRoom(this.m, this.sc);
+      const roomHere = Planner.roomAt(this.m, this.router.x, this.router.y);
+      let why;
+      if (cab <= 1) why = t('whyDoor', { room: worst ? Planner.roomName(this.m.rooms[worst.idx], lang, true) : '', n: mw.n });
+      else if (cov >= 90) why = t('whyGood', { room: Planner.roomName(this.m.rooms[roomHere] || this.m.rooms[0], lang, true), n: mw.n, cable: cab });
+      else why = t('whyMid', { room: worst ? Planner.roomName(this.m.rooms[worst.idx], lang, true) : '' });
+      if (this.mesh) {
+        const mr = Planner.roomAt(this.m, this.mesh.x, this.mesh.y);
+        why += t('whyMesh', { room: Planner.roomName(this.m.rooms[mr] || this.m.rooms[0], lang, true) });
+      }
+      sh.querySelector('#pl-why').textContent = why;
+    },
+    best(el) {
+      if (this.anim || !this.pl) return;
+      this.anim = true;
+      const sh = this.sheet(el);
+      const btn = sh.querySelector('#pl-best');
+      btn.disabled = true;
+      const hint = sh.querySelector('#pl-hint');
+      hint.classList.remove('gone');
+      const ev = this.pl.evaluated;
+      const from = { ...this.router };
+      const to = this.pl.router;
+      const meshTo = this.pl.mesh;
+      this.mesh = null;
+      const scanMs = 1300; const moveMs = 750; const meshMs = meshTo ? 900 : 0;
+      const t0 = performance.now();
+      const top = ev.slice().sort((a, b) => b.v - a.v).slice(0, 14);
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finish = () => {
+        this.router = { ...to };
+        this.mesh = meshTo ? { ...meshTo } : null;
+        this.scan = null;
+        this.compute();
+        this.draw(el);
+        this.stats(el, true);
+        hint.textContent = t('planHint');
+        hint.classList.add('gone');
+        btn.disabled = false;
+        this.anim = false;
+        const c = latestCase();
+        if (c) this.push(c);
+      };
+      if (reduced) { finish(); return; }
+      const step = (now) => {
+        const e = now - t0;
+        if (e < scanMs) {
+          const n = Math.ceil(ev.length * (e / scanMs));
+          this.scan = ev.slice(0, n);
+          hint.textContent = t('scanning', { n });
+          this.draw(el);
+        } else if (e < scanMs + moveMs) {
+          this.scan = top;
+          const k = easeIO((e - scanMs) / moveMs);
+          this.router = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+          hint.textContent = t('scanDone', { n: ev.length });
+          this.compute();
+          this.draw(el);
+          this.stats(el, false);
+        } else if (e < scanMs + moveMs + meshMs) {
+          const n = Math.ceil(this.pl.meshEval.length * ((e - scanMs - moveMs) / meshMs));
+          this.router = { ...to };
+          this.scan = this.pl.meshEval.slice(0, n);
+          hint.textContent = t('scanMesh');
+          this.compute();
+          this.draw(el);
+        } else { finish(); return; }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    renderSpeed(el) {
+      const sh = this.sheet(el);
+      if (!sh) return;
+      const h = this.household();
+      sh.querySelectorAll('#pl-people button').forEach((b) => { const on = Number(b.dataset.p) === Planner.PEOPLE.find((n) => n >= h.people); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      sh.querySelectorAll('#pl-uses button').forEach((b) => { const on = h.uses.includes(b.dataset.u); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      const a = Planner.advise(h);
+      const max = Math.max(...a.items.map((i) => i.mbps), 1);
+      sh.querySelector('#pl-tier').innerHTML = `<div class="tier-top"><span class="tier-v"><b class="num">${a.tier >= 1000 ? '1' : a.tier}</b><span>${a.tier >= 1000 ? T('gbps') : T('mbps')}</span></span><p>${T('tierWhy', { peak: a.peak })}</p></div>
+        <ul class="tier-bars">${a.items.map((i) => `<li><span>${T(`it_${i.k}`)}</span><i style="--w:${Math.max(6, Math.round((i.mbps / max) * 100))}%"></i><b class="num">${i.mbps}</b></li>`).join('')}</ul>
+        <p class="tier-game">${T('tierGame', { t: a.gameAt.tier, t100: a.gameAt.t100 })}</p>
+        <p class="tier-foot">${T('tierFoot')}</p>`;
+    },
+    async upload(el, file) {
+      const c = latestCase();
+      if (!c || !AI.s || this.uploading) return;
+      const sh = this.sheet(el);
+      const label = sh.querySelector('#pl-up-t');
+      this.uploading = true;
+      sh.querySelector('#pl-up-btn').classList.add('busy');
+      label.textContent = t('upReading');
+      const prompt = 'This image should be an apartment floor plan. Read it and return JSON only, in this shape: {"rooms":[{"name":"short Arabic room name","kind":"majlis|living|kitchen|master|bed|bath|wc|entry|corridor|maid|room","x":0,"y":0,"w":0,"h":0}],"entrance":{"x":0,"y":0}}. Use metres from the top-left corner of the plan. Draw every room as an axis-aligned rectangle; together they tile the flat without overlaps. Use the dimensions written on the plan when there are any, otherwise estimate from doors (about 0.9 m wide). "entrance" is the point just inside the flat\'s front door. If the image is not a floor plan, return {"rooms":[]}.';
+      try {
+        let val;
+        if (typeof AI.s.json === 'function') val = await AI.s.json(prompt, { images: [file], modelTier: 'default' });
+        else {
+          const r = await AI.s(prompt, { images: [file], modelTier: 'default', cache: false });
+          const mm = String((r && r.text) || '').match(/\{[\s\S]*\}/);
+          val = mm ? JSON.parse(mm[0]) : null;
+        }
+        const spec = Planner.fromUpload(val);
+        if (!spec) throw new Error('not a plan');
+        Sync.dispatch({ type: 'plan_upload', caseId: c.id, spec: { rooms: spec.rooms.map((r) => ({ name: r.name || '', kind: r.k, x: r.x, y: r.y, w: r.w, h: r.h })), entrance: spec.outlet } });
+        toast(t('upDone'), true);
+      } catch (e) {
+        if (e && e.code === 'not_granted') { AI.images = false; sh.querySelector('#pl-up').hidden = true; }
+        toast(t('upFail'));
+      } finally {
+        this.uploading = false;
+        sh.querySelector('#pl-up-btn').classList.remove('busy');
+        label.textContent = t('upBtn');
+      }
+    },
+    // Called on every state change: follow a router moved on another screen, a new plan, what was sent
+    render(el, c) {
+      const sh = this.sheet(el);
+      if (!sh) return;
+      if (!c) { if (!sh.hidden) this.close(el); return; }
+      if (sh.hidden) return;
+      const unit = S.units.find((u) => u.id === c.unitId);
+      if (this.caseId !== c.id || this.mkey !== this.model(c).key) { this.load(c); this.draw(el); this.stats(el, false); this.renderSpeed(el); }
+      const h = c.home || {};
+      const remote = `${h.router ? `${h.router.x.toFixed(1)},${h.router.y.toFixed(1)}` : ''}|${h.mesh ? `${h.mesh.x.toFixed(1)},${h.mesh.y.toFixed(1)}` : ''}`;
+      if (!this.anim && !this.drag && remote !== this.lastRemote && h.router) {
+        this.lastRemote = remote;
+        this.router = { ...h.router };
+        this.mesh = h.mesh ? { ...h.mesh } : null;
+        this.compute();
+        this.draw(el);
+        this.stats(el, true);
+      }
+      if (!this.hh && h.household) this.renderSpeed(el);
+      if (this.hh && h.household && h.household.people === this.hh.people && h.household.uses.join() === this.hh.uses.join()) this.hh = null;
+      const where = this.m.custom
+        ? t('planSrcCustom', { n: this.m.rooms.length, area: Math.round(this.m.area) })
+        : t('planSrc', { rooms: Planner.ejarRooms(unit.layout, L()).join(comma()), floor: unit.floor });
+      sh.querySelector('#pl-src').textContent = where;
+      sh.querySelector('#pl-where').textContent = `${pk(unit.label)}${comma()}${pk(S.building.name)}`;
+      const sent = h.sent;
+      const sentEl = sh.querySelector('#pl-sent');
+      sentEl.hidden = !sent;
+      if (sent) sentEl.textContent = t('planSentLine', { room: Planner.roomName(this.m.rooms[sent.room] || this.m.rooms[0], L(), true), pct: sent.pct });
+      sh.querySelector('#pl-send').disabled = !!sent && sent.router && this.router && Math.abs(sent.router.x - this.router.x) < 0.05 && Math.abs(sent.router.y - this.router.y) < 0.05;
+    },
+  };
+
+  // The technician's copy of the plan, drawn once per sent plan
+  const PIMG = new Map();
+  function planImage(c) {
+    const st = c.home && c.home.sent;
+    if (!st) return '';
+    const key = `${c.id}|${st.at}|${c.home.customRev}|${L()}`;
+    if (PIMG.has(key)) return PIMG.get(key);
+    const m = Engine.homeModel(S, c);
+    const aps = [{ ...st.router, k: 'router' }, ...(st.mesh ? [{ ...st.mesh, k: 'mesh' }] : [])];
+    const cv = document.createElement('canvas');
+    drawPlan(cv, m, { aps, f: Planner.field(m, aps), lang: L(), compact: true, width: 420 });
+    const url = cv.toDataURL('image/png');
+    PIMG.set(key, url);
+    return url;
+  }
+
+  const TN = { pending: null, lastKey: '', lastCount: 0, stream: null };
   function tenantInner() {
     return `<div class="screen tn">${sbar()}
       <header class="tn-head">
-        <span class="logo">${LOGO(false)}</span>
-        <span class="who"><b>${T('phoneTitle')}</b><span>${T('phoneOnline')}</span></span>
+        <span class="logo">${MARK('light')}</span>
+        <span class="who"><b>${T('phoneTitle')}</b><span class="t-ai" id="t-ai">${T('phoneOnline')}</span></span>
         <span class="tn-case ltr" id="t-case"></span>
         ${langSegSm()}
         <a class="icon-btn" href="#hub" aria-label="${T('hub')}">${I.grid}</a>
       </header>
-      <section class="tn-wait" id="t-wait"><div class="wait-mark"><span></span></div><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p></section>
+      <section class="tn-wait" id="t-wait"><div class="wait-mark">${MARK('night')}</div><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p></section>
       <section class="tn-home" id="t-home" hidden aria-live="polite">
         <p class="where">${T('yourHome')} <b id="t-where"></b></p>
         <h2 id="t-head"></h2>
         <p class="sub" id="t-sub"></p>
         <ol class="strand" id="t-strand">${['mLease', 'mPort', 'mLandlord', 'mVisit', 'mLive'].map((k) => `<li><span class="dot">${I.check}</span>${T(k)}</li>`).join('')}</ol>
+        <button type="button" class="plan-btn" id="t-plan-btn" hidden><span class="pb-ic">${I.wifi}</span><span class="pb-t"><b>${T('planBtn')}</b><span id="t-plan-sub"></span></span><span class="pb-go">${I.chev}</span></button>
       </section>
       <div class="chat" id="t-chat" hidden aria-live="polite"></div>
-      <div class="chips" id="t-chips" hidden>${['chipStatus', 'chipReschedule', 'chipBills', 'chipHuman'].map((k) => `<button type="button" class="chip" data-k="${k}">${T(k)}</button>`).join('')}</div>
+      <div class="chips" id="t-chips" hidden>${['chipStatus', 'chipWifi', 'chipPackage', 'chipReschedule', 'chipBills', 'chipHuman'].map((k) => `<button type="button" class="chip" data-k="${k}">${T(k)}</button>`).join('')}</div>
       <form class="composer" id="t-form" hidden><input id="t-in" type="text" maxlength="500" autocomplete="off" placeholder="${T('typeMessage')}" aria-label="${T('typeMessage')}"><button type="submit" aria-label="${T('send')}">${I.send}</button></form>
+      ${planSheetHtml()}
     </div>`;
   }
   function bindTenant(el) {
+    TN.lastKey = '';
+    TN.lastCount = 0;
     bindLang(el);
     const send = (text) => {
       const c = latestCase();
-      if (!c || !text || TN.pending) return;
-      const id = Sync.dispatch({ type: 'chat', caseId: c.id, text });
+      if (!c || !text || TN.pending || TN.stream) return;
+      const digitPick = c.pendingSlotOptions && /^[1-3١-٣]$/.test(text.trim());
+      const useAI = AI.on && !digitPick && Date.now() > AI.coolUntil;
+      const id = Sync.dispatch({ type: 'chat', caseId: c.id, text, ...(useAI ? { ai: true } : {}) });
       TN.pending = { id, text, at: Date.now() };
       el.querySelector('#t-in').value = '';
+      if (useAI) askAI(c.id, text, id);
       renderTenant(el);
     };
     el.querySelector('#t-form').addEventListener('submit', (e) => { e.preventDefault(); send(el.querySelector('#t-in').value.trim()); });
     el.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => send(t(b.dataset.k))));
+    el.querySelector('#t-chat').addEventListener('click', (e) => { if (e.target.closest('[data-open-plan]')) PLN.open(el); });
+    el.querySelector('#t-plan-btn').addEventListener('click', () => PLN.open(el));
+    PLN.bind(el);
   }
+
+  // ---------- Claude in the chat (when the viewer allows it); the scripted agent answers otherwise ----------
+  const AI = { s: null, on: false, images: false, coolUntil: 0 };
+  (async () => {
+    try {
+      if (typeof window.claude === 'undefined' || !window.claude || typeof window.claude.use !== 'function') return;
+      const s = await window.claude.use('sample');
+      if (!s) return;
+      AI.s = s;
+      AI.on = true;
+      try { const lim = await s.limits(); AI.images = !!(lim && lim.images); } catch (e) { AI.images = false; }
+      renderNow();
+    } catch (e) { AI.on = false; }
+  })();
+  function aiFacts(c) {
+    const u = S.units.find((x) => x.id === c.unitId);
+    const lease = S.leases[c.leaseId];
+    const f = Engine.homeFacts(S, c);
+    const sent = c.home && c.home.sent;
+    const m = f.m;
+    return {
+      today: S.today,
+      tenant_first_name: c.tenantName,
+      case_id: c.id,
+      case_status: c.status,
+      steps: Object.fromEntries(c.steps.map((st) => [st.key, st.status])),
+      flat: `${pk(u.label)}, ${pk(S.building.name)}, ${pk(S.building.district)}`,
+      ejar_unit_data: { unit_type: 'apartment', floor: u.floor, rooms: Planner.ejarRooms(u.layout, 'en'), ac_units: (Planner.EJAR[u.layout] || {}).acs, building_floors: S.building.floors, note: 'The Ejar lease has no floor plan or area; the home plan is an approximation from the room list unless the tenant uploaded a photo.' },
+      lease: lease ? { id: lease.id, start: lease.start, end: lease.end } : null,
+      landlord_approval: c.landlordApproval,
+      technician_visit: c.technician ? { ar: Engine.slotText(c.technician.date, c.technician.window, 'ar'), en: Engine.slotText(c.technician.date, c.technician.window, 'en'), name: 'م. ناصر / Eng. Nasser' } : null,
+      previous_tenant: c.memo && c.memo.portWasFree ? 'none on this port' : stepOf(c, 'port_released') === 'done' ? 'their account was closed, their balance stays on their account, they were notified by SMS' : 'not yet checked',
+      home_plan: {
+        source: f.custom ? 'uploaded floor plan photo' : 'approximate plan from Ejar rooms',
+        area_m2: Math.round(m.area),
+        coverage_router_by_door_pct: f.at,
+        weakest_room_by_door: f.worst,
+        best_spot: f.room,
+        coverage_best_pct: f.best,
+        extra_cable_m: f.pl.cable,
+        mesh_point: f.meshRoom,
+        coverage_with_mesh_pct: f.mesh,
+        sent_to_technician: sent ? { room: { ar: Planner.roomName(m.rooms[sent.room] || m.rooms[0], 'ar', true), en: Planner.roomName(m.rooms[sent.room] || m.rooms[0], 'en', true) }, coverage_pct: sent.pct, cable_m: sent.cable, mesh: !!sent.mesh, plan_mbps: sent.tier } : null,
+      },
+      household: c.home ? c.home.household : null,
+    };
+  }
+  function aiPrompt(c, text) {
+    const lang = /[؀-ۿ]/.test(text) ? 'ar' : 'en';
+    const convo = c.messages.slice(-14).filter((m) => !(m.from === 'tenant' && m.reqId && TN.pending && m.reqId === TN.pending.id))
+      .map((m) => `${m.from === 'tenant' ? 'Tenant' : 'Agent'}: ${(typeof m.text === 'string' ? m.text : m.text[lang] || m.text.en).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n');
+    return `You are «قبلك» (Qablak), the AI agent of a Saudi home-fiber service that links fiber activation to the tenant's Ejar lease. You are chatting with the tenant inside the Qablak app.
+
+How to write:
+- Reply in ${lang === 'ar' ? 'Arabic, in a natural, warm Saudi dialect (أبشر، تمام، وش، الحين)' : 'English'}. Short and specific: at most 3 short sentences, or a list of at most 3 lines. No headings, no tables, no emojis, no markdown bold. Use Latin digits.
+- Sound like a capable person who already looked into it, not a call-centre script.
+
+Ground rules:
+- Use only the facts below and your tools. Never invent prices, dates, names or policies. Operators set package prices: never quote one.
+- The previous tenant's unpaid bills stay on their own account. The new tenant owes nothing for them.
+- Releasing the port and the technician visit have no extra fee in this service.
+- Never share anyone else's personal details.
+- Wi-Fi: coverage means the share of the home with full-speed 5 GHz signal (at least -67 dBm), computed wall by wall on the home plan. Use home_plan for numbers, and suggest opening «خطة بيتك» to drag the router.
+- Speed: floor area decides coverage; the number of people and their usage decide speed. Call package_advice when you know the household (ask if you don't), and don't upsell.
+- To change the visit: call list_slots, offer up to 3, and call book_slot only after the tenant picks one.
+- Call escalate only if the tenant asks for a person or a human decision is needed.
+- This is a competition demo with fictional data. Say so if asked.
+
+Facts (JSON):
+${JSON.stringify(aiFacts(c))}
+
+Conversation so far:
+${convo || '(none)'}
+
+Tenant's new message: «${text.slice(0, 500)}»
+Write only your reply to the tenant.`;
+  }
+  function aiTools(caseId) {
+    const kase = () => Engine.caseById(S, caseId);
+    const slotLabel = (sl) => ({ date: sl.date, window: sl.window, ar: Engine.slotText(sl.date, sl.window, 'ar'), en: Engine.slotText(sl.date, sl.window, 'en') });
+    return [
+      { name: 'home_plan', description: 'Wi-Fi coverage for the tenant’s flat: router by the door versus the best spot, extra cable, mesh point, and what was sent to the technician.', inputSchema: { type: 'object', properties: {} },
+        execute: () => aiFacts(kase()).home_plan },
+      { name: 'package_advice', description: 'Recommend a fiber speed tier from the household and save it on the case. uses: work (remote work or study video calls), stream (4K streaming), gaming (online games and big downloads), smart (cameras, smart home).',
+        inputSchema: { type: 'object', properties: { people: { type: 'integer', minimum: 1, maximum: 10 }, uses: { type: 'array', items: { type: 'string', enum: Planner.USES } } }, required: ['people'] },
+        execute: (inp) => {
+          const a = Planner.advise(inp || {});
+          Sync.dispatch({ type: 'household', caseId, people: a.people, uses: a.uses });
+          return { tier_mbps: a.tier, peak_mbps: a.peak, headroom: 'peak x2', breakdown: a.items, game_100gb_download_minutes: { at_tier: a.gameAt.tier, at_100: a.gameAt.t100, at_1000: a.gameAt.t1000 }, note: 'Illustrative speeds; prices depend on the operator.' };
+        } },
+      { name: 'list_slots', description: 'The next free technician visit windows, not counting the current booking.', inputSchema: { type: 'object', properties: {} },
+        execute: () => {
+          const c = kase();
+          const from = (S.leases[c.leaseId] || {}).start || S.today;
+          const opts = S.slots.filter((sl) => !sl.taken && sl.date >= from && !(c.technician && sl.date === c.technician.date && sl.window === c.technician.window)).slice(0, 3);
+          return { current: c.technician ? slotLabel(c.technician) : null, options: opts.map(slotLabel) };
+        } },
+      { name: 'book_slot', description: 'Move the technician visit to a free window the tenant chose from list_slots.',
+        inputSchema: { type: 'object', properties: { date: { type: 'string' }, window: { type: 'string', enum: Object.keys(Engine.WINDOWS) } }, required: ['date', 'window'] },
+        execute: (inp) => {
+          const c = kase();
+          if (!c.technician) throw new Error('No visit is booked yet.');
+          if (!S.slots.some((sl) => sl.date === inp.date && sl.window === inp.window && !sl.taken)) throw new Error('That window is not free.');
+          Sync.dispatch({ type: 'reschedule', caseId, date: inp.date, window: inp.window });
+          return { ok: true, new_visit: slotLabel(inp), technician_calls_30_min_before: true };
+        } },
+      { name: 'escalate', description: 'Hand the case to a human colleague, who replies within one working day. Only when the tenant asks for a person or a human decision is needed.',
+        inputSchema: { type: 'object', properties: { reason: { type: 'string' } }, required: ['reason'] },
+        execute: (inp) => { Sync.dispatch({ type: 'escalate', caseId, reason: String((inp && inp.reason) || '').slice(0, 200) }); return { ok: true, eta: '1 working day' }; } },
+    ];
+  }
+  async function askAI(caseId, text, reqId) {
+    const c = Engine.caseById(S, caseId);
+    if (!c || !AI.s) { Sync.dispatch({ type: 'ai_fail', caseId, reqId }); return; }
+    TN.stream = { reqId, text: '' };
+    try {
+      const r = await AI.s(aiPrompt(c, text), {
+        modelTier: 'default',
+        cache: false,
+        tools: aiTools(caseId),
+        onText: ({ text: whole }) => { if (TN.stream && TN.stream.reqId === reqId) { TN.stream.text = whole || ''; renderNow(); } },
+      });
+      const out = String((r && r.text) || '').trim();
+      if (!out || out === 'Thinking...') throw new Error('empty');
+      Sync.dispatch({ type: 'say', caseId, reqId, text: out });
+    } catch (e) {
+      if (e && e.code === 'not_granted') AI.on = false;
+      if (e && e.code === 'rate_limited') AI.coolUntil = Date.now() + 60000;
+      Sync.dispatch({ type: 'ai_fail', caseId, reqId });
+    } finally {
+      if (TN.stream && TN.stream.reqId === reqId) TN.stream = null;
+      renderNow();
+    }
+  }
+
   function milestones(c) {
     const lease = stepOf(c, 'lease_verified');
     const rel = stepOf(c, 'port_released');
@@ -525,7 +1266,10 @@ const App = (() => {
     el.querySelector('#t-wait').hidden = !!c;
     for (const id of ['#t-home', '#t-chat', '#t-chips', '#t-form']) el.querySelector(id).hidden = !c;
     el.querySelector('#t-case').textContent = c ? c.id : '';
-    if (!c) return;
+    const aiEl = el.querySelector('#t-ai');
+    aiEl.textContent = AI.on ? t('aiOn') : t('phoneOnline');
+    aiEl.classList.toggle('on', AI.on);
+    if (!c) { PLN.render(el, null); return; }
     const unit = S.units.find((u) => u.id === c.unitId);
     el.querySelector('#t-where').textContent = `${pk(unit.label)}${comma()}${pk(S.building.name)}`;
     const { head, sub } = headline(c);
@@ -534,27 +1278,42 @@ const App = (() => {
     el.querySelector('#t-home').classList.toggle('live', c.status === 'online');
     const ms = milestones(c);
     el.querySelectorAll('#t-strand li').forEach((li, i) => { li.className = ms[i]; });
-    el.querySelectorAll('.chip').forEach((b) => { b.disabled = !!TN.pending; });
+    el.querySelectorAll('.chip').forEach((b) => { b.disabled = !!TN.pending || !!TN.stream; });
+    // The home plan entry: what it found, or what was sent
+    const pb = el.querySelector('#t-plan-btn');
+    const showPlan = stepOf(c, 'lease_verified') === 'done';
+    pb.hidden = !showPlan;
+    if (showPlan) {
+      const sent = c.home && c.home.sent;
+      const f = Engine.homeFacts(S, c);
+      el.querySelector('#t-plan-sub').textContent = sent ? t('planBtnSent', { pct: sent.pct }) : t('planBtnSub', { at: f.at, best: f.best, room: f.room[L()] });
+      pb.classList.toggle('sent', !!sent);
+    }
 
     const busy = Engine.busy(c) || !!TN.pending;
-    const key = `${c.id}|${c.messages.length}|${L()}|${TN.pending ? TN.pending.id : ''}|${busy}`;
-    if (key === TN.lastKey) return;
-    TN.lastKey = key;
-    const chat = el.querySelector('#t-chat');
-    let html = `<span class="day">${T('today')}</span>`;
-    let prev = null;
-    for (const m of c.messages) {
-      const cont = prev === m.from;
-      html += `<div class="msg ${m.from === 'tenant' ? 'tenant' : 'agent'}${cont ? ' cont' : ''}">${m.from === 'tenant' ? '' : FACE}<div class="bub">${P(m.text)}<time>${esc(fmtTime(m.at))}</time></div></div>`;
-      prev = m.from;
+    const streamText = TN.stream ? TN.stream.text : '';
+    const key = `${c.id}|${c.messages.length}|${L()}|${TN.pending ? TN.pending.id : ''}|${busy}|${streamText.length}`;
+    if (key !== TN.lastKey) {
+      TN.lastKey = key;
+      const chat = el.querySelector('#t-chat');
+      let html = `<span class="day">${T('today')}</span>`;
+      let prev = null;
+      for (const m of c.messages) {
+        const cont = prev === m.from;
+        const card = m.card === 'plan' ? `<button type="button" class="bub-card" data-open-plan>${I.wifi}<span>${T('openPlan')}</span>${I.chev}</button>` : '';
+        html += `<div class="msg ${m.from === 'tenant' ? 'tenant' : 'agent'}${cont ? ' cont' : ''}${m.ai ? ' ai' : ''}">${m.from === 'tenant' ? '' : FACE}<div class="bub">${P(m.text)}${card}<time>${m.ai ? `<span class="by">${I.spark}Claude</span>` : ''}${esc(fmtTime(m.at))}</time></div></div>`;
+        prev = m.from;
+      }
+      if (TN.pending && !c.messages.some((m) => m.reqId === TN.pending.id)) html += `<div class="msg tenant pending"><div class="bub">${esc(TN.pending.text)}</div></div>`;
+      if (streamText && streamText !== 'Thinking...') html += `<div class="msg agent ai streaming">${FACE}<div class="bub">${esc(streamText)}<span class="caret"></span></div></div>`;
+      else if (busy) html += `<div class="typing${TN.stream ? ' ai' : ''}"><span></span><span></span><span></span>${TN.stream ? `<em>${I.spark}${T('aiThinking')}</em>` : ''}</div>`;
+      chat.innerHTML = html;
+      chat.scrollTop = chat.scrollHeight;
+      const count = c.messages.length;
+      if (count > TN.lastCount && TN.lastCount && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30);
+      TN.lastCount = count;
     }
-    if (TN.pending) html += `<div class="msg tenant pending"><div class="bub">${esc(TN.pending.text)}</div></div>`;
-    if (busy) html += '<div class="typing"><span></span><span></span><span></span></div>';
-    chat.innerHTML = html;
-    chat.scrollTop = chat.scrollHeight;
-    const count = c.messages.length;
-    if (count > TN.lastCount && TN.lastCount && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30);
-    TN.lastCount = count;
+    PLN.render(el, c);
   }
   const Tenant = {
     mount(el) {
@@ -666,8 +1425,19 @@ const App = (() => {
       <div class="card"><div class="card-h"><h3>${T('panel')}</h3><span class="muted" style="font-size:13px">${esc(S.building.panelId)}</span></div>${panelHtml(c.unitId)}
         <p class="ll-line">${T('landlordLine')} <span class="pill ${esc(c.landlordApproval)}">${esc(approvalLabel(c.landlordApproval))}</span></p>
         <button type="button" class="btn ghost" style="margin-top:14px;width:100%" data-install="${esc(c.id)}"${c.technician && c.status !== 'online' ? '' : ' disabled'}>${I.check}${T('completeInstall')}</button></div>
+      ${installPlanHtml(c)}
       ${smsHtml()}
       <details class="card log" data-log><summary><span>${T('agentLog')} <span class="muted" style="font-family:var(--f);font-size:14px">(${c.log.length})</span></span></summary>${logHtml(c.log)}</details>`;
+  }
+  function installPlanHtml(c) {
+    const st = c.home && c.home.sent;
+    if (!st) return '';
+    const m = Engine.homeModel(S, c);
+    const room = Planner.roomName(m.rooms[st.room] || m.rooms[0], L(), true);
+    const meshRoom = st.meshRoom >= 0 ? Planner.roomName(m.rooms[st.meshRoom], L(), true) : null;
+    return `<div class="card iplan"><div class="card-h"><h3>${I.wifi}${T('installPlan')}</h3><span class="pill online">${T('ipFromTenant')}</span></div>
+      <img class="iplan-img" src="${planImage(c)}" alt="${T('planCanvas')}">
+      <dl class="iplan-dl"><div><dt>${T('ipRouter')}</dt><dd>${esc(room)}</dd></div><div><dt>${T('ipCable')}</dt><dd>${st.cable} ${T('m')}</dd></div><div><dt>${T('ipCov')}</dt><dd>${st.pct}٪</dd></div>${meshRoom ? `<div><dt>${T('ipMesh')}</dt><dd>${esc(meshRoom)}</dd></div>` : ''}${st.tier ? `<div><dt>${T('ipTier')}</dt><dd>${st.tier >= 1000 ? `1 ${T('gbps')}` : `${st.tier} ${T('mbps')}`}</dd></div>` : ''}</dl></div>`;
   }
   function bindDetail(box) {
     box.querySelectorAll('[data-install]').forEach((b) => b.addEventListener('click', () => { Sync.dispatch({ type: 'install', caseId: b.dataset.install }); b.disabled = true; }));
@@ -801,7 +1571,7 @@ const App = (() => {
       const radar = name === 'radar';
       el.innerHTML = `<div class="ops">
         <aside class="ops-side">
-          <div><a class="brand" href="#hub">${LOGO(false)}<span class="wm">Qablak</span><span class="wm-ar">قبلك</span></a><p class="sub">${T('opsName')}</p></div>
+          <div><a class="brand" href="#hub">${MARK('night')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a><p class="sub">${T('opsName')}</p></div>
           <nav class="ops-nav"><a href="#ops" class="${radar ? '' : 'on'}">${I.list}${T('navRequests')}<span class="count" id="o-count"></span></a><a href="#radar" class="${radar ? 'on' : ''}">${I.radar}${T('navRadar')}</a></nav>
           <div class="ops-foot"><span class="sync" id="o-sync"></span>${langSeg()}<button type="button" class="btn line sm" id="o-reset">${I.refresh}${T('reset')}</button><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div>
         </aside>
@@ -833,7 +1603,7 @@ const App = (() => {
     mount(el) {
       EJ.sync();
       el.innerHTML = `<div class="stage">
-        <header class="stage-top"><a class="brand" href="#hub">${LOGO(true)}<span class="wm">Qablak</span><span class="wm-ar">قبلك</span></a>
+        <header class="stage-top"><a class="brand" href="#hub">${MARK('light')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a>
           <div class="ctrl"><label class="pick"><span>${T('scenario')}</span><select id="s-scn">${scenarioOptions(S.selectedUnit)}</select></label>${langSeg()}<button type="button" class="btn line sm" id="s-reset">${I.refresh}${T('reset')}</button><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div></header>
         <div class="stage-grid">
           <section class="stage-col mini-ej ej"><h2>${T('stageEjar')} <span class="sim">${T('simulated')}</span></h2><p>${T('stageEjarSub')}</p>

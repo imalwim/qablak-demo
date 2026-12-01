@@ -8,6 +8,8 @@ const Engine = (() => {
   const MAX_CASES = 5;
   const MAX_LOG = 40;
   const DAY = 86400000;
+  const VERSION = 3;
+  const AI_TIMEOUT_MS = 35000;
 
   const iso = (base, days) => {
     const d = new Date(base);
@@ -44,7 +46,8 @@ const Engine = (() => {
 
   // ---------- Seed ----------
   function fresh({ unitId = 'U6', lang = 'ar', caseCounter = 1041, now = Date.now() } = {}) {
-    const units = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: `U${n}`, number: n, floor: Math.ceil(n / 2), portId: `P${n}`, label: { ar: `شقة ${n}`, en: `Flat ${n}` } }));
+    const LAYOUT_OF = { 1: 'B', 2: 'C', 3: 'B', 4: 'A', 5: 'B', 6: 'A', 7: 'C', 8: 'A' };
+    const units = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: `U${n}`, number: n, floor: Math.ceil(n / 2), portId: `P${n}`, label: { ar: `شقة ${n}`, en: `Flat ${n}` }, layout: LAYOUT_OF[n] }));
     const acc = (id, unitId, holder, status, balanceSAR, phoneMasked) => ({ id, unitId, holder, status, balanceSAR, ...(phoneMasked ? { phoneMasked } : {}) });
     const accounts = {
       'ACC-1104': acc('ACC-1104', 'U1', { ar: 'م*** ا***', en: 'M*** A***' }, 'active', 0),
@@ -70,7 +73,7 @@ const Engine = (() => {
       for (const w of Object.keys(WINDOWS)) slots.push({ date: iso(now, d), window: w, taken: (d + w.length) % 4 === 0 });
     }
     return {
-      v: 2,
+      v: VERSION,
       rev: 0,
       epoch: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       lang,
@@ -83,6 +86,8 @@ const Engine = (() => {
         district: { ar: 'حي النرجس، الرياض', en: 'Al Narjis, Riyadh' },
         panelId: 'FDB-14',
         landlord: { ar: 'أبو فهد', en: 'Abu Fahad' },
+        floors: 4,
+        elevators: 1,
       },
       units,
       accounts,
@@ -305,6 +310,75 @@ const Engine = (() => {
     return output;
   }
 
+  // ---------- Home network plan ----------
+  function homeModel(S, c) {
+    if (c.home && c.home.custom) return Planner.forSpec(c.home.custom, `C-${c.id}-${c.home.customRev}`);
+    const u = unitOf(S, c.unitId);
+    return Planner.forLayout(u ? u.layout : 'A');
+  }
+  const pct = (v) => Math.round(v * 100);
+  function homeFacts(S, c) {
+    const m = homeModel(S, c);
+    const pl = Planner.plan(m);
+    const worst = Planner.worstRoom(m, pl.sAt);
+    const u = unitOf(S, c.unitId);
+    return {
+      m, pl,
+      at: pct(pl.sAt.pct), best: pct(pl.sBest.pct), mesh: pl.mesh ? pct(pl.sMesh.pct) : null,
+      room: both((l) => Planner.roomName(m.rooms[pl.room], l, true)),
+      meshRoom: pl.mesh ? both((l) => Planner.roomName(m.rooms[pl.meshRoom], l, true)) : null,
+      worst: worst ? both((l) => Planner.roomName(m.rooms[worst.idx], l, true)) : null,
+      worstPct: worst ? pct(worst.pct) : 100,
+      walls: Planner.maxWalls(m, pl.at).n,
+      rooms: both((l) => Planner.ejarRooms(u ? u.layout : 'A', l).join(l === 'ar' ? '، ' : ', ')),
+      custom: m.custom,
+    };
+  }
+  const USE_WORDS = {
+    work: ['عمل', 'دوام', 'دراس', 'زوم', 'اجتماع', 'work', 'zoom', 'remote', 'study', 'meeting'],
+    stream: ['بث', 'نتفلكس', 'نتفليكس', 'شاهد', 'يوتيوب', '4k', 'مسلسل', 'افلام', 'أفلام', 'stream', 'netflix', 'youtube', 'tv', 'movies'],
+    gaming: ['ألعاب', 'العاب', 'قيم', 'بلايستيشن', 'بلاي', 'اكس بوكس', 'سوني', 'gaming', 'games', 'playstation', 'xbox', 'ps5'],
+    smart: ['كاميرا', 'كاميرات', 'ذكي', 'camera', 'smart'],
+  };
+  const USE_TEXT = { work: ['دوام ودراسة عن بعد', 'remote work and study'], stream: ['بث 4K', '4K streaming'], gaming: ['ألعاب أونلاين', 'online gaming'], smart: ['كاميرات وبيت ذكي', 'cameras and smart home'] };
+  function parseHousehold(text) {
+    const t = text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase();
+    let people = null;
+    const m = t.match(/(\d{1,2})\s*(?:أشخاص|اشخاص|شخص|أنفار|انفار|نفر|أفراد|افراد|people|persons|person|ppl)/);
+    if (m) people = Number(m[1]);
+    else if (/شخصين|اثنين|ثنين|two of us|couple/.test(t)) people = 2;
+    else if (/لحالي|بروحي|alone|just me/.test(t)) people = 1;
+    const uses = Object.keys(USE_WORDS).filter((k) => USE_WORDS[k].some((w) => t.includes(w)));
+    return { people: people && people > 0 && people <= 20 ? people : null, uses };
+  }
+  const usesList = (uses, l) => uses.map((u) => USE_TEXT[u][l === 'ar' ? 0 : 1]).join(l === 'ar' ? ' و' : ', ');
+  function packageAnswer(h) {
+    const a = Planner.advise(h);
+    return both((l) => {
+      const u = a.uses.length ? usesList(a.uses, l) : (l === 'ar' ? 'تصفح عادي' : 'everyday browsing');
+      if (l === 'ar') {
+        return `لـ${a.people} أشخاص مع ${u}: وقت الذروة تستهلكون تقريبًا ${a.peak} ميجا، فباقة ${a.tier} ميجا تكفيكم براحة ومعها هامش.${a.tier < 1000 ? ' الـ1 جيجا ما بتفرق معكم إلا في تحميل الألعاب الكبيرة.' : ''}\nوالأهم من السرعة إن الواي فاي يغطي البيت كله، وهذا اللي ضبطناه في خطة بيتك.`;
+      }
+      return `For ${a.people} people with ${u}: at peak you’ll use about ${a.peak} Mbps, so the ${a.tier} Mbps plan covers you with room to spare.${a.tier < 1000 ? ' 1 Gbps would only make a difference for big game downloads.' : ''}\nMore important than speed is Wi-Fi that reaches every room, and that’s what your home plan takes care of.`;
+    });
+  }
+  function wifiAnswer(S, c) {
+    const f = homeFacts(S, c);
+    const sent = c.home && c.home.sent;
+    return both((l) => {
+      const ar = l === 'ar';
+      if (sent) {
+        const room = Planner.roomName(f.m.rooms[sent.room] || f.m.rooms[f.pl.room], l, true);
+        return ar ? `أرسلت للفني إن الراوتر يتركب في ${room}، والتغطية المتوقعة ${sent.pct}٪${sent.mesh ? ' مع نقطة Mesh' : ''}. تبي تغير المكان؟ افتح خطة بيتك واسحبه.` : `I’ve told the technician to install the router in ${room}, with ${sent.pct}% expected coverage${sent.mesh ? ' and a mesh point' : ''}. Want to change it? Open your home plan and drag it.`;
+      }
+      const worst = f.worst ? f.worst[l] : '';
+      const meshLine = f.mesh ? (ar ? ` ونقطة Mesh في ${f.meshRoom.ar} ترفعها إلى ${f.mesh}٪.` : ` A mesh point in ${f.meshRoom.en} takes it to ${f.mesh}%.`) : '';
+      return ar
+        ? `حسبت التغطية على مخطط شقتك جدار جدار: لو انركب الراوتر عند الباب، تغطي السرعة الكاملة ${f.at}٪ من البيت بس، وأبعد غرفة تمر بـ${f.walls} جدران${worst ? ` (${worst})` : ''}. في ${f.room.ar} تصير ${f.best}٪ بتمديد ${f.pl.cable} م تقريبًا.${meshLine} افتح خطة بيتك وجرب تسحب الراوتر بنفسك.`
+        : `I worked out coverage on your flat’s plan, wall by wall: with the router by the door, full speed reaches only ${f.at}% of the home, and the farthest room is ${f.walls} walls away${worst ? ` (${worst})` : ''}. In ${f.room.en} it’s ${f.best}%, with about ${f.pl.cable} m of extra cable.${meshLine} Open your home plan and try dragging the router yourself.`;
+    });
+  }
+
   // ---------- Cases ----------
   function createCase(S, lease, now) {
     S.counters.case += 1;
@@ -329,6 +403,8 @@ const Engine = (() => {
       agent: { phase: 'verify', at: now + STEP_MS },
       replies: [],
       memo: {},
+      home: { household: null, router: null, mesh: null, sent: null, custom: null, customRev: 0 },
+      aiPending: null,
     };
     say(c, both((l) => (l === 'ar'
       ? `هلا ${c.tenantName}، وصلني طلبك. أتحقق الحين من عقدك في إيجار وأشيك على منفذ الألياف في شقتك.`
@@ -443,6 +519,16 @@ const Engine = (() => {
         say(c, both((l) => (l === 'ar'
           ? `تم يا ${name}، كل شي جاهز:\n• تأكدنا من عقدك في إيجار\n• ${portLine.ar}\n• المالك وافق على دخول غرفة الاتصالات\n• الفني بيجيك ${slotText(t.date, t.window, 'ar')}\nتبي تغير الموعد أو عندك سؤال؟ أنا هنا.`
           : `All set, ${name}:\n• Your lease is confirmed on Ejar\n• ${portLine.en}\n• The landlord approved access to the telecom room\n• The technician comes ${slotText(t.date, t.window, 'en')}\nWant a different time, or have a question? I’m here.`)), now);
+        go(c, 'plan_offer', now, 2400);
+        return true;
+      }
+      case 'plan_offer': {
+        const f = homeFacts(S, c);
+        const weak = f.worstPct < 30;
+        say(c, both((l) => (l === 'ar'
+          ? `وشي أخير قبل ما توصل: من بيانات عقدك في إيجار (${f.rooms.ar}) رسمت مخطط تقريبي لشقتك وحسبت تغطية الواي فاي. لو انركب الراوتر عند الباب مثل العادة، السرعة الكاملة تغطي ${f.at}٪ بس${f.worst ? `، و${f.worst.ar} ${weak ? 'شبه بدون إشارة' : 'إشارتها ضعيفة'}` : ''}. في ${f.room.ar} تصير ${f.best}٪. حدد المكان قبل زيارة الفني.`
+          : `One more thing before you move in: from your Ejar lease (${f.rooms.en}) I sketched your flat and worked out the Wi-Fi coverage. With the router by the door, as usual, full speed reaches only ${f.at}%${f.worst ? `, and ${f.worst.en} ${weak ? 'gets almost nothing' : 'has a weak signal'}` : ''}. In ${f.room.en} it’s ${f.best}%. Pick the spot before the technician comes.`)), now, { card: 'plan' });
+        log(c, { type: 'tool', tool: 'plan_home_network', input: { unit_id: c.unitId, source: f.custom ? 'uploaded_plan' : 'ejar_rooms' }, output: { coverage_at_outlet: f.at, best_coverage: f.best, best_room: f.room.en, cable_m: f.pl.cable, mesh: f.mesh } }, now);
         go(c, 'idle', now, 0);
         return true;
       }
@@ -475,6 +561,23 @@ const Engine = (() => {
         return l === 'ar' ? `أكيد، هذي أقرب المواعيد المتاحة:\n${lines}\nاكتب رقم الموعد اللي يناسبك.` : `Sure, here are the nearest free windows:\n${lines}\nReply with the number that suits you.`;
       });
     }
+    const hh = parseHousehold(text);
+    const pkgWord = has(t, ['باقة', 'باقه', 'باقات', 'سرعة', 'سرعه', 'ميجا', 'ميقا', 'جيجا', 'قيقا', 'speed', 'package', 'mbps', 'gbps', 'gig', 'which plan']);
+    if (pkgWord || (hh.people && hh.uses.length) || (c.memo.askedHousehold && (hh.people || hh.uses.length))) {
+      const prev = c.home.household || {};
+      const people = hh.people || prev.people || null;
+      const uses = hh.uses.length ? hh.uses : prev.uses || [];
+      if (!people && !uses.length) {
+        c.memo.askedHousehold = true;
+        return both((l) => (l === 'ar' ? 'عشان أعطيك الباقة الصح بدون مبالغة: كم شخص بالبيت، ووش أكثر استخدام عندكم؟ دوام عن بعد، بث، ألعاب، كاميرات؟ اكتب لي مثلًا «4 أشخاص وبث ودوام عن بعد»، أو اختر من خطة بيتك.' : 'To pick the right plan without overselling: how many people live there, and what do you use most? Remote work, streaming, gaming, cameras? Something like “4 people, streaming and remote work” works, or choose in your home plan.'));
+      }
+      c.memo.askedHousehold = false;
+      c.home.household = { people: people || 4, uses };
+      return packageAnswer(c.home.household);
+    }
+    if (has(t, ['واي فاي', 'وايفاي', 'الواي', 'wifi', 'wi-fi', 'تغطية', 'تغطيه', 'راوتر', 'رواتر', 'router', 'coverage', 'mesh', 'مقوي', 'اركب', 'أركب', 'يركب', 'إشارة', 'اشارة', 'signal'])) {
+      return wifiAnswer(S, c);
+    }
     if (has(t, ['فاتور', 'دين', 'الساكن', 'السابق', 'bill', 'debt', 'previous', 'owe'])) {
       return both((l) => (l === 'ar' ? 'لا تشيل هم، فواتير الساكن السابق باقية على حسابه هو، وما لها أي علاقة فيك ولا في اشتراكك.' : 'Don’t worry: the previous tenant’s bills stay on their own account. They have nothing to do with you or your subscription.'));
     }
@@ -496,7 +599,7 @@ const Engine = (() => {
     }
     if (has(t, ['هلا', 'السلام', 'مرحب', 'hi', 'hello', 'hey'])) return both((l) => (l === 'ar' ? `هلا والله ${c.tenantName}! وش أقدر أخدمك فيه؟` : `Hi ${c.tenantName}! How can I help?`));
     if (has(t, ['شكر', 'thank'])) return both((l) => (l === 'ar' ? 'العفو، أي شي تحتاجه أنا هنا.' : 'You’re welcome. I’m here if you need anything.'));
-    return both((l) => (l === 'ar' ? 'أقدر أساعدك في حالة طلبك، أو تغيير موعد الفني، أو أي سؤال عن فواتير الساكن السابق. وش تحتاج؟' : 'I can help with your request status, changing the technician visit, or questions about the previous tenant’s bills. What do you need?'));
+    return both((l) => (l === 'ar' ? 'أقدر أساعدك في حالة طلبك، أو موعد الفني، أو وين يتركب الراوتر عشان الواي فاي يغطي البيت، أو الباقة المناسبة لعائلتك. وش تحتاج؟' : 'I can help with your request status, the technician visit, where the router should go so Wi-Fi covers the whole home, or the right plan for your household. What do you need?'));
   }
 
   // ---------- Radar ----------
@@ -623,7 +726,90 @@ const Engine = (() => {
         const text = String(it.text || '').trim().slice(0, 500);
         if (!c || !text) return;
         c.messages.push({ id: `${c.id}-m${c.messages.length + 1}`, from: 'tenant', text, at: nowIso(now), reqId: it.id });
-        c.replies.push({ at: now + 750, text: reply(S, c, text, now) });
+        if (it.ai) c.aiPending = { reqId: it.id, at: now, text };
+        else c.replies.push({ at: now + 750, text: reply(S, c, text, now) });
+        return;
+      }
+      case 'say': {
+        const c = caseById(S, it.caseId);
+        const text = String(it.text || '').trim().slice(0, 1400);
+        if (!c || !text || !c.aiPending || c.aiPending.reqId !== it.reqId) return;
+        c.aiPending = null;
+        say(c, text, now, { ai: true });
+        return;
+      }
+      case 'ai_fail': {
+        const c = caseById(S, it.caseId);
+        if (!c || !c.aiPending || c.aiPending.reqId !== it.reqId) return;
+        const text = c.aiPending.text;
+        c.aiPending = null;
+        c.replies.push({ at: now + 300, text: reply(S, c, text, now) });
+        return;
+      }
+      case 'reschedule': {
+        const c = caseById(S, it.caseId);
+        if (!c || !c.technician || c.status === 'online' || !WINDOWS[it.window]) return;
+        tool(S, c, 'reschedule_technician', { date: String(it.date || ''), window: it.window }, now);
+        return;
+      }
+      case 'escalate': {
+        const c = caseById(S, it.caseId);
+        if (!c || c.status === 'online') return;
+        tool(S, c, 'escalate_to_human', { reason: String(it.reason || 'Tenant asked for a person.').slice(0, 200) }, now);
+        return;
+      }
+      case 'household': {
+        const c = caseById(S, it.caseId);
+        if (!c) return;
+        const people = Math.max(1, Math.min(10, Number(it.people) || 4));
+        const uses = (Array.isArray(it.uses) ? it.uses : []).filter((u) => Planner.USES.includes(u));
+        c.home.household = { people, uses };
+        return;
+      }
+      case 'router': {
+        const c = caseById(S, it.caseId);
+        if (!c) return;
+        const m = homeModel(S, c);
+        const fix = (p) => (p && Number.isFinite(p.x) && Number.isFinite(p.y) ? (() => { const q = Planner.clampInside(m, p.x, p.y); return { x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }; })() : null);
+        c.home.router = fix(it.router);
+        c.home.mesh = fix(it.mesh);
+        return;
+      }
+      case 'plan_send': {
+        const c = caseById(S, it.caseId);
+        if (!c) return;
+        const m = homeModel(S, c);
+        const pl = Planner.plan(m);
+        const router = c.home.router || pl.router;
+        const aps = [router, ...(c.home.mesh ? [c.home.mesh] : [])];
+        const sc = Planner.score(m, Planner.field(m, aps));
+        const tier = c.home.household ? Planner.advise(c.home.household).tier : null;
+        const room = Planner.roomAt(m, router.x, router.y);
+        const meshRoom = c.home.mesh ? Planner.roomAt(m, c.home.mesh.x, c.home.mesh.y) : -1;
+        c.home.sent = { router, mesh: c.home.mesh, pct: pct(sc.pct), cable: Planner.cable(m, router), room, meshRoom, tier, at: nowIso(now) };
+        log(c, { type: 'tool', tool: 'share_install_plan', input: { technician: 'Eng. Nasser', router_m: router, mesh_m: c.home.mesh }, output: { ok: true, coverage: c.home.sent.pct, cable_m: c.home.sent.cable, plan_mbps: tier } }, now);
+        const rn = both((l) => Planner.roomName(m.rooms[room] || m.rooms[pl.room], l, true));
+        const mn = meshRoom >= 0 ? both((l) => Planner.roomName(m.rooms[meshRoom], l, true)) : null;
+        const s = c.home.sent;
+        say(c, both((l) => (l === 'ar'
+          ? `تمام، أرسلت خطة التركيب للفني م. ناصر: الراوتر في ${rn.ar} (تمديد ${s.cable} م تقريبًا من نقطة الألياف)${mn ? `، ونقطة Mesh في ${mn.ar}` : ''}. التغطية المتوقعة ${s.pct}٪${tier ? `، والباقة اللي تناسبكم ${tier} ميجا` : ''}.`
+          : `Done. I’ve sent the install plan to Eng. Nasser: router in ${rn.en} (about ${s.cable} m of cable from the fiber point)${mn ? `, mesh point in ${mn.en}` : ''}. Expected coverage ${s.pct}%${tier ? `, and the plan that suits you is ${tier} Mbps` : ''}.`)), now);
+        return;
+      }
+      case 'plan_upload': {
+        const c = caseById(S, it.caseId);
+        if (!c) return;
+        const spec = Planner.fromUpload(it.spec);
+        if (!spec) return;
+        c.home.custom = spec;
+        c.home.customRev += 1;
+        c.home.router = null;
+        c.home.mesh = null;
+        c.home.sent = null;
+        const f = homeFacts(S, c);
+        say(c, both((l) => (l === 'ar'
+          ? `قرأت مخططك: ${spec.rooms.length} غرف ومساحة تقريبية ${Math.round(f.m.area)} م². على المخطط الحقيقي، أفضل مكان للراوتر ${f.room.ar} بتغطية ${f.best}٪${f.mesh ? `، ومع نقطة Mesh في ${f.meshRoom.ar} تصير ${f.mesh}٪` : ''}.`
+          : `I’ve read your plan: ${spec.rooms.length} rooms, about ${Math.round(f.m.area)} m². On the real plan, the best spot for the router is ${f.room.en} with ${f.best}% coverage${f.mesh ? `, or ${f.mesh}% with a mesh point in ${f.meshRoom.en}` : ''}.`)), now, { card: 'plan' });
         return;
       }
       case 'decide': {
@@ -668,6 +854,12 @@ const Engine = (() => {
   function tick(S, now = Date.now()) {
     let changed = false;
     for (const c of S.cases) {
+      if (c.aiPending && now - c.aiPending.at > AI_TIMEOUT_MS) {
+        const text = c.aiPending.text;
+        c.aiPending = null;
+        c.replies.push({ at: now, text: reply(S, c, text, now) });
+        changed = true;
+      }
       while (c.replies.length && c.replies[0].at <= now) {
         const r = c.replies.shift();
         say(c, r.text, now);
@@ -685,10 +877,10 @@ const Engine = (() => {
 
   function busy(c) {
     if (!c) return false;
-    if (c.replies && c.replies.length) return true;
+    if ((c.replies && c.replies.length) || c.aiPending) return true;
     return c.agent && c.agent.phase !== 'idle' && c.agent.phase !== 'landlord_wait';
   }
 
-  return { fresh, apply, tick, busy, buildings, findings, SCENARIOS, WINDOWS, LANDLORD_TIMEOUT_MS, caseById, slotText };
+  return { VERSION, fresh, apply, tick, busy, buildings, findings, SCENARIOS, WINDOWS, LANDLORD_TIMEOUT_MS, caseById, slotText, homeModel, homeFacts, parseHousehold };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

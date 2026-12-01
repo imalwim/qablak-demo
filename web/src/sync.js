@@ -31,7 +31,7 @@ const Sync = (() => {
   function adopt(json) {
     let next;
     try { next = JSON.parse(json); } catch (e) { return; }
-    if (!next || next.v !== 2) return;
+    if (!next || next.v !== Engine.VERSION) return;
     if (S && !isHost && next.epoch === S.epoch && next.rev < S.rev) return;
     if (S && isHost && next.epoch === S.epoch && next.rev <= S.rev) return;
     S = next;
