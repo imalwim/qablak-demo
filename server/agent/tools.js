@@ -6,7 +6,9 @@ const store = require('../store');
 const ejar = require('../services/ejar');
 const operator = require('../services/operator');
 
-const LANDLORD_APPROVAL_DELAY_MS = Number(process.env.QABLAK_LANDLORD_DELAY_MS || 3000);
+// The landlord answers from the landlord app. If nobody taps within this time, the demo approves on its
+// own so a stage demo never stalls; the agent log records that it was a fallback.
+const LANDLORD_TIMEOUT_MS = Number(process.env.QABLAK_LANDLORD_TIMEOUT_MS || 30000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const WINDOW_LABELS = {
@@ -207,12 +209,28 @@ const IMPL = {
       store.setStep(c.id, 'landlord_approval', 'skipped');
       return { ok: true, status: 'not_required' };
     }
-    if (c.landlordApproval === 'approved') return { ok: true, status: 'approved' };
+    if (c.landlordApproval === 'approved' || c.landlordApproval === 'auto_approved') return { ok: true, status: 'approved' };
+    if (c.landlordApproval === 'declined') return { ok: true, status: 'declined' };
     c.landlordApproval = 'pending';
+    c.approvalRequestedAt = new Date().toISOString();
     store.setStep(c.id, 'landlord_approval', 'active', both((l) => (l === 'ar' ? 'أرسلنا طلب للمالك في إيجار، ننتظر موافقته' : 'Request sent to the landlord through Ejar, waiting')));
-    // Simulated: the landlord taps "approve" in Ejar a few seconds later.
-    await sleep(LANDLORD_APPROVAL_DELAY_MS);
-    c.landlordApproval = 'approved';
+
+    // Wait for the landlord's tap (POST /api/approvals/:caseId), a timeout, or a reset of the demo.
+    const deadline = Date.now() + LANDLORD_TIMEOUT_MS;
+    while (c.landlordApproval === 'pending' && Date.now() < deadline && store.getCase(c.id) === c) await sleep(250);
+    if (store.getCase(c.id) !== c) return { ok: false, error: 'case_closed' };
+
+    if (c.landlordApproval === 'pending') {
+      c.landlordApproval = 'auto_approved';
+      c.approvalDecidedAt = new Date().toISOString();
+      store.addLog(c.id, { type: 'note', message: `No answer from the landlord app within ${Math.round(LANDLORD_TIMEOUT_MS / 1000)}s, so the demo approved automatically.` });
+      store.setStep(c.id, 'landlord_approval', 'done', both((l) => (l === 'ar' ? 'تمت الموافقة (تلقائيًا في وضع العرض)' : 'Approved (automatically, demo fallback)')));
+      return { ok: true, status: 'approved', unit_id };
+    }
+    if (c.landlordApproval === 'declined') {
+      store.setStep(c.id, 'landlord_approval', 'blocked', both((l) => (l === 'ar' ? `${s.building.landlord.name.ar} اعتذر عن الموعد` : `${s.building.landlord.name.en} declined`)));
+      return { ok: true, status: 'declined', unit_id };
+    }
     store.setStep(c.id, 'landlord_approval', 'done', both((l) => (l === 'ar' ? `${s.building.landlord.name.ar} وافق بضغطة` : `${s.building.landlord.name.en} approved with one tap`)));
     return { ok: true, status: 'approved', unit_id };
   },
@@ -274,4 +292,4 @@ async function runTool(caseId, name, input) {
   return output;
 }
 
-module.exports = { DEFINITIONS, runTool, formatDate, slotText, WINDOW_LABELS, both, unitLabel };
+module.exports = { DEFINITIONS, runTool, formatDate, slotText, WINDOW_LABELS, both, unitLabel, LANDLORD_TIMEOUT_MS };

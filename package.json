@@ -1,6 +1,6 @@
 {
   "name": "qablak-demo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Qablak: home fiber ready the day you move in. Telethon 2026 demo linking fiber activation to the Ejar lease.",
   "main": "server/server.js",

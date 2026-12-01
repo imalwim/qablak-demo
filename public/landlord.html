@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2F4858">
+  <title>Ejar for landlords (simulated) | Qablak demo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landlord.css">
+</head>
+<body class="landlord-page">
+  <div class="phone-shell">
+    <div class="phone landlord-app">
+      <header class="l-head">
+        <div class="l-brand">
+          <span class="l-word" data-i18n="ejarLandlord"></span>
+          <span class="sim" data-i18n="simulated"></span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="ar">ع</button><button type="button" data-lang="en">EN</button></div>
+      </header>
+
+      <div id="banner" class="l-banner" role="status" hidden></div>
+
+      <main class="l-main">
+        <section class="l-hello">
+          <h1 id="hello"></h1>
+          <p class="l-property"><span class="l-prop-icon" aria-hidden="true"></span><span id="property"></span></p>
+        </section>
+
+        <section aria-labelledby="pending-h">
+          <h2 id="pending-h" class="l-section"><span data-i18n="waitingForYou"></span> <span id="pending-count" class="l-count"></span></h2>
+          <div id="pending"></div>
+          <p id="empty" class="l-empty" data-i18n="noRequests"></p>
+        </section>
+
+        <section id="history-wrap" aria-labelledby="history-h" hidden>
+          <h2 id="history-h" class="l-section" data-i18n="historyTitle"></h2>
+          <ul id="history" class="l-history"></ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <template id="request-tpl">
+    <article class="l-request">
+      <div class="l-req-top">
+        <span class="l-req-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
+        <div>
+          <h3 class="l-req-title"></h3>
+          <time class="l-req-time small muted"></time>
+        </div>
+      </div>
+      <p class="l-req-body"></p>
+      <dl class="l-req-meta">
+        <div><dt class="m-lease"></dt><dd class="v-lease ltr"></dd></div>
+        <div><dt class="m-movein"></dt><dd class="v-movein"></dd></div>
+        <div class="wide"><dt class="m-from"></dt><dd class="v-from"></dd></div>
+      </dl>
+      <div class="l-actions">
+        <button type="button" class="btn-primary btn-green l-approve"></button>
+        <button type="button" class="btn-ghost l-decline"></button>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="/js/landlord.js"></script>
+</body>
+</html>

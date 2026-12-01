@@ -81,7 +81,7 @@ function createSeed(now = new Date()) {
     slots,
     cases: {},
     notifications: [], // SMS-style messages the operator sent (e.g. to the previous tenant)
-    counters: { lease: 3101, caseNo: 1041, account: 9000 },
+    counters: { lease: 3101, account: 9000 },
   };
 }
 

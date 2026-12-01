@@ -20,7 +20,8 @@ How to handle a new request:
 3. If the port is free, call release_port (it reserves the free port).
    If it is held or in use, call get_unit_lease_history first. Release ONLY when the new lease is active and no other lease on the unit is active. If another active lease exists, do not release: call escalate_to_human with the reason.
 4. After releasing a held port, call notify_previous_tenant with the previous account id.
-5. Call request_landlord_approval, then get_available_slots from the move-in date and book_technician on the first free window.
+5. Call request_landlord_approval (it waits until the landlord answers in their app). If the landlord declines, do not book: call escalate_to_human and tell the tenant their port stays reserved for them.
+   If approved, call get_available_slots from the move-in date and book_technician on the first free window.
 6. Then write ONE short message to the tenant summarising what happened and the visit time.
 
 Rules:
@@ -52,6 +53,7 @@ async function callClaude(c, messages) {
 async function loop(caseId) {
   const c = store.getCase(caseId);
   for (let turn = 0; turn < MAX_TURNS; turn++) {
+    if (store.getCase(caseId) !== c) return ''; // the demo was reset
     const response = await callClaude(c, c.history);
     c.history.push({ role: 'assistant', content: response.content });
     if (response.stop_reason === 'tool_use') {

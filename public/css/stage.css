@@ -1,0 +1,46 @@
+/* Stage view: the whole story on one screen. Shared components live in base.css. */
+html, body { height: 100%; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--ink); color: var(--ink-text); }
+.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.control { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+
+.stage { display: grid; grid-template-columns: minmax(300px, 380px) 380px minmax(340px, 1fr); gap: 20px; padding: 20px 24px; height: calc(100vh - 68px); min-height: 640px; }
+.col { min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.col-ops { overflow-y: auto; padding-inline-end: 4px; }
+.card-head { margin-bottom: 16px; display: flex; flex-direction: column; gap: 4px; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+
+/* Ejar column */
+.lease-done { display: flex; flex-direction: column; gap: 14px; }
+.ok-row { display: flex; align-items: center; gap: 8px; color: var(--green-text); }
+.lease-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.lease-meta div { background: #F6F7F5; border-radius: 8px; padding: 8px 10px; }
+.lease-meta dt { font-size: 12px; color: var(--muted); }
+.lease-meta dd { margin: 0; font-weight: 600; }
+.ready { border: 2px solid var(--yellow); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #FFFBEB; }
+.ready p { color: var(--body); font-size: 14px; }
+.sent { display: flex; gap: 10px; align-items: flex-start; background: var(--green-soft); border-radius: 10px; padding: 12px; font-size: 14px; }
+
+/* Tenant phone */
+.col-phone { align-items: center; }
+.stage-phone { width: 360px; height: 100%; max-height: 760px; background: #ECE9E2; border: 10px solid #1B2633; border-radius: 40px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 40px rgba(20, 32, 46, 0.18); }
+.phone-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--ink); color: var(--ink-text); }
+.phone-title { font-weight: 700; }
+.phone-sub { font-size: 12px; color: #9FD9A9; }
+.stage-phone .chips { background: #ECE9E2; }
+
+/* Behind the scenes */
+.ops-head { display: flex; flex-direction: column; gap: 2px; }
+.btn-ghost.wide { margin-top: 14px; }
+.landlord-mini { border-color: #F1D98A; }
+.landlord-mini p { color: var(--body); }
+.landlord-actions { display: flex; gap: 10px; margin-top: 12px; }
+.landlord-actions .btn-primary { flex: 1; }
+
+@media (max-width: 1180px) {
+  html, body { height: auto; }
+  .stage { grid-template-columns: 1fr; height: auto; }
+  .stage-phone { height: 680px; }
+  .col-ops { overflow: visible; }
+}

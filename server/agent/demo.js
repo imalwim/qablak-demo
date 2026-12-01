@@ -52,7 +52,15 @@ async function runCase(caseId) {
   say(caseId, both((l) => (l === 'ar'
     ? 'منفذك صار جاهز. باقي بس موافقة المالك على دخول الفني لغرفة الاتصالات، وأرسلت له طلب في إيجار.'
     : 'Your port is ready. The only thing left is the landlord’s OK for the technician to enter the telecom room, and I’ve sent the request through Ejar.')));
-  await runTool(caseId, 'request_landlord_approval', { unit_id: c.unitId });
+  const approval = await runTool(caseId, 'request_landlord_approval', { unit_id: c.unitId });
+  if (!approval.ok) return; // the demo was reset while waiting
+  if (approval.status === 'declined') {
+    await runTool(caseId, 'escalate_to_human', { reason: 'The landlord declined technician access to the telecom room.' });
+    say(caseId, both((l) => (l === 'ar'
+      ? `${name}، المالك ما وافق على دخول الفني هالمرة. منفذك محجوز لك وما راح يروح لأحد، وحولت طلبك ${c.id} لموظف يتفاهم مع المالك على وقت يناسبه. بيوصلك التحديث هنا.`
+      : `${name}, the landlord didn’t approve the technician’s visit this time. Your port stays reserved for you, and I’ve passed case ${c.id} to a person who will agree a time with the landlord. Updates will come here.`)));
+    return;
+  }
 
   await sleep(STEP_DELAY_MS);
   const slots = await runTool(caseId, 'get_available_slots', { from_date: lease.move_in, count: 3 });

@@ -1,0 +1,59 @@
+/* Ejar portal (simulated): a plain, formal web portal. Neutral slate, no borrowed branding;
+   only the new fiber row carries Qablak's yellow. */
+body.ejar-page { background: #F4F6F8; min-height: 100vh; }
+.ejar-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 40px; background: #FFFFFF; border-bottom: 1px solid #E1E5EA; flex-wrap: wrap; }
+.ejar-brand { display: flex; align-items: center; gap: 10px; }
+.ejar-word { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: #2F4858; }
+.ejar-tools { display: flex; align-items: center; gap: 12px; }
+.user-chip { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--body); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: #2F4858; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+.ejar-main { max-width: 1180px; margin: 0 auto; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; }
+.ejar-title { display: flex; flex-direction: column; gap: 4px; }
+.ejar-title h1 { font-size: 30px; color: #1D2B36; }
+.ejar-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+.ejar-col { display: flex; flex-direction: column; gap: 20px; }
+.ejar-page .card { border-color: #E1E5EA; padding: 24px; }
+.ejar-page .card h2 { margin-bottom: 18px; color: #1D2B36; }
+
+.lease-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lease-form .btn-primary { grid-column: 1 / -1; justify-self: start; padding-inline: 28px; }
+.lease-done { display: flex; flex-direction: column; gap: 14px; }
+.ok-row { display: flex; align-items: center; gap: 8px; color: var(--green-text); }
+.lease-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
+.lease-meta div { background: #F6F8FA; border-radius: 8px; padding: 10px 12px; }
+.lease-meta dt { font-size: 12px; color: var(--muted); }
+.lease-meta dd { margin: 0; font-weight: 600; }
+
+/* Services linked to the lease */
+.service-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.service { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid #EDF0F2; }
+.service:first-child { border-top: 0; padding-top: 0; }
+.svc-icon { width: 44px; height: 44px; border-radius: 12px; background: #EEF1F4; color: #8994A0; display: grid; place-items: center; }
+.svc-text { display: flex; flex-direction: column; gap: 4px; }
+.svc-state { font-size: 14px; color: var(--muted); }
+.service.done .svc-icon { background: var(--green-soft); color: var(--green-text); }
+.service.done .svc-state { color: var(--green-text); font-weight: 600; }
+.service.fiber .svc-icon { background: var(--yellow-soft); color: #8A6A00; }
+.service.fiber.active .svc-icon { background: var(--yellow); color: var(--ink); }
+.new-tag { font-size: 12px; font-weight: 700; background: var(--yellow); color: var(--ink); border-radius: 6px; padding: 1px 8px; vertical-align: 2px; margin-inline-start: 6px; }
+.fiber-body { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--yellow); background: #FFFCF0; border-radius: 12px; padding: 16px; }
+.fiber-body p { color: var(--body); font-size: 14px; }
+.fiber-body .btn-primary { align-self: flex-start; padding-inline: 22px; }
+.sent-body { border-color: #BFE3CB; background: #F4FBF6; }
+.handoff { display: flex; align-items: center; gap: 16px; }
+.handoff .qr { width: 128px; border: 1px solid var(--line); flex-shrink: 0; }
+.handoff-side { display: flex; flex-direction: column; gap: 8px; }
+.handoff-side a { font-weight: 600; }
+
+.next { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.next h2 { margin-bottom: 4px !important; }
+.next-list { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 10px; color: var(--body); }
+.next-list li::marker { font-family: var(--font-num); font-weight: 700; color: #2F4858; }
+
+@media (max-width: 900px) {
+  .ejar-bar, .ejar-main { padding-inline: 20px; }
+  .ejar-grid { grid-template-columns: 1fr; }
+  .lease-form, .lease-meta { grid-template-columns: 1fr; }
+  .next { position: static; }
+}

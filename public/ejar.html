@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejar (simulated) | Qablak demo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/ejar.css">
+</head>
+<body class="ejar-page">
+  <header class="ejar-bar">
+    <div class="ejar-brand">
+      <span class="ejar-word" data-i18n="ejarName"></span>
+      <span class="sim" data-i18n="simulated"></span>
+    </div>
+    <div class="ejar-tools">
+      <span class="user-chip"><span class="avatar" id="avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <div class="lang-switch light" role="group" aria-label="Language"><button type="button" data-lang="ar">عربي</button><button type="button" data-lang="en">EN</button></div>
+      <a class="btn-ghost" href="/" data-i18n="hub"></a>
+    </div>
+  </header>
+
+  <main class="ejar-main">
+    <div class="ejar-title">
+      <h1 data-i18n="ejarPageTitle"></h1>
+      <p class="muted" id="building-line"></p>
+    </div>
+
+    <div class="ejar-grid">
+      <div class="ejar-col">
+        <section class="card" aria-labelledby="lease-h">
+          <h2 id="lease-h" data-i18n="leaseDetails"></h2>
+          <form id="lease-form" class="lease-form">
+            <label class="field"><span data-i18n="unit"></span><select id="unit"></select></label>
+            <label class="field"><span data-i18n="tenantName"></span><input id="tenant" type="text" maxlength="40" autocomplete="off"></label>
+            <label class="field"><span data-i18n="moveIn"></span><input id="movein" type="date"></label>
+            <div class="field"><span data-i18n="landlord"></span><span class="readonly" id="landlord-name"></span></div>
+            <button type="submit" class="btn-primary" data-i18n="signLease"></button>
+          </form>
+          <div id="lease-done" class="lease-done" hidden>
+            <p class="ok-row"><span class="ok-dot" aria-hidden="true"></span><strong data-i18n="leaseDocumented"></strong></p>
+            <dl class="lease-meta">
+              <div><dt data-i18n="leaseNo"></dt><dd id="lease-id" class="ltr"></dd></div>
+              <div><dt data-i18n="unit"></dt><dd id="lease-unit"></dd></div>
+              <div><dt data-i18n="status"></dt><dd data-i18n="statusActive"></dd></div>
+              <div><dt data-i18n="starts"></dt><dd id="lease-start"></dd></div>
+              <div><dt data-i18n="ends"></dt><dd id="lease-end"></dd></div>
+              <div><dt data-i18n="landlord"></dt><dd id="lease-landlord"></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="card services" aria-labelledby="services-h">
+          <h2 id="services-h" data-i18n="services"></h2>
+          <ul class="service-list">
+            <li class="service" id="svc-electricity">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg></span>
+              <div class="svc-text"><strong data-i18n="electricity"></strong><span class="svc-state"></span></div>
+            </li>
+            <li class="service" id="svc-water">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2s7 7.6 7 13a7 7 0 0 1-14 0c0-5.4 7-13 7-13Z" fill="currentColor"/></svg></span>
+              <div class="svc-text"><strong data-i18n="water"></strong><span class="svc-state"></span></div>
+            </li>
+            <li class="service fiber" id="svc-fiber">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
+              <div class="svc-text">
+                <strong><span data-i18n="fiber"></span> <span class="new-tag" data-i18n="newTag"></span></strong>
+                <span class="muted small" data-i18n="fiberBy"></span>
+                <span class="svc-state" id="fiber-locked" data-i18n="servicesLocked"></span>
+
+                <div id="fiber-ready" class="fiber-body" hidden>
+                  <p data-i18n="readyBody"></p>
+                  <label class="check"><input type="checkbox" id="consent"><span data-i18n="consent"></span></label>
+                  <button type="button" id="nafath-btn" class="btn-primary" disabled data-i18n="approveNafath"></button>
+                </div>
+
+                <div id="fiber-sent" class="fiber-body sent-body" hidden>
+                  <p class="ok-row"><span class="ok-dot" aria-hidden="true"></span><strong data-i18n="requestSent"></strong></p>
+                  <p><span data-i18n="caseNo"></span> <strong id="case-id" class="ltr"></strong> <span id="case-pill" class="pill"></span></p>
+                  <div class="handoff">
+                    <div class="qr" id="qr-case"></div>
+                    <div class="handoff-side">
+                      <strong data-i18n="continueOnPhone"></strong>
+                      <a id="tenant-link" href="/tenant" target="_blank" rel="noopener" data-i18n="openTenantHere"></a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="card next" aria-labelledby="next-h">
+        <h2 id="next-h" data-i18n="nextTitle"></h2>
+        <ol class="next-list">
+          <li data-i18n="next1"></li>
+          <li data-i18n="next2"></li>
+          <li data-i18n="next3"></li>
+        </ol>
+        <p class="small muted" data-i18n="privacyNote"></p>
+      </aside>
+    </div>
+  </main>
+
+  <div id="nafath" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="nafath-title">
+      <h3 id="nafath-title"><span data-i18n="nafathTitle"></span> <span class="sim" data-i18n="simulated"></span></h3>
+      <p class="muted" data-i18n="nafathBody"></p>
+      <div id="nafath-number" class="nafath-number"></div>
+      <p class="small" data-i18n="nafathPick"></p>
+      <div id="nafath-options" class="nafath-options"></div>
+      <button type="button" id="nafath-cancel" class="btn-ghost" data-i18n="cancel"></button>
+    </div>
+  </div>
+
+  <script src="/vendor/qrcode.js"></script>
+  <script type="module" src="/js/ejar.js"></script>
+</body>
+</html>

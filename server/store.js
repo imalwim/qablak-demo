@@ -1,5 +1,7 @@
-// In-memory state for the demo. One process, one building; reset any time from the UI.
+// In-memory state for the demo. One process, one building with live cases, plus a synthetic
+// portfolio for the ghost-port radar. Reset any time from any screen.
 const { createSeed } = require('./data/seed');
+const { createPortfolio } = require('./data/portfolio');
 
 const STEP_DEFS = [
   { key: 'lease_verified', label: { ar: 'التحقق من العقد في إيجار', en: 'Lease verified on Ejar' } },
@@ -12,15 +14,39 @@ const STEP_DEFS = [
   { key: 'online', label: { ar: 'الإنترنت يشتغل', en: 'Internet live' } },
 ];
 
-let state = createSeed();
+// These live outside the seed on purpose. Case numbers never repeat within one run, so a case still
+// running from before a reset can never write into a new case. The language is shared by every screen.
+let caseCounter = 1041;
+let uiLang = 'ar';
+
+let state = fresh();
+
+function fresh(selectedUnit) {
+  const s = createSeed();
+  s.portfolio = createPortfolio(s);
+  s.selectedUnit = selectedUnit || 'U6';
+  s.epoch = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; // screens notice a reset by this
+  return s;
+}
 
 function getState() {
   return state;
 }
 
-function reset() {
-  state = createSeed();
+function reset(selectedUnit) {
+  state = fresh(selectedUnit);
   return state;
+}
+
+function getLang() {
+  return uiLang;
+}
+
+function setLang(lang) {
+  if (lang !== 'ar' && lang !== 'en') return uiLang;
+  uiLang = lang;
+  for (const c of Object.values(state.cases)) c.lang = lang;
+  return uiLang;
 }
 
 function nowIso() {
@@ -28,21 +54,24 @@ function nowIso() {
 }
 
 function createCase({ leaseId, unitId, tenantName, lang }) {
-  state.counters.caseNo += 1;
-  const id = `QB-${state.counters.caseNo}`;
+  caseCounter += 1;
+  const id = `QB-${caseCounter}`;
   const c = {
     id,
     leaseId,
     unitId,
     tenantName,
-    lang: lang || 'ar',
-    status: 'processing', // processing | waiting | scheduled | needs_review | online
+    lang: lang || uiLang,
+    status: 'processing', // processing | scheduled | needs_review | online
     createdAt: nowIso(),
+    portReleasedAt: null,
     steps: STEP_DEFS.map((s) => ({ key: s.key, label: s.label, status: 'pending', detail: null, at: null })),
     messages: [],
     log: [],
     technician: null,
-    landlordApproval: 'not_requested',
+    landlordApproval: 'not_requested', // not_requested | pending | approved | declined | auto_approved
+    approvalRequestedAt: null,
+    approvalDecidedAt: null,
     newAccountId: null,
     pendingSlotOptions: null,
     history: [], // live-mode conversation in Messages API format
@@ -55,6 +84,10 @@ function getCase(id) {
   return state.cases[id] || null;
 }
 
+function listCases() {
+  return Object.values(state.cases).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
 function setStep(caseId, key, status, detail) {
   const c = getCase(caseId);
   if (!c) return;
@@ -63,6 +96,7 @@ function setStep(caseId, key, status, detail) {
   step.status = status; // pending | active | done | blocked | skipped
   if (detail !== undefined) step.detail = detail;
   step.at = nowIso();
+  if (key === 'port_released' && status === 'done' && !c.portReleasedAt) c.portReleasedAt = step.at;
 }
 
 function addMessage(caseId, from, text) {
@@ -80,4 +114,4 @@ function addLog(caseId, entry) {
   c.log.push({ at: nowIso(), ...entry });
 }
 
-module.exports = { getState, reset, createCase, getCase, setStep, addMessage, addLog, STEP_DEFS };
+module.exports = { getState, reset, getLang, setLang, createCase, getCase, listCases, setStep, addMessage, addLog, STEP_DEFS };

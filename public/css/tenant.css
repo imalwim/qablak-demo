@@ -1,0 +1,43 @@
+/* Tenant app: Qablak's own phone app. Ink header, a fiber strand that lights up
+   milestone by milestone, and the chat with the agent underneath. */
+body.tenant-page { --phone-backdrop: #E4E7E1; background: var(--phone-backdrop); }
+.tenant-app { background: #ECE9E2; }
+
+.t-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; padding-top: max(12px, env(safe-area-inset-top)); background: var(--ink); color: var(--ink-text); }
+.t-head-text { display: flex; flex-direction: column; line-height: 1.25; flex: 1; min-width: 0; }
+.t-title { font-weight: 700; font-size: 17px; }
+.t-sub { font-size: 12px; color: #9FD9A9; }
+.t-case { font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--yellow); }
+.t-head .lang-switch button { padding: 4px 9px; font-size: 13px; }
+
+/* Waiting for a request */
+.t-waiting { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 32px; }
+.t-waiting h1 { font-size: 24px; }
+.t-waiting p { color: var(--body); max-width: 280px; }
+.t-wait-mark { width: 84px; height: 84px; border-radius: 50%; border: 6px solid var(--yellow); display: grid; place-items: center; background: #FFFFFF; margin-bottom: 8px; }
+.t-wait-mark span { width: 26px; height: 26px; border-radius: 50%; background: var(--orange); animation: breathe 2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(0.8); opacity: 0.6; } 50% { transform: scale(1); opacity: 1; } }
+
+/* Home card with the strand */
+.t-home { background: #FFFFFF; padding: 14px 16px 16px; border-bottom: 1px solid #DDD8CE; display: flex; flex-direction: column; gap: 6px; }
+.t-home-top { font-size: 13px; color: var(--muted); }
+.t-home-top strong { color: var(--ink); font-weight: 600; }
+.t-headline { font-family: var(--font-head); font-size: 21px; font-weight: 700; line-height: 1.25; }
+.strand { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.strand li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); position: relative; text-align: center; }
+/* the fiber between two milestones */
+.strand li:not(:first-child)::before { content: ''; position: absolute; top: 8px; height: 4px; inset-inline-end: 50%; width: 100%; background: #E3E0D8; border-radius: 2px; z-index: 0; transition: background 0.5s; }
+.strand li.done:not(:first-child)::before, .strand li.active:not(:first-child)::before, .strand li.blocked:not(:first-child)::before { background: var(--yellow); }
+.strand .dot { width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 3px solid #CFCAC0; position: relative; z-index: 1; transition: background 0.4s, border-color 0.4s; }
+.strand li.done { color: var(--ink); }
+.strand li.done .dot { background: var(--green); border-color: var(--green); }
+.strand li.active { color: var(--ink); }
+.strand li.active .dot { border-color: var(--yellow); background: var(--ink); animation: glow 1.4s ease-in-out infinite; }
+.strand li.blocked { color: var(--orange-text); }
+.strand li.blocked .dot { border-color: var(--orange); background: var(--orange-soft); }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(243, 195, 43, 0.6); } 50% { box-shadow: 0 0 0 7px rgba(243, 195, 43, 0); } }
+.t-home.live { background: var(--green-soft); }
+.t-home.live .t-headline { color: var(--green-text); }
+
+.tenant-app .chips { background: #ECE9E2; }
+.tenant-app .composer { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
