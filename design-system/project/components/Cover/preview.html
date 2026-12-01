@@ -1,0 +1,43 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qablak</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--night); color:var(--on-night); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; background:radial-gradient(90% 120% at 80% 0%, #1D2C63 0%, var(--night) 60%); }
+  svg { position:absolute; top:0; right:0; width:420px; height:288px; }
+  .tl { fill:var(--on-night); opacity:.15; animation:on .4s ease-out forwards; animation-delay:calc(var(--i) * 22ms + 150ms); }
+  .dot { fill:var(--light); opacity:0; animation:on .3s 1.5s forwards; }
+  .glow { opacity:0; animation:on 1s 1.5s forwards; }
+  .line { fill:none; stroke:var(--light); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; filter:drop-shadow(0 0 5px rgba(255,194,51,.8)); animation:draw 1.2s 1.8s cubic-bezier(.6,0,.3,1) forwards; }
+  .win { fill:var(--building); stroke:rgba(243,245,248,.25); stroke-width:1.5; }
+  .win.lit { fill:var(--building); animation:lit .6s 2.9s forwards; }
+  @keyframes on { to { opacity:1; } }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes lit { to { fill:var(--light); stroke:#fff; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration:.001s !important; animation-delay:0s !important; } }
+  .words { position:absolute; left:40px; top:40px; max-width:430px; }
+  .name { margin:0; font-family:var(--font-display); font-size:72px; line-height:1; font-weight:700; color:#fff; }
+  .tag { margin:14px 0 0; font-size:16px; line-height:1.6; color:var(--on-night-2); }
+  .ar { font-family:var(--font-display); font-size:22px; color:var(--light); margin:0 0 6px; }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg viewBox="540 0 420 288" aria-hidden="true">
+  <defs><radialGradient id="kg"><stop offset="0" stop-color="#FFC233" stop-opacity=".7"/><stop offset=".45" stop-color="#FFC233" stop-opacity=".2"/><stop offset="1" stop-color="#FFC233" stop-opacity="0"/></radialGradient></defs>
+  <rect class="tl" style="--i:0" x="896.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:1" x="896.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:2" x="896.0" y="156.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:3" x="896.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:4" x="870.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:5" x="870.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:6" x="844.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:7" x="844.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:8" x="844.0" y="156.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:9" x="844.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:10" x="818.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:11" x="792.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:12" x="792.0" y="156.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:13" x="792.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:14" x="766.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:15" x="740.0" y="26.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:16" x="740.0" y="52.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:17" x="740.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:18" x="740.0" y="104.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:19" x="740.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:20" x="740.0" y="156.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:21" x="740.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:22" x="714.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:23" x="688.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:24" x="688.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:25" x="662.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:26" x="662.0" y="182.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:27" x="636.0" y="78.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:28" x="636.0" y="104.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:29" x="636.0" y="130.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:30" x="636.0" y="156.0" width="22" height="22" rx="5"/><rect class="tl" style="--i:31" x="636.0" y="182.0" width="22" height="22" rx="5"/>
+  <circle class="glow" cx="803.0" cy="245.0" r="40" fill="url(#kg)"/>
+  <rect class="dot" x="792.0" y="234.0" width="22" height="22" rx="5"/>
+</svg>
+<div class="words">
+  <p class="ar">قبلك</p>
+  <h1 class="name">Qablak</h1>
+  <p class="tag">Home fiber, ready the day you move in.</p>
+</div>
+</div>
+</body>
+</html>

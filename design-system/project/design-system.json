@@ -1,0 +1,226 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T19:42:22Z"
+ },
+ "title": "Qablak",
+ "namespace": "Qablak",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icons"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "qablak-wordmark.svg",
+    "qablak-wordmark-night.svg",
+    "qablak-mark.svg",
+    "qablak-mark-light.svg"
+   ],
+   "files": {
+    "qablak-wordmark.svg": {
+     "name": "qablak-wordmark.svg",
+     "blob": "25f34f3d11ef4b7451e76140bc5e9bc0",
+     "size": 2952,
+     "type": "image/svg+xml"
+    },
+    "qablak-wordmark-night.svg": {
+     "name": "qablak-wordmark-night.svg",
+     "blob": "6afcbf01ba3274612617c5412b78835d",
+     "size": 3029,
+     "type": "image/svg+xml"
+    },
+    "qablak-mark.svg": {
+     "name": "qablak-mark.svg",
+     "blob": "a9afb3b7eb8623dd39bff03849eb927f",
+     "size": 971,
+     "type": "image/svg+xml"
+    },
+    "qablak-mark-light.svg": {
+     "name": "qablak-mark-light.svg",
+     "blob": "77c9b53440971f5affcb1fc1d739e271",
+     "size": 971,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "s",
+   "order": [
+    "wifi.svg",
+    "spark.svg",
+    "plan.svg",
+    "upload.svg",
+    "close.svg",
+    "chev.svg",
+    "laptop.svg",
+    "phone.svg",
+    "bolt.svg",
+    "drop.svg",
+    "fiber.svg",
+    "check.svg",
+    "refresh.svg",
+    "grid.svg",
+    "shield.svg",
+    "door.svg",
+    "port.svg",
+    "radar.svg",
+    "list.svg",
+    "send.svg",
+    "msg.svg",
+    "house.svg"
+   ],
+   "files": {
+    "wifi.svg": {
+     "name": "wifi.svg",
+     "blob": "964bf72d76be52a573e453d7594153d5",
+     "size": 369,
+     "type": "image/svg+xml"
+    },
+    "spark.svg": {
+     "name": "spark.svg",
+     "blob": "fb53f2323a2a107063df46a6c0454aa3",
+     "size": 298,
+     "type": "image/svg+xml"
+    },
+    "plan.svg": {
+     "name": "plan.svg",
+     "blob": "a4f59d33a7cd7c1df0c1aa3f9ac6f97e",
+     "size": 287,
+     "type": "image/svg+xml"
+    },
+    "upload.svg": {
+     "name": "upload.svg",
+     "blob": "871772f0ec2d1540d89069efa5843a81",
+     "size": 264,
+     "type": "image/svg+xml"
+    },
+    "close.svg": {
+     "name": "close.svg",
+     "blob": "9e45f16168cd7de6fa7c43c4c98fe25c",
+     "size": 199,
+     "type": "image/svg+xml"
+    },
+    "chev.svg": {
+     "name": "chev.svg",
+     "blob": "188ba69894bb860a4acc9c5abec14a42",
+     "size": 193,
+     "type": "image/svg+xml"
+    },
+    "laptop.svg": {
+     "name": "laptop.svg",
+     "blob": "faf181ffc631e2ff1e63ec718a2e66ff",
+     "size": 244,
+     "type": "image/svg+xml"
+    },
+    "phone.svg": {
+     "name": "phone.svg",
+     "blob": "4d9da210460ccfb3db15ae469e94ba99",
+     "size": 248,
+     "type": "image/svg+xml"
+    },
+    "bolt.svg": {
+     "name": "bolt.svg",
+     "blob": "5d9a29da67f99bc882fa6a52cf3a5b3a",
+     "size": 209,
+     "type": "image/svg+xml"
+    },
+    "drop.svg": {
+     "name": "drop.svg",
+     "blob": "968b416fe8f38f40316fd7c3ea6f2d9a",
+     "size": 235,
+     "type": "image/svg+xml"
+    },
+    "fiber.svg": {
+     "name": "fiber.svg",
+     "blob": "eae1d4d9d053e0e67bbb52f6b01b859b",
+     "size": 254,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "7e00018924d93e4e78a4c3692a057fdd",
+     "size": 201,
+     "type": "image/svg+xml"
+    },
+    "refresh.svg": {
+     "name": "refresh.svg",
+     "blob": "e6cc4b50fb0670d3110daaf6d9c61750",
+     "size": 231,
+     "type": "image/svg+xml"
+    },
+    "grid.svg": {
+     "name": "grid.svg",
+     "blob": "4bac18996ca22181b90bf9a124de508a",
+     "size": 409,
+     "type": "image/svg+xml"
+    },
+    "shield.svg": {
+     "name": "shield.svg",
+     "blob": "2021d8f6650583935379a95b46146f6d",
+     "size": 280,
+     "type": "image/svg+xml"
+    },
+    "door.svg": {
+     "name": "door.svg",
+     "blob": "76e94a04941775c07ec043843c974166",
+     "size": 276,
+     "type": "image/svg+xml"
+    },
+    "port.svg": {
+     "name": "port.svg",
+     "blob": "3073ee8671be6a0dcd1637d5dcc4bfdc",
+     "size": 295,
+     "type": "image/svg+xml"
+    },
+    "radar.svg": {
+     "name": "radar.svg",
+     "blob": "bab5986c8aa5c4c1634219ed8ff2deed",
+     "size": 271,
+     "type": "image/svg+xml"
+    },
+    "list.svg": {
+     "name": "list.svg",
+     "blob": "2787398abc0fd4203c919f0c3b09b273",
+     "size": 360,
+     "type": "image/svg+xml"
+    },
+    "send.svg": {
+     "name": "send.svg",
+     "blob": "71a43a61f488cf9f606e2f51550736f0",
+     "size": 209,
+     "type": "image/svg+xml"
+    },
+    "msg.svg": {
+     "name": "msg.svg",
+     "blob": "c62ac41465f1a279b82fc59c2a0d16e0",
+     "size": 197,
+     "type": "image/svg+xml"
+    },
+    "house.svg": {
+     "name": "house.svg",
+     "blob": "78a6e7de4a72fd851cad5bf2ab0ff27a",
+     "size": 235,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Alwaleed",
+  "at": "2026-12-01T20:43:27Z",
+  "via": "GitHub · imalwim/qablak-dem@5bbaf56",
+  "note": "v2: square-Kufic identity (night, fiber light, gypsum; Reem Kufi + Readex Pro), new logo, 31 components incl. the home plan, speed advice and hero scene"
+ }
+}
