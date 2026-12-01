@@ -6,6 +6,12 @@ When a tenant moves into a new apartment in Saudi Arabia, they can wait up to a 
 
 ![The demo hub](docs/screenshot-hub.png)
 
+## Open it with no setup
+
+The whole demo also runs as **one page with no server**: [`web/dist/qablak.html`](web/dist/qablak.html), published as a Claude artifact. Open its link on the laptop and on the phones (each signed in to Claude with access to it) and the screens sync live: one screen runs the agent and the others follow, and if that screen closes another takes over. Opened as a plain file, or without sync, the page still runs the whole demo on its own.
+
+The source is in `web/src` (engine, sync, views, styles, text). Rebuild with `python3 web/build.py <artifact-link>`.
+
 ## Four apps, one request
 
 The demo is four connected apps that share one server. Open each on its own device and follow a single request from Ejar to the tenant's front door.
