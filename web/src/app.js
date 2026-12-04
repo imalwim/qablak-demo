@@ -978,7 +978,7 @@ const App = (() => {
     },
     async upload(el, file) {
       const c = latestCase();
-      if (!c || !AI.s || this.uploading) return;
+      if (!c || (!AI.s && !AI.http) || this.uploading) return;
       const sh = this.sheet(el);
       const label = sh.querySelector('#pl-up-t');
       this.uploading = true;
@@ -987,7 +987,12 @@ const App = (() => {
       const prompt = 'This image should be an apartment floor plan. Read it and return JSON only, in this shape: {"rooms":[{"name":"short Arabic room name","kind":"majlis|living|kitchen|master|bed|bath|wc|entry|corridor|maid|room","x":0,"y":0,"w":0,"h":0}],"entrance":{"x":0,"y":0}}. Use metres from the top-left corner of the plan. Draw every room as an axis-aligned rectangle; together they tile the flat without overlaps. Use the dimensions written on the plan when there are any, otherwise estimate from doors (about 0.9 m wide). "entrance" is the point just inside the flat\'s front door. If the image is not a floor plan, return {"rooms":[]}.';
       try {
         let val;
-        if (typeof AI.s.json === 'function') val = await AI.s.json(prompt, { images: [file], modelTier: 'default' });
+        if (AI.http) {
+          const img = await shrinkImage(file);
+          const txt = await aiHttp({ prompt, image: img.data, mediaType: img.type });
+          const mm = txt.match(/\{[\s\S]*\}/);
+          val = mm ? JSON.parse(mm[0]) : null;
+        } else if (typeof AI.s.json === 'function') val = await AI.s.json(prompt, { images: [file], modelTier: 'default' });
         else {
           const r = await AI.s(prompt, { images: [file], modelTier: 'default', cache: false });
           const mm = String((r && r.text) || '').match(/\{[\s\S]*\}/);
@@ -1038,6 +1043,20 @@ const App = (() => {
       sh.querySelector('#pl-send').disabled = !!sent && sent.router && this.router && Math.abs(sent.router.x - this.router.x) < 0.05 && Math.abs(sent.router.y - this.router.y) < 0.05;
     },
   };
+
+  // A phone photo shrunk to at most 1600px as JPEG, so it fits a request to /api/ai
+  async function shrinkImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k);
+      cv.height = Math.round(img.naturalHeight * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return { type: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.85).split(',')[1] };
+    } finally { URL.revokeObjectURL(url); }
+  }
 
   // The technician's copy of the plan, drawn once per sent plan
   const PIMG = new Map();
@@ -1102,10 +1121,23 @@ const App = (() => {
   }
 
   // ---------- Claude in the chat (when the viewer allows it); the scripted agent answers otherwise ----------
-  const AI = { s: null, on: false, images: false, coolUntil: 0 };
+  const AI = { s: null, on: false, images: false, coolUntil: 0, http: false };
+  // On a website, Claude answers through /api/ai when the server has an Anthropic API key
+  async function aiHttp(body) {
+    const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || String(r.status)), { code: r.status === 429 ? 'rate_limited' : 'http' });
+    return String(j.text || '');
+  }
   (async () => {
     try {
-      if (typeof window.claude === 'undefined' || !window.claude || typeof window.claude.use !== 'function') return;
+      if (typeof window.claude === 'undefined' || !window.claude || typeof window.claude.use !== 'function') {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const r = await fetch('/api/sync', { cache: 'no-store' });
+        const info = r.ok ? await r.json() : null;
+        if (info && info.ai) { AI.on = true; AI.http = true; AI.images = true; renderNow(); }
+        return;
+      }
       const s = await window.claude.use('sample');
       if (!s) return;
       AI.s = s;
@@ -1211,11 +1243,20 @@ Write only your reply to the tenant.`;
         execute: (inp) => { Sync.dispatch({ type: 'escalate', caseId, reason: String((inp && inp.reason) || '').slice(0, 200) }); return { ok: true, eta: '1 working day' }; } },
     ];
   }
+  const HTTP_NOTE = `
+
+You have no tools in this session, so answer from the facts above. If the tenant wants a different visit time, tell them to tap «أبي أغير الموعد» and pick a number. For speed advice, estimate peak use as 4 Mbps a person, plus 5 a person for remote work (at most 3 people), 25 per two people for 4K streaming, 25 for online gaming and 10 for cameras; double it and pick the smallest of 100, 300, 500 or 1000 Mbps (at least 300 with gaming).`;
   async function askAI(caseId, text, reqId) {
     const c = Engine.caseById(S, caseId);
-    if (!c || !AI.s) { Sync.dispatch({ type: 'ai_fail', caseId, reqId }); return; }
+    if (!c || (!AI.s && !AI.http)) { Sync.dispatch({ type: 'ai_fail', caseId, reqId }); return; }
     TN.stream = { reqId, text: '' };
     try {
+      if (AI.http) {
+        const out = (await aiHttp({ prompt: aiPrompt(c, text) + HTTP_NOTE })).trim();
+        if (!out) throw new Error('empty');
+        Sync.dispatch({ type: 'say', caseId, reqId, text: out });
+        return;
+      }
       const r = await AI.s(aiPrompt(c, text), {
         modelTier: 'default',
         cache: false,

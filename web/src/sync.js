@@ -202,6 +202,66 @@ const Sync = (() => {
     };
   }
 
+  // On a normal website (Vercel): the same protocol over /api/sync, by polling
+  let httpPeers = false;
+  function httpTransport() {
+    const api = (body) => fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    let stateCb = null;
+    let intentCb = null;
+    let ver = -1;
+    let fails = 0;
+    let closed = false;
+    const failed = () => { fails += 1; if (fails >= 6 && !closed) { closed = true; httpPeers = false; fallBackToLocal(); } };
+    async function poll() {
+      if (closed) return;
+      try {
+        const r = await api({ op: 'state', since: ver });
+        fails = 0;
+        if (r.empty) { if (ver === -1 && stateCb) stateCb(null); ver = 0; }
+        else if (typeof r.json === 'string') { ver = r.ver; if (stateCb) stateCb(r.json); }
+      } catch (e) { failed(); }
+      setTimeout(poll, isHost ? 3000 : document.hidden ? 4000 : 900);
+    }
+    async function take() {
+      if (closed) return;
+      if (intentCb) {
+        try {
+          const r = await api({ op: 'take' });
+          fails = 0;
+          if (r.intents && r.intents.length && intentCb) intentCb(r.intents.map((it) => ({ id: it.id, intent: it })));
+        } catch (e) { failed(); }
+      }
+      setTimeout(take, intentCb ? 700 : 1500);
+    }
+    async function hello() {
+      if (closed) return;
+      try {
+        const r = await api({ op: 'hello', cid, app: role });
+        httpPeers = true;
+        peers = (r.peers || []).map((p) => ({ app: p.app || null, me: p.cid === cid }));
+        if (!peers.some((p) => p.me)) peers.push({ app: role, me: true });
+        emitStatus();
+      } catch (e) { /* presence is a nicety */ }
+      setTimeout(hello, 3000);
+    }
+    window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/sync', new Blob([JSON.stringify({ op: 'bye', cid })], { type: 'application/json' })); } catch (e) { /* ignore */ } });
+    setTimeout(poll, 0);
+    setTimeout(take, 700);
+    setTimeout(hello, 200);
+    return {
+      kind: 'http',
+      async acquire() { const r = await api({ op: 'acquire', cid }); return !!r.acquired; },
+      async write(json) { const r = await api({ op: 'write', json }); ver = r.ver; },
+      onState(cb) { stateCb = cb; },
+      async send(intent) { await api({ op: 'send', intent }); },
+      subscribeIntents(cb) { intentCb = cb; },
+      unsubscribeIntents() { intentCb = null; },
+      ack() {},
+      close() { closed = true; httpPeers = false; },
+    };
+  }
+
   function useTransport(t) {
     transport = t;
     t.onState((json) => {
@@ -212,6 +272,7 @@ const Sync = (() => {
 
   function fallBackToLocal() {
     if (mode === 'local') return;
+    if (transport && transport.close) transport.close();
     mode = 'local';
     isHost = false;
     useTransport(localTransport());
@@ -224,7 +285,7 @@ const Sync = (() => {
   let localBc = null;
   const localPeers = new Map();
   function localPeersChanged() {
-    if (room) return;
+    if (room || httpPeers) return;
     const now = Date.now();
     for (const [k, v] of localPeers) if (now - v.at > 5000) localPeers.delete(k);
     peers = [{ app: role, me: true }, ...[...localPeers.values()].map((v) => ({ app: v.app, me: false }))];
@@ -262,7 +323,7 @@ const Sync = (() => {
     emitStatus();
 
     const claude = window.claude;
-    if (!claude || typeof claude.use !== 'function') return;
+    if (!claude || typeof claude.use !== 'function') { startHttp(); return; }
     let db = null;
     let user = null;
     try {
@@ -289,6 +350,32 @@ const Sync = (() => {
     let first = true;
     transport = shared;
     shared.onState((json) => {
+      if (json == null) {
+        if (first) { first = false; S = localState; emit(); elect(); }
+        return;
+      }
+      adopt(json);
+      if (first) { first = false; elect(); }
+    });
+    setTimeout(() => { if (first) { first = false; elect(); } }, 6000);
+    emitStatus();
+  }
+
+  // A website with /api/sync and Redis behind it shares the demo between devices
+  async function startHttp() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    let info = null;
+    try { const r = await fetch('/api/sync', { cache: 'no-store' }); if (r.ok) info = await r.json(); } catch (e) { info = null; }
+    if (!info || !info.kv) return;
+    clearTimeout(elect.timer);
+    if (isHost) transport.unsubscribeIntents();
+    isHost = false;
+    const localState = S;
+    const t = httpTransport();
+    mode = 'shared';
+    let first = true;
+    transport = t;
+    t.onState((json) => {
       if (json == null) {
         if (first) { first = false; S = localState; emit(); elect(); }
         return;

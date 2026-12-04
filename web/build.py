@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Build web/dist/qablak.html: one self-contained page with the hub and all four apps.
 
-Usage: python3 web/build.py [ARTIFACT_URL]
-The optional ARTIFACT_URL is the page's claude.ai link; the QR codes point phones to it.
+Usage: python3 web/build.py [ARTIFACT_URL]   -> web/dist/qablak.html (the claude.ai artifact)
+       python3 web/build.py --site           -> site/index.html (the Vercel website; QR codes use its own address)
 """
 import pathlib
 import sys
 
 here = pathlib.Path(__file__).resolve().parent
 src = here / 'src'
-url = sys.argv[1] if len(sys.argv) > 1 else ''
+site = '--site' in sys.argv
+url = '' if site else (sys.argv[1] if len(sys.argv) > 1 else '')
 
 css = (src / 'style.css').read_text(encoding='utf-8')
 qr = (here.parent / 'public' / 'vendor' / 'qrcode.js').read_text(encoding='utf-8')
@@ -22,7 +23,7 @@ for chunk in (css, qr, app):
 page = (src / 'index.html').read_text(encoding='utf-8')
 page = page.replace('/*__CSS__*/', css).replace('/*__QRCODE__*/', qr).replace('/*__APP__*/', app)
 
-out = here / 'dist' / 'qablak.html'
+out = (here.parent / 'site' / 'index.html') if site else (here / 'dist' / 'qablak.html')
 out.parent.mkdir(exist_ok=True)
 out.write_text(page, encoding='utf-8')
 print(f'{out} {len(page.encode("utf-8")) // 1024} KB')
