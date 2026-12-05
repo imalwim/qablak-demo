@@ -76,18 +76,21 @@ const App = (() => {
     chev: ic('<path d="M9.5 6l6 6-6 6"/>'),
     arrow: ic('<path d="M19 12H5.5"/><path d="M11 6l-6 6 6 6"/>'),
     menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    chevDown: ic('<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>'),
+    pause: ic('<path d="M9 6v12M15 6v12"/>'),
+    play: ic('<path d="M8 5.5v13l10.5-6.5z"/>', true),
   };
-  // ---------- Brand: a station on the line. Sign black, line green, the white roundel is the stop ----------
-  const NIGHT = '#16181A';
-  const LIGHT = '#00843D';
-  const GYPSUM = '#EEF0EC';
-  const MARK = (v = 'sign', cls = 'mark') => {
-    const bg = v === 'bare' ? '' : `<rect width="40" height="40" rx="6" fill="${v === 'white' ? '#FFFFFF' : NIGHT}"/>`;
-    return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${bg}<path d="M5 20h30" stroke="${LIGHT}" stroke-width="6"/><circle cx="20" cy="20" r="8.5" fill="#fff" stroke="${LIGHT}" stroke-width="4.5"/></svg>`;
+  // ---------- Brand: three fiber strands stacked; the last one is lit and ends at the flat ----------
+  const NIGHT = '#111111';
+  const LIGHT = '#1A4BE0';
+  const GYPSUM = '#F4F4F4';
+  const MARK = (v = 'ink', cls = 'mark') => {
+    const bg = v === 'bare' ? '' : `<rect width="40" height="40" rx="10" fill="${v === 'white' ? '#FFFFFF' : NIGHT}"/>`;
+    const fg = v === 'white' ? NIGHT : v === 'bare' ? 'currentColor' : '#FFFFFF';
+    return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${bg}<path d="M10 13h20M10 20h14" stroke="${fg}" stroke-width="3.4" stroke-linecap="round"/><path d="M10 27h10" stroke="${LIGHT}" stroke-width="3.4" stroke-linecap="round"/><circle cx="27.5" cy="27" r="3.6" fill="${LIGHT}"/></svg>`;
   };
-  const FACE = MARK('sign', 'face');
+  const FACE = MARK('ink', 'face');
   const stamp = () => `<div class="stamp"><span class="st-rd">${I.check}</span><b>${T('stamp')}</b><span class="num">${esc(S.today)}</span></div>`;
-  const PHOTO = { building: '__PHOTO_building__', panel: '__PHOTO_panel__', city: '__PHOTO_city__' };
 
   // ---------- Small pieces ----------
   function toast(msg, ok) {
@@ -163,105 +166,10 @@ const App = (() => {
   const sbar = () => `<div class="sbar"><span class="clk">${clock()}</span><span class="island"></span><span class="icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div>`;
   setInterval(() => document.querySelectorAll('.sbar .clk').forEach((el) => { el.textContent = clock(); }), 20000);
 
-  // ================= THE LINE: five stations, one request =================
-  const LINE = [
-    { id: 'ejar', n: 1, name: 'st1', dev: 'laptop', say: 'lS1' },
-    { id: 'tenant', n: 2, name: 'st2', dev: 'phone', say: 'lS2' },
-    { id: 'landlord', n: 3, name: 'st3', dev: 'phone', say: 'lS3' },
-    { id: 'ops', n: 4, name: 'st4', dev: 'laptop', say: 'lS4' },
-    { id: 'radar', n: 5, name: 'st5', dev: 'laptop', say: 'lS5' },
-  ];
-  const stationOf = (name) => LINE.find((x) => x.id === name) || null;
-  // Where the request is on the line: done, waiting for someone, stopped, or not reached yet
-  function lineState() {
-    const c = latestCase();
-    const ll = c ? c.landlordApproval : 'not_requested';
-    const stopped = !!c && c.status === 'needs_review' && ll === 'not_requested';
-    const done = [
-      !!c,
-      !!c && (ll !== 'not_requested' || c.status === 'online'),
-      !!c && ['approved', 'auto_approved', 'declined'].includes(ll),
-      !!c && c.status === 'online',
-      !!(S.radar && S.radar.summary),
-    ];
-    const tag = done.map((d) => (d ? 'done' : ''));
-    if (stopped) tag[1] = 'stop';
-    if (ll === 'pending') tag[2] = 'wait';
-    const next = done.indexOf(false);
-    return { c, done, tag, next: next < 0 ? 4 : next };
-  }
-  function ghostCount() {
-    const tmp = Engine.fresh({ unitId: S.selectedUnit });
-    tmp.radar.scanAt = tmp.today || new Date().toISOString();
-    return Engine.findings(tmp).filter((f) => f.verdict === 'eligible').length;
-  }
-  function lineHtml(here, big) {
-    const st = lineState();
-    return `<ol class="line${big ? ' big' : ''}">${LINE.map((x, i) => {
-      const isHere = x.id === here || (here === 'radar' && x.id === 'radar');
-      const tag = isHere ? 'here' : st.tag[i];
-      return `<li class="stn ${st.tag[i]}${isHere ? ' here' : ''}${!st.done[i] && i === st.next ? ' next' : ''}"><a href="#${x.id}"${isHere ? ' aria-current="page"' : ''}><span class="rd">${st.done[i] && !isHere ? I.check : x.n}</span><span class="nm">${T(x.name)}</span>${tag ? `<span class="tg">${esc(t('stTag')[tag])}</span>` : ''}</a></li>`;
-    }).join('')}</ol>`;
-  }
-  // The sign band on top of every page: the brand, the line with you-are-here, language and the presenter page
-  function navHtml(name) {
-    const here = stationOf(name);
-    return `<div class="gn-in">
-      <a class="gn-brand" href="#home" aria-label="${T('navHome')}">${MARK('bare')}<span>قبلك</span></a>
-      <nav class="gn-line" aria-label="${T('navLabel')}">${lineHtml(name)}</nav>
-      <button type="button" class="gn-menu" aria-expanded="false">${here ? `<span class="rd">${here.n}</span><span>${T(here.name)}</span>` : `<span>${T('menu')}</span>`}${I.menu}</button>
-      <div class="gn-tools">${langSeg()}<a class="gn-setup${name === 'setup' ? ' on' : ''}" href="#setup">${T('navSetup')}</a></div>
-    </div>`;
-  }
-  // The station sign under the band: which station, what to do here now, and the way to the next one
-  function guideFor(name) {
-    const st = lineState();
-    const c = st.c;
-    const ll = c ? c.landlordApproval : 'not_requested';
-    if (name === 'ejar') {
-      const lease = EJ.lease();
-      return { say: EJ.kase() || (c && !EJ.leaseReq) ? t('g1c') : lease ? t('g1b') : t('g1a'), go: c ? 'tenant' : null };
-    }
-    if (name === 'tenant') {
-      if (!c) return { say: t('g2none'), go: 'ejar', back: true };
-      if (st.tag[1] === 'stop') return { say: t('g2stop'), go: 'ops' };
-      if (c.status === 'online') return { say: t('g2live'), go: 'radar' };
-      if (c.technician) return { say: t('g2done'), go: 'ops' };
-      if (ll === 'pending') return { say: t('g2ll'), go: 'landlord' };
-      return { say: t('g2run'), go: null };
-    }
-    if (name === 'landlord') {
-      if (!c) return { say: t('g3none'), go: 'ejar', back: true };
-      if (ll === 'pending') return { say: t('g3pending'), go: null };
-      if (ll === 'not_requested') return { say: t('g3wait'), go: 'tenant' };
-      return { say: t('g3done'), go: 'ops' };
-    }
-    if (name === 'ops') {
-      if (!c) return { say: t('g4none'), go: null };
-      if (c.status === 'online') return { say: t('g4live'), go: 'radar' };
-      if (c.technician) return { say: t('g4install'), go: null };
-      return { say: t('g4run'), go: ll === 'pending' ? 'landlord' : null };
-    }
-    if (name === 'radar') {
-      if (S.radar.summary) return { say: t('g5done'), go: 'home', restart: true };
-      if (S.radar.scanAt) {
-        const n = Engine.findings(S).filter((f) => f.verdict === 'eligible' && !f.released).length;
-        return { say: t('g5found', { n: fmtNum(n) }), go: null };
-      }
-      return { say: t('g5scan'), go: null };
-    }
-    return null;
-  }
-  function guideHtml(name) {
-    const x = stationOf(name);
-    const g = x && guideFor(name);
-    if (!g) return '';
-    const to = g.go && stationOf(g.go);
-    const act = g.restart
-      ? `<a class="btn go" href="#home">${T('restartAll')}${I.arrow}</a>`
-      : to ? `<a class="btn ${g.back ? 'quiet' : 'go'}" href="#${to.id}">${g.back ? T('backToStart') : T('nextTo', { name: t(to.name) })}${I.arrow}</a>` : '';
-    return `<div class="gd-in"><span class="gd-rd">${x.n}</span><div class="gd-t"><h2>${T('stOf', { n: x.n })} · ${T(x.name)}</h2><p>${esc(g.say)}</p></div>${act}</div>`;
-  }
+  // ================= v5: one stage. The building is the screen; the story plays on it =================
+  const W = (ar, en) => (L() === 'ar' ? ar : en);
+  const OPS = { price: Number((() => { try { return localStorage.getItem('qablak.price'); } catch (e) { return null; } })()) || 287.5 };
+  const DM = { mode: 'building', tools: false, nafath: null, consent: false, sceneKey: '', railKey: '', cityKey: '', toolsKey: '' };
 
   function scenarioOptions(selected) {
     return Engine.SCENARIOS.map((s) => `<option value="${s.unitId}"${s.unitId === selected ? ' selected' : ''}>${P(s.title)}</option>`).join('');
@@ -269,6 +177,9 @@ const App = (() => {
   function resetTo(unitId) {
     Sync.dispatch({ type: 'reset', unitId });
     EJ.clear();
+    DM.mode = 'building';
+    DM.nafath = null;
+    DM.consent = false;
     toast(t('resetDone'), true);
   }
   function syncChip(el) {
@@ -279,152 +190,24 @@ const App = (() => {
     el.textContent = st.mode === 'shared' ? `${t('syncShared')}${screens}` : st.mode === 'local' ? `${t('syncLocal')}${screens}` : t('syncStarting');
   }
 
-  // ================= HOME: the landing page =================
-  const Home = {
-    mount(el) {
-      const n = ghostCount();
-      el.innerHTML = `<div class="home">
-        <section class="h-hero">
-          <img class="h-photo" src="${PHOTO.building}" alt="${T('lPhotoAlt')}">
-          <div class="h-sign">
-            <h1>${T('lTitle')}</h1>
-            <p>${T('lLead')}</p>
-            <div class="h-cta"><a class="btn go lg" href="#ejar">${T('startJourney')}${I.arrow}</a><a class="h-more" href="#problem">${T('lMore')}</a></div>
-          </div>
-          <div class="h-band"><nav aria-label="${T('navLabel')}" id="h-line">${lineHtml('home', true)}</nav></div>
-        </section>
-
-        <section class="h-prob" id="problem">
-          <figure class="h-prob-ph"><img src="${PHOTO.panel}" alt="${T('lPanelAlt')}"></figure>
-          <div class="h-prob-t">
-            <h2>${T('lProbTitle')}</h2>
-            <p>${T('lProbBody')}</p>
-            <p class="src">${T('lProbSrc')}</p>
-          </div>
-        </section>
-
-        <section class="h-idea">
-          <h2>${T('lIdeaTitle')}</h2>
-          <p class="h-lead">${T('lIdeaBody')}</p>
-          <table class="board">
-            <tbody>
-              <tr><th>${I.bolt}${T('electricity')}</th><td>${T('lMoves')}</td><td class="ok">${I.check}</td></tr>
-              <tr><th>${I.drop}${T('water')}</th><td>${T('lMoves')}</td><td class="ok">${I.check}</td></tr>
-              <tr class="new"><th>${I.fiber}${T('fiber')}</th><td>${T('lMovesNew')}</td><td class="ok">${I.check}</td></tr>
-            </tbody>
-          </table>
-          <p class="h-rule">${I.shield}<span>${T('lRule')}</span></p>
-        </section>
-
-        <section class="h-route">
-          <h2>${T('lLineTitle')}</h2>
-          <p class="h-lead">${T('lLineBody')}</p>
-          <ol class="route-v">${LINE.map((x) => `
-            <li>
-              <span class="rd">${x.n}</span>
-              <div class="rv-t">
-                <h3>${T(x.name)} <span class="dev">${I[x.dev]}${T(x.dev === 'phone' ? 'onPhone' : 'onLaptop')}</span></h3>
-                <p>${T(x.say)}</p>
-              </div>
-              <div class="rv-act">
-                ${x.dev === 'phone' && shareUrl(x.id) ? `<span class="rv-qr" title="${T('lScan')}">${qrSvg(shareUrl(x.id))}</span>` : ''}
-                <a class="btn ${x.n === 1 ? 'go' : 'quiet'}" href="#${x.id}">${T('lGo')} ${x.n}${I.arrow}</a>
-              </div>
-            </li>`).join('')}
-          </ol>
-        </section>
-
-        <section class="h-radar">
-          <img class="h-photo" src="${PHOTO.city}" alt="${T('lCityAlt')}">
-          <div class="h-sign">
-            <h2>${T('lRadarTitle')}</h2>
-            <p>${T('lRadarBody', { n: fmtNum(n) })}</p>
-            <p>${T('lRadarBack', { sar: fmtNum(Math.round(n * OPS.price)) })}</p>
-            <a class="btn go" href="#radar">${T('lRadarGo')}${I.arrow}</a>
-          </div>
-        </section>
-
-        <section class="h-priv">
-          <h2>${T('lPrivTitle')}</h2>
-          <div class="priv">
-            <div class="yes"><h3>${I.check}${T('lPrivYesH')}</h3><p>${T('lPrivYes')}</p></div>
-            <div class="no"><h3>${I.close}${T('lPrivNoH')}</h3><p>${T('lPrivNo')}</p></div>
-          </div>
-        </section>
-
-        <footer class="h-foot">
-          <p>${T('lFoot')}</p>
-          <p class="cred">${T('lCredits')}: <a href="https://commons.wikimedia.org/wiki/File:Residential_building_on_Olaya_street_(12753702893).jpg" class="ltr">Francisco Anzola, CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Optical_fibre_distribution_mess_in_France_patch_panel.jpg" class="ltr">InfosReseaux, CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Riyadh_aerial_highway.jpg" class="ltr">Ville Hyvönen, CC BY-SA 2.0</a></p>
-          <a class="gn-setup" href="#setup">${T('navSetup')}</a>
-        </footer>
-      </div>`;
-    },
-    render(el) {
-      const box = el.querySelector('#h-line');
-      if (box) box.innerHTML = lineHtml('home', true);
-    },
-  };
-
-  // ================= SETUP: the presenter's page (scenario, reset, codes for the phones) =================
-  const Setup = {
-    mount(el) {
-      el.innerHTML = `<div class="setup">
-        <header class="su-h"><h1>${T('setupTitle')}</h1><p>${T('setupLead')}</p></header>
-        <div class="su-ctrl">
-          <label class="field"><span>${T('scenario')}</span><select id="h-scn">${scenarioOptions(S.selectedUnit)}</select></label>
-          <button type="button" class="btn quiet" id="h-reset">${I.refresh}${T('reset')}</button>
-          <span class="sync" id="h-sync"></span>
-        </div>
-        <h2 class="su-sec">${T('setupScreens')}</h2>
-        <ol class="su-list">${LINE.map((x) => `
-          <li class="su-st" data-app="${x.id}">
-            <span class="rd">${x.n}</span>
-            <div><h3>${T(x.name)}</h3><p class="dev">${I[x.dev]}${T(x.dev === 'phone' ? 'onPhone' : 'onLaptop')} <span class="su-live">${T('setupLive')}</span></p></div>
-            ${x.dev === 'phone' && shareUrl(x.id) ? `<span class="rv-qr">${qrSvg(shareUrl(x.id))}</span>` : ''}
-            <a class="btn quiet" href="#${x.id}">${T('open')}${I.arrow}</a>
-          </li>`).join('')}
-        </ol>
-        <p class="su-note">${I.wifi}<span>${T('setupWifi')}</span></p>
-        <p class="su-note">${I.grid}<a href="#stage">${T('stageView')}</a></p>
-      </div>`;
-      el.querySelector('#h-scn').addEventListener('change', (e) => resetTo(e.target.value));
-      el.querySelector('#h-reset').addEventListener('click', () => resetTo(el.querySelector('#h-scn').value));
-    },
-    render(el) {
-      const sel = el.querySelector('#h-scn');
-      if (sel && document.activeElement !== sel) sel.value = S.selectedUnit;
-      const open = new Set(Sync.status().peers.map((p) => p.app));
-      el.querySelectorAll('.su-st').forEach((li) => {
-        const on = open.has(li.dataset.app) || (li.dataset.app === 'ops' && open.has('radar'));
-        li.classList.toggle('on', on);
-      });
-      syncChip(el.querySelector('#h-sync'));
-    },
-  };
-
-  // ================= EJAR (simulated) =================
-  // What this screen did: which lease it documented and whether it sent the request. Kept per demo run.
+  // ---------- The lease this screen documented, and the request it sent. Kept per demo run. ----------
   const EJ = {
-    epoch: null, leaseReq: null, caseSent: false, consent: false, form: { unitId: null, name: null, moveIn: null }, nafath: null,
+    epoch: null, leaseReq: null, caseSent: false,
     sync() {
       if (this.epoch !== S.epoch) {
         if (this.epoch === null) this.load();
-        if (this.epoch !== S.epoch) { this.epoch = S.epoch; this.leaseReq = null; this.caseSent = false; this.consent = false; this.form.unitId = null; this.form.moveIn = null; }
+        if (this.epoch !== S.epoch) { this.epoch = S.epoch; this.leaseReq = null; this.caseSent = false; DM.nafath = null; DM.consent = false; }
         this.save();
       }
     },
     clear() { this.epoch = null; try { sessionStorage.removeItem('qablak.ej'); } catch (e) { /* ignore */ } },
     load() { try { Object.assign(this, JSON.parse(sessionStorage.getItem('qablak.ej') || '{}')); } catch (e) { /* ignore */ } },
-    save() { try { sessionStorage.setItem('qablak.ej', JSON.stringify({ epoch: this.epoch, leaseReq: this.leaseReq, caseSent: this.caseSent, consent: this.consent, form: this.form })); } catch (e) { /* ignore */ } },
+    save() { try { sessionStorage.setItem('qablak.ej', JSON.stringify({ epoch: this.epoch, leaseReq: this.leaseReq, caseSent: this.caseSent })); } catch (e) { /* ignore */ } },
     lease() { return this.leaseReq ? Object.values(S.leases).find((l) => l.reqId === this.leaseReq) || null : null; },
-    kase() { const l = this.lease(); return l ? S.cases.find((c) => c.leaseId === l.id) || null : null; },
-    unitId() { return this.form.unitId || S.selectedUnit; },
-    name() { return this.form.name || (L() === 'ar' ? 'خالد' : 'Khalid'); },
-    moveIn() { return this.form.moveIn || S.defaultMoveIn; },
     document() {
       this.leaseReq = Sync.rid();
       this.save();
-      Sync.dispatch({ type: 'lease', unitId: this.unitId(), tenantName: this.name(), moveIn: this.moveIn(), reqId: this.leaseReq });
+      Sync.dispatch({ type: 'lease', unitId: S.selectedUnit, tenantName: W('خالد', 'Khalid'), moveIn: S.defaultMoveIn, reqId: this.leaseReq });
     },
     request() {
       const l = this.lease();
@@ -435,192 +218,531 @@ const App = (() => {
     },
   };
 
-  function unitOptions(selected) {
-    return S.units.map((u) => `<option value="${u.id}"${u.id === selected ? ' selected' : ''}>${P(u.label)}${comma()}${P(S.building.name)}</option>`).join('');
+  // ---------- The screens, for the menu ----------
+  const SCREENS = [
+    { id: 'demo', dev: 'laptop', ar: 'المسرح', en: 'The stage', dar: 'الرحلة كاملة على شاشة وحدة، من العقد لين يشتغل الإنترنت.', den: 'The whole journey on one screen, from the lease to live internet.' },
+    { id: 'tenant', dev: 'phone', ar: 'جوال المستأجر', en: 'Tenant phone', dar: 'خالد يتابع طلبه ويسأل الوكيل.', den: 'Khalid follows his request and asks the agent.' },
+    { id: 'landlord', dev: 'phone', ar: 'جوال المالك', en: 'Landlord phone', dar: 'أبو فهد يوافق على دخول الفني بضغطة.', den: 'Abu Fahad lets the technician in with one tap.' },
+    { id: 'tools', dev: 'grid', ar: 'أدوات العرض', en: 'Presenter tools', dar: 'السيناريو، البداية من جديد، ورموز الجوالات.', den: 'Scenario, start over, and the codes for the phones.' },
+  ];
+  function navHtml(name) {
+    const onHome = name === 'home';
+    return `<div class="nv-in">
+      <a class="nv-brand" href="#home" aria-label="${W('قبلك، الصفحة الرئيسية', 'Qablak, home')}">${MARK('ink')}<span>قبلك</span></a>
+      <nav class="nv-links" aria-label="${W('التنقل', 'Navigation')}">
+        <button type="button" class="nv-mega-btn" aria-expanded="false" aria-controls="nv-mega">${W('شاشات الديمو', 'Demo screens')}${I.chevDown}</button>
+        ${onHome ? `<a href="#problem" data-scroll="problem">${W('المشكلة', 'The problem')}</a><a href="#how" data-scroll="how">${W('كيف يشتغل', 'How it works')}</a><a href="#ports" data-scroll="ports">${W('للمشغّل', 'For operators')}</a>` : `<a href="#home">${W('عن قبلك', 'About Qablak')}</a>`}
+      </nav>
+      <div class="nv-end">${langSeg()}${name === 'demo' || name === 'tools' || name === 'city' ? '' : `<a class="btn solid" href="#demo">${W('شغّل الديمو', 'Run the demo')}</a>`}</div>
+    </div>
+    <div class="nv-mega" id="nv-mega" hidden><div class="nv-mega-in">${SCREENS.map((s) => `<a class="mg${s.id === name ? ' on' : ''}" href="#${s.id}"><span class="mg-ic">${I[s.dev]}</span><b>${W(s.ar, s.en)}</b><span>${W(s.dar, s.den)}</span></a>`).join('')}</div></div>`;
   }
-  function nafathHtml() {
-    return `<div class="modal" id="nafath" hidden><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="nf-h">
-      <h3 id="nf-h">${T('nafathTitle')} <span class="sim">${T('simulated')}</span></h3>
-      <p class="muted">${T('nafathBody')}</p>
-      <div class="nf-num" id="nf-num"></div>
-      <p style="font-size:14px">${T('nafathPick')}</p>
-      <div class="nf-opts" id="nf-opts"></div>
-      <button type="button" class="btn ghost" id="nf-cancel">${T('cancel')}</button>
-    </div></div>`;
-  }
-  function openNafath(el) {
-    const answer = 10 + Math.floor(Math.random() * 89);
-    const opts = new Set([answer]);
-    while (opts.size < 3) opts.add(10 + Math.floor(Math.random() * 89));
-    el.querySelector('#nf-num').textContent = answer;
-    const box = el.querySelector('#nf-opts');
-    box.innerHTML = '';
-    [...opts].sort(() => Math.random() - 0.5).forEach((n) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = n;
-      b.addEventListener('click', () => {
-        if (n !== answer) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
-        el.querySelector('#nafath').hidden = true;
-        EJ.request();
-        renderNow();
-      });
-      box.appendChild(b);
-    });
-    el.querySelector('#nafath').hidden = false;
-    box.querySelector('button').focus();
-  }
-  // Binds whatever parts of the Ejar flow are on screen (the full portal or the stage card).
-  function bindEjarForm(el) {
-    const unit = el.querySelector('#e-unit');
-    const name = el.querySelector('#e-name');
-    const date = el.querySelector('#e-date');
-    const form = el.querySelector('#e-form');
-    if (unit) unit.addEventListener('change', () => { EJ.form.unitId = unit.value; EJ.save(); });
-    if (name) name.addEventListener('input', () => { EJ.form.name = name.value; EJ.save(); const u = el.querySelector('#e-user'); if (u) u.textContent = name.value; const a = el.querySelector('#e-av'); if (a) a.textContent = (name.value.trim()[0] || '·'); });
-    if (date) date.addEventListener('change', () => { EJ.form.moveIn = date.value; EJ.save(); });
-    if (form) form.addEventListener('submit', (e) => {
+  function bindNav(nav) {
+    const btn = nav.querySelector('.nv-mega-btn');
+    const mega = nav.querySelector('#nv-mega');
+    const set = (o) => { mega.hidden = !o; btn.setAttribute('aria-expanded', String(o)); nav.classList.toggle('open', o); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(mega.hidden); });
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    nav.querySelectorAll('[data-scroll]').forEach((a) => a.addEventListener('click', (e) => {
+      const target = document.getElementById(a.dataset.scroll);
+      if (!target) return;
       e.preventDefault();
-      if (EJ.leaseReq && !EJ.lease()) return;
-      if (name) EJ.form.name = name.value.trim() || EJ.name();
-      EJ.document();
-      renderNow();
-    });
-    const consent = el.querySelector('#e-consent');
-    if (consent) consent.addEventListener('change', () => { EJ.consent = consent.checked; EJ.save(); renderNow(); });
-    const nb = el.querySelector('#e-nafath');
-    if (nb) nb.addEventListener('click', () => openNafath(el));
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }));
+    bindLang(nav);
   }
-  function bindNafathCancel(el) {
-    el.querySelector('#nf-cancel').addEventListener('click', () => { el.querySelector('#nafath').hidden = true; });
-  }
-  const formHtml = () => `
-    <form class="ej-form" id="e-form">
-      <label class="field"><span>${T('unit')}</span><select id="e-unit">${unitOptions(EJ.unitId())}</select></label>
-      <label class="field"><span>${T('tenantName')}</span><input id="e-name" type="text" maxlength="40" autocomplete="off" value="${esc(EJ.name())}"></label>
-      <label class="field"><span>${T('moveIn')}</span><input id="e-date" type="date" value="${esc(EJ.moveIn())}"></label>
-      <div class="field"><span>${T('landlord')}</span><span class="ro">${P(S.building.landlord)}</span></div>
-      <button type="submit" class="btn blue" id="e-sign">${T('signLease')}</button>
-    </form>`;
-  const fiberBoxHtml = () => `
-    <div class="fiber-box" id="e-fiber">
-      <p>${T('readyBody')}</p>
-      <p class="fb-plan">${I.wifi}<span>${T('fiberUses')}</span></p>
-      <label class="check"><input type="checkbox" id="e-consent"${EJ.consent ? ' checked' : ''}><span>${T('consent')}</span></label>
-      <button type="button" class="btn blue" id="e-nafath"${EJ.consent ? '' : ' disabled'}>${I.shield}${T('approveNafath')}</button>
-    </div>`;
-  const handoffHtml = () => `
-    <div class="handoff" id="e-handoff">
-      ${shareUrl('tenant') ? `<div class="qr">${qrSvg(shareUrl('tenant'))}</div>` : ''}
-      <div class="handoff-t">
-        <span class="ok"><span class="ok-dot"></span>${T('requestSent')}</span>
-        <span>${T('caseNo')} <b class="num ltr" id="e-caseid"></b> <span class="pill" id="e-casepill"></span></span>
-        ${shareUrl('tenant') ? `<strong>${T('continueOnPhone')}</strong>` : ''}
-        <a href="#tenant">${T('openTenantHere')}</a>
-      </div>
-    </div>`;
 
-  const Ejar = {
+  // ---------- Small product pieces: the real UI, shown in the hero's collage ----------
+  const pieces = {
+    lease: () => `<div class="pc pc-lease"><div class="pc-h"><b>${W('عقد إيجار سكني', 'Residential lease')}</b><span class="num ltr">L-2026-3102</span></div>
+      <div class="pc-row"><span>${W('الوحدة', 'Unit')}</span><b>${W('شقة 6، النرجس', 'Flat 6, Al Narjis')}</b></div>
+      <ul class="pc-svc"><li>${I.bolt}${W('الكهرباء', 'Electricity')}<i>${I.check}</i></li><li>${I.drop}${W('المياه', 'Water')}<i>${I.check}</i></li><li class="new">${I.fiber}${W('الإنترنت', 'Internet')}<i>${I.check}</i></li></ul></div>`,
+    note: () => `<div class="pc pc-note">${MARK('ink')}<div><b>${W('منفذك تحرر', 'Your port is free')}</b><span>${W('الفني يجيك يوم الاستلام.', 'The technician comes on move-in day.')}</span></div></div>`,
+    port: () => `<div class="pc pc-port"><span class="pc-k">${W('منفذ شقة 6', 'Flat 6 port')}</span><div class="pc-ports">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<i class="${n === 6 ? 'res' : n === 2 ? 'free' : ''}"></i>`).join('')}</div><span class="pc-s">${W('تحرر خلال 9 ثواني', 'Released in 9 seconds')}</span></div>`,
+    approve: () => `<div class="pc pc-ok"><b>${W('فني يحتاج يدخل غرفة الاتصالات', 'A technician needs the telecom room')}</b><span>${W('شقة 6 · خالد · 7 ديسمبر', 'Flat 6 · Khalid · 7 December')}</span><div class="pc-btns"><span class="b1">${W('وافق', 'Approve')}</span><span class="b2">${W('اعتذر', 'Decline')}</span></div></div>`,
+    tech: () => `<div class="pc pc-tech"><span class="pc-k">${W('موعد الفني', 'Technician')}</span><b class="num">7</b><span>${W('ديسمبر، يوم الاستلام', 'December, move-in day')}</span></div>`,
+    debt: () => `<div class="pc pc-debt"><span class="pc-k">${W('الحساب السابق', 'Previous account')}</span><b class="num ltr">ACC-7781</b><span>${W('438 ريال باقية عليه، مو على الشقة', 'SAR 438 stays with it, not the flat')}</span></div>`,
+    radar: () => `<div class="pc pc-radar"><div class="pc-h"><b>${W('رادار المنافذ', 'Port radar')}</b><span>36 ${W('عمارة', 'buildings')}</span></div><div class="pc-city">${cityMini()}</div></div>`,
+    ghosts: () => `<div class="pc pc-stat"><b class="num">39</b><span>${W('منفذ محجوز لحسابات انتهت عقودها', 'ports held by accounts whose leases ended')}</span></div>`,
+  };
+  function cityMini() {
+    const tmp = Engine.fresh({ unitId: 'U6' });
+    tmp.radar.scanAt = tmp.today;
+    const ghosts = new Set(Engine.findings(tmp).filter((f) => f.verdict === 'eligible').map((f) => f.id));
+    return Engine.buildings(tmp).map((b) => `<span class="cb${b.live ? ' me' : ''}">${b.ports.map((p) => `<i class="${ghosts.has(`${b.id}:${p.id}`) ? 'g' : ''}"></i>`).join('')}</span>`).join('');
+  }
+  const SETS = [
+    [['lease', 8, 7, 58], ['port', 44, 52, 48], ['note', 6, 77, 62]],
+    [['approve', 7, 9, 62], ['tech', 56, 44, 36], ['debt', 9, 66, 52]],
+    [['radar', 6, 7, 72], ['ghosts', 38, 68, 56]],
+  ];
+
+  // ================= HOME =================
+  const HOME = { timer: null, set: 0, paused: false, moments: [] };
+  function ghostCount() {
+    const tmp = Engine.fresh({ unitId: S.selectedUnit });
+    tmp.radar.scanAt = tmp.today;
+    return Engine.findings(tmp).filter((f) => f.verdict === 'eligible').length;
+  }
+  const Home = {
     mount(el) {
-      EJ.sync();
-      el.innerHTML = `<div class="ej">
-        <header class="ej-bar">
-          <div class="ej-brand"><span class="ej-mark">${I.house}</span><span class="ej-word">${T('ejarName')}</span><span class="sim">${T('simulated')}</span></div>
-          <nav class="ej-crumbs" aria-label="breadcrumb"><span>${T('contracts')}</span><span aria-hidden="true">/</span><b>${T('newLease')}</b></nav>
-          <div class="ej-tools">
-            <span class="ej-user"><span class="av" id="e-av"></span><span id="e-user"></span></span>
+      const n = ghostCount();
+      const back = Math.round(n * OPS.price);
+      el.innerHTML = `<main class="home">
+        <section class="hero" data-enter>
+          <div class="wrap hero-grid">
+            <div class="hero-t">
+              <h1>${W('الإنترنت يوصل البيت قبلك.', 'Home internet that arrives before you do.')}</h1>
+              <p>${W('الألياف تنتقل مع عقد إيجار، مثل الكهرباء والموية. يوم واحد بدل 30 يوم.', 'Fiber moves with your Ejar lease, like electricity and water. One day instead of 30.')}</p>
+            </div>
+            <div class="collage" id="h-collage" aria-label="${W('شاشات من الديمو', 'Screens from the demo')}">
+              ${SETS.map((set, i) => `<div class="cl-set${i === 0 ? ' on' : ''}" aria-hidden="${i === 0 ? 'false' : 'true'}">${set.map(([k, x, y, w]) => `<div class="cl-p" style="inset-inline-start:${x}%;top:${y}%;width:${w}%">${pieces[k]()}</div>`).join('')}</div>`).join('')}
+              <button type="button" class="cl-pause" id="h-pause" aria-label="${W('أوقف الحركة', 'Pause')}">${I.pause}</button>
+            </div>
+            <div class="hero-go"><a class="btn solid xl" href="#demo">${W('شغّل الديمو', 'Run the demo')}${I.arrow}</a><span>${W('3 دقايق · بدون تسجيل', '3 minutes · no sign-up')}</span></div>
           </div>
-        </header>
-        <main class="ej-main">
-          <div class="ej-title">
-            <h1>${T('ejarPageTitle')}</h1>
-            <ol class="ej-steps" id="e-steps">
-              <li data-s="1"><span class="n">1</span>${T('stLease')}</li>
-              <li data-s="2"><span class="n">2</span>${T('stDoc')}</li>
-              <li data-s="3"><span class="n">3</span>${T('stServices')}</li>
+        </section>
+
+        <section class="sec problem" id="problem">
+          <div class="wrap">
+            <h2>${W('تستلم المفتاح اليوم،<br><span>والإنترنت بعد شهر.</span>', 'You get the keys today,<br><span>and the internet a month later.</span>')}</h2>
+            <div class="pr-grid">
+              <div class="days" aria-label="${W('30 يوم مقابل يوم واحد', '30 days against one')}">
+                <div class="dl"><span class="dl-k">${W('اليوم', 'Today')}</span><div class="dl-bar">${Array.from({ length: 30 }, () => '<i></i>').join('')}</div><b class="num">30</b></div>
+                <div class="dl q"><span class="dl-k">${W('مع قبلك', 'With Qablak')}</span><div class="dl-bar">${Array.from({ length: 30 }, (_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div><b class="num">1</b></div>
+              </div>
+              <div class="pr-t">
+                <p>${W('كل شقة لها منفذ ألياف واحد في غرفة الاتصالات. إذا الساكن اللي قبلك ما قفل حسابه أو عليه فواتير، يبقى المنفذ محجوز باسمه، والمشغّل ما يقدر يعطيك إياه.', 'Every flat has one fiber port in the telecom room. If the previous tenant never closed the account or owes bills, the port stays in their name and the operator cannot give it to you.')}</p>
+                <p class="src">${W('أكد هذا فنيين ألياف اثنين وخدمة عملاء أحد المشغّلين.', 'Two fiber technicians and an operator’s customer service confirmed this.')}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec how" id="how">
+          <div class="wrap">
+            <h2>${W('الألياف تمشي مع العقد.', 'Fiber follows the lease.')}</h2>
+            <p class="lead">${W('إيجار يعرف إن عقدك ساري وعقد اللي قبلك انتهى. قبلك يكمل الباقي في ثلاث مسارات، والدين يبقى على صاحبه.', 'Ejar knows your lease is active and the previous one ended. Qablak does the rest in three lanes, and the debt stays with its owner.')}</p>
+            <div class="flow" aria-hidden="true">${flowSvg()}</div>
+            <ol class="lanes">
+              <li><b>${W('تحرير المنفذ', 'Release the port')}</b><span>${W('خلال ثواني، والحساب السابق يوصله إشعار.', 'In seconds; the previous account is notified.')}</span></li>
+              <li><b>${W('موافقة المالك', 'Landlord approval')}</b><span>${W('ضغطة وحدة في إيجار بدل المكالمات.', 'One tap in Ejar instead of phone calls.')}</span></li>
+              <li><b>${W('حجز الفني', 'Book the technician')}</b><span>${W('على يوم الاستلام نفسه.', 'On move-in day itself.')}</span></li>
             </ol>
           </div>
-          <div class="ej-grid">
-            <div class="ej-col">
-              <section class="card" id="e-form-card"><div class="card-h"><h2>${T('leaseDetails')}</h2></div>${formHtml()}</section>
-              <section class="lease-doc" id="e-doc" hidden></section>
-              <section class="card">
-                <div class="card-h"><h2>${T('services')}</h2></div>
-                <ul class="svc-list">
-                  <li class="svc" id="e-elec"><span class="svc-ic">${I.bolt}</span><span class="svc-t"><strong>${T('electricity')}</strong><span>${T('linkedToday')}</span></span><span class="svc-state"></span></li>
-                  <li class="svc" id="e-water"><span class="svc-ic">${I.drop}</span><span class="svc-t"><strong>${T('water')}</strong><span>${T('linkedToday')}</span></span><span class="svc-state"></span></li>
-                  <li class="svc fiber" id="e-fib"><span class="svc-ic">${I.fiber}</span><span class="svc-t"><strong>${T('fiber')}<span class="tag-new">${T('newTag')}</span></strong><span>${T('fiberBy')}</span></span><span class="svc-state" id="e-fib-state"></span>
-                    ${fiberBoxHtml()}${handoffHtml()}
-                  </li>
-                </ul>
-              </section>
+        </section>
+
+        <section class="sec band" id="watch" data-moment="line-carries-colour">
+          <div class="wrap band-grid">
+            <div class="band-t">
+              <h2>${W('شوف الرحلة كاملة على شاشة وحدة.', 'Watch the whole journey on one screen.')}</h2>
+              <p>${W('عمارة خالد في النرجس، منفذ شقته في غرفة الاتصالات، والمالك والفني. تضغط خطوة، والعمارة تتغير قدامك.', 'Khalid’s building in Al Narjis, his flat’s port in the telecom room, the landlord and the technician. Press a step and the building changes in front of you.')}</p>
+              <a class="btn light" href="#demo">${W('افتح المسرح', 'Open the stage')}${I.arrow}</a>
             </div>
-            <aside class="card ej-next">
-              <h2>${T('nextTitle')}</h2>
-              <ol>
-                <li><span class="ic">${I.port}</span><span>${T('next1')}</span></li>
-                <li><span class="ic">${I.check}</span><span>${T('next2')}</span></li>
-                <li><span class="ic">${I.door}</span><span>${T('next3')}</span></li>
-              </ol>
-              <p class="note">${I.shield}<span>${T('privacyNote')}</span></p>
-            </aside>
+            <div class="app-frame"><div class="af-bar"><i></i><i></i><i></i><span>${W('قبلك · المسرح', 'Qablak · stage')}</span></div><div class="af-body">${sceneHtml(previewModel())}</div></div>
           </div>
-        </main>
-        ${nafathHtml()}
+        </section>
+
+        <section class="sec ports" id="ports">
+          <div class="wrap ports-grid">
+            <div class="ports-t">
+              <h2>${W(`للمشغّل: ${fmtNum(n)} منفذ ترجع للبيع.`, `For operators: ${fmtNum(n)} ports back on sale.`)}</h2>
+              <p>${W(`في عيّنة 36 عمارة وهمية في الرياض فيها 486 منفذ، الرادار يقارن كل منفذ محجوز بعقود إيجار. ${fmtNum(n)} منها أصحابها انتهت عقودهم: ما أحد يستخدمها، وما أحد يقدر يشترك عليها.`, `In a sample of 36 fictional Riyadh buildings with 486 ports, the radar checks every held port against Ejar leases. ${fmtNum(n)} belong to accounts whose leases ended: nobody uses them and nobody can subscribe on them.`)}</p>
+              <p class="big-line"><b class="num">${fmtNum(back)}</b> ${W('ريال كل شهر ترجع بسعر الباقة الأساسية', 'riyals a month back at the entry plan price')}</p>
+              <a class="btn solid" href="#city">${W('افتح الرادار', 'Open the radar')}${I.arrow}</a>
+            </div>
+            <div class="city-big" aria-hidden="true">${cityMini()}</div>
+          </div>
+        </section>
+
+        <section class="sec rule" id="rule">
+          <div class="wrap rule-grid">
+            <div>
+              <h2>${W('القاعدة في الكود، مو في تعليمات الذكاء الاصطناعي.', 'The rule is in the code, not in the AI’s instructions.')}</h2>
+              <p>${W('المنفذ ما يتحرر إلا إذا عقدك ساري للشقة نفسها، وما فيه أي عقد ثاني ساري عليها. لا الوكيل ولا Claude يقدرون يتجاوزونها.', 'A port is released only when your lease is active for that exact flat and no other lease on it is. Neither the agent nor Claude can get around it.')}</p>
+              <ul class="share">
+                <li class="y">${I.check}<span><b>${W('نشارك', 'Shared')}</b>${W('رقم الوحدة، حالة العقد، وتواريخه.', 'The unit, the lease status and its dates.')}</span></li>
+                <li class="n">${I.close}<span><b>${W('ما نشارك', 'Never shared')}</b>${W('قيمة الإيجار، واسم الساكن السابق ورقمه ورصيده.', 'The rent, and the previous tenant’s name, number and balance.')}</span></li>
+              </ul>
+            </div>
+            <pre class="code ltr" aria-label="release_port"><code><span class="c">// engine.js · release_port (excerpt)</span>
+<span class="k">const</span> lease = S.leases[lease_id];
+<span class="k">if</span> (!lease || lease.status !== <span class="s">'active'</span>
+    || lease.unitId !== unit_id || lease_id !== c.leaseId) {
+  <span class="k">return</span> { ok: <span class="k">false</span>, error: <span class="s">'policy_refused'</span>, … };
+}
+<span class="k">const</span> others = leaseHistory(S, unit_id)
+  .filter((l) =&gt; l.status === <span class="s">'active'</span> &amp;&amp; l.id !== lease_id);
+<span class="k">if</span> (others.length) {
+  <span class="k">return</span> { ok: <span class="k">false</span>, error: <span class="s">'policy_refused'</span>,
+    reason: <span class="s">'… A human must review.'</span> };
+}</code></pre>
+          </div>
+        </section>
+
+        <section class="sec close" id="close">
+          <div class="wrap">
+            <p class="close-word" aria-hidden="true">قبلك</p>
+            <div class="close-t"><h2>${W('نفس الربط موجود اليوم للكهرباء والموية. قبلك يضيفه للألياف.', 'Electricity and water already follow the lease. Qablak does it for fiber.')}</h2><a class="btn solid xl" href="#demo">${W('شغّل الديمو', 'Run the demo')}${I.arrow}</a></div>
+          </div>
+        </section>
+      </main>
+      <footer class="ft">
+        <div class="wrap ft-grid">
+          <div class="ft-brand">${MARK('white')}<b>قبلك</b><p>${W('إنترنتك يوصل البيت قبلك.', 'Your internet gets home before you do.')}</p></div>
+          <div><h3>${W('الديمو', 'Demo')}</h3><ul>${SCREENS.map((s) => `<li><a href="#${s.id}">${W(s.ar, s.en)}</a></li>`).join('')}</ul></div>
+          <div><h3>${W('المشروع', 'Project')}</h3><ul><li>${W('هاكاثون تيليثون 2026', 'Telethon 2026 hackathon')}</li><li>${W('المسار 2 · التحدي 2.1', 'Track 2 · Challenge 2.1')}</li></ul></div>
+          <p class="ft-note">${W('إيجار ونفاذ وأنظمة المشغّل محاكاة، وكل الأسماء والعقود والأرقام وهمية.', 'Ejar, Nafath and the operator’s systems are simulated; every name, lease and number is fictional.')}</p>
+        </div>
+      </footer>`;
+      const col = el.querySelector('#h-collage');
+      const sets = col.querySelectorAll('.cl-set');
+      const show = (i) => { HOME.set = i; sets.forEach((s, j) => { s.classList.toggle('on', i === j); s.setAttribute('aria-hidden', String(i !== j)); }); };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 720px)').matches;
+      clearInterval(HOME.timer);
+      if (!reduce) HOME.timer = setInterval(() => { if (!HOME.paused && !document.hidden) show((HOME.set + 1) % sets.length); }, 2800);
+      HOME.paused = reduce;
+      const pb = el.querySelector('#h-pause');
+      const setPause = () => { pb.innerHTML = HOME.paused ? I.play : I.pause; pb.setAttribute('aria-label', HOME.paused ? W('شغّل الحركة', 'Play') : W('أوقف الحركة', 'Pause')); };
+      setPause();
+      pb.addEventListener('click', () => { HOME.paused = !HOME.paused; setPause(); });
+      HOME.moments.forEach((m) => m && m.destroy && m.destroy());
+      HOME.moments = [];
+      if (typeof Moments !== 'undefined') el.querySelectorAll('[data-moment="line-carries-colour"]').forEach((sec) => HOME.moments.push(Moments.lineCarriesColour(sec, { from: 'base' })));
+    },
+    render() {},
+  };
+  function flowSvg() {
+    // one input, the processor, three parallel lanes, one output; pulses run along the lines. Arabic reads from the right.
+    const X = (x) => (L() === 'ar' ? 960 - x : x);
+    const R = (x, w) => (L() === 'ar' ? 960 - x - w : x);
+    const lanes = [[50, W('تحرير المنفذ', 'Release the port')], [130, W('موافقة المالك', 'Landlord approval')], [210, W('حجز الفني', 'Book the technician')]];
+    const lane = (y) => `M${X(450)} 130 C${X(520)} 130 ${X(520)} ${y} ${X(590)} ${y} H${X(730)} C${X(790)} ${y} ${X(790)} 130 ${X(830)} 130`;
+    return `<svg viewBox="0 0 960 260" role="presentation">
+      <g class="fl-lines"><path id="fl0" d="M${X(150)} 130 H${X(330)}"/>${lanes.map(([y], i) => `<path id="fl${i + 1}" d="${lane(y)}"/>`).join('')}</g>
+      <g class="fl-pulse"><circle r="5"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#fl0"/></animateMotion></circle>${lanes.map((_, i) => `<circle r="5"><animateMotion dur="2.8s" begin="-${(1.8 - i * 0.3).toFixed(1)}s" repeatCount="indefinite"><mpath href="#fl${i + 1}"/></animateMotion></circle>`).join('')}</g>
+      ${lanes.map(([y, name]) => `<rect class="fl-chip" x="${R(570, 180)}" y="${y - 17}" width="180" height="34" rx="17"/><text class="fl-lane" x="${X(660)}" y="${y + 6}">${name}</text>`).join('')}
+      <g class="fl-node"><rect x="${R(20, 130)}" y="96" width="130" height="68" rx="14"/><text x="${X(85)}" y="138">${W('عقد إيجار', 'Ejar lease')}</text></g>
+      <g class="fl-node main"><rect x="${R(330, 120)}" y="86" width="120" height="88" rx="18"/><text x="${X(390)}" y="138">${W('قبلك', 'Qablak')}</text></g>
+      <g class="fl-node out"><rect x="${R(830, 120)}" y="96" width="120" height="68" rx="14"/><text x="${X(890)}" y="138">${W('شغّال', 'Live')}</text></g>
+    </svg>`;
+  }
+
+  // ================= THE BUILDING: one cross-section, every port and flat in place =================
+  // Geometry in a 720 x 600 box. Flats: odd numbers on the right half, even on the left; floor 1 at the bottom.
+  const G = { w: 720, h: 600, x0: 170, x1: 550, ground: 470, floorH: 104, riser: 360, roomY: 484, roomH: 86, portY: 538 };
+  const flatBox = (u) => {
+    const top = G.ground - u.floor * G.floorH;
+    const right = u.number % 2 === 1;
+    return { x: right ? G.riser + 8 : G.x0 + 8, y: top + 8, w: G.riser - G.x0 - 16, h: G.floorH - 16, cy: top + G.floorH / 2 };
+  };
+  const portX = (n) => 272 + (n - 1) * 25;
+  const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
+  // What the scene shows, from the live state (or a fixed sample for the home page)
+  function sceneModel() {
+    const c = latestCase();
+    const ll = c ? c.landlordApproval : 'not_requested';
+    const target = c ? c.unitId : S.selectedUnit;
+    const u = S.units.find((x) => x.id === target);
+    const acc = S.accounts[(S.ports[u.portId] || {}).accountId] || null;
+    const lease = c ? S.leases[c.leaseId] : EJ.lease();
+    const prevAcc = c && c.memo && c.memo.prevAccount ? S.accounts[c.memo.prevAccount] : null;
+    let phase = 'idle';
+    if (lease && !c) phase = 'lease';
+    if (c) phase = 'agent';
+    if (c && c.status === 'needs_review' && ll === 'not_requested') phase = 'blocked';
+    if (ll === 'pending') phase = 'landlord';
+    if (c && c.technician) phase = 'booked';
+    if (c && c.status === 'online') phase = 'live';
+    const units = S.units.map((x) => ({ id: x.id, number: x.number, floor: x.floor, port: S.ports[x.portId].status }));
+    return {
+      units, target, phase, ll,
+      heldAcc: acc && acc.status === 'suspended_unpaid' ? acc : null,
+      debt: prevAcc ? { id: prevAcc.id, sar: prevAcc.balanceSAR } : null,
+      visit: c && c.technician ? fmtVisit(c.technician) : '',
+      started: !!lease,
+    };
+  }
+  function previewModel() {
+    const units = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: `U${n}`, number: n, floor: Math.ceil(n / 2), port: n === 6 ? 'reserved' : n === 2 ? 'free' : 'active' }));
+    return { units, target: 'U6', phase: 'landlord', ll: 'pending', heldAcc: null, debt: { id: 'ACC-7781', sar: 438 }, visit: '', started: true, preview: true };
+  }
+  function sceneHtml(m) {
+    const tu = m.units.find((x) => x.id === m.target);
+    const fb = flatBox(tu);
+    const px = portX(tu.number);
+    const lit = ['booked', 'live'].includes(m.phase) || (m.phase === 'landlord');
+    const path = `M${px} ${G.portY - 12} V${G.roomY + 18} H${G.riser} V${fb.cy} H${fb.x + (tu.number % 2 === 1 ? 24 : fb.w - 24)}`;
+    const portCls = (x) => (x.port === 'held' ? 'held' : x.port === 'reserved' ? 'res' : x.port === 'free' ? 'free' : 'act');
+    const flats = m.units.map((x) => {
+      const b = flatBox(x);
+      const isT = x.id === m.target;
+      return `<g class="fl ${isT ? 'tg' : ''} ${isT && m.phase === 'live' ? 'live' : ''}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"/></g>`;
+    }).join('');
+    const floors = [1, 2, 3, 4].map((f) => `<line class="slab" x1="${G.x0}" x2="${G.x1}" y1="${G.ground - f * G.floorH}" y2="${G.ground - f * G.floorH}"/>`).join('');
+    const branches = [1, 2, 3, 4].map((f) => { const y = G.ground - f * G.floorH + G.floorH / 2; return `<path class="br" d="M${G.riser - 8} ${y} H${G.riser + 8}"/>`; }).join('');
+    const ports = m.units.map((x) => `<g class="pt ${portCls(x)}${x.id === m.target ? ' tg' : ''}"><circle cx="${portX(x.number)}" cy="${G.portY}" r="8"/></g>`).join('');
+    const locked = !['booked', 'live'].includes(m.phase);
+    // labels sit in HTML over the drawing, each tied to its thing with a leader line
+    const labels = [];
+    const leaders = [];
+    const flatLbl = m.units.map((x) => { const b = flatBox(x); return `<span class="lb-flat${x.id === m.target ? ' tg' : ''}" style="left:${pct(b.x + b.w / 2, G.w)};top:${pct(b.y + b.h / 2, G.h)}">${x.number}</span>`; }).join('');
+    const portTag = (() => {
+      if (!m.started && !m.heldAcc) return null;
+      if (m.phase === 'blocked') return { cls: 'stop', t: W('ما تحرر', 'Not released'), s: W('فيه عقد ساري ثاني على الشقة. راح لموظف.', 'Another active lease on this flat. Sent to a person.') };
+      if (tu.port === 'held') return { cls: 'stop', t: W(`منفذ شقة ${tu.number}: محجوز`, `Flat ${tu.number} port: held`), s: m.heldAcc ? W(`لحساب الساكن السابق، عليه ${fmtNum(m.heldAcc.balanceSAR)} ريال`, `by the previous tenant, who owes SAR ${fmtNum(m.heldAcc.balanceSAR)}`) : W('لحساب قديم', 'by an old account') };
+      if (tu.port === 'reserved' || m.phase === 'live') return { cls: 'ok', t: W(`منفذ شقة ${tu.number}: لخالد`, `Flat ${tu.number} port: Khalid’s`), s: m.debt ? W(`الدين ${fmtNum(m.debt.sar)} ريال باقٍ على ${m.debt.id}`, `SAR ${fmtNum(m.debt.sar)} debt stays on ${m.debt.id}`) : W('كان فاضي، وانحجز له', 'It was free; now reserved for him') };
+      return null;
+    })();
+    if (portTag) {
+      labels.push(`<div class="tag ${portTag.cls}" style="left:${pct(6, G.w)};top:${pct(500, G.h)}"><b>${esc(portTag.t)}</b><span>${esc(portTag.s)}</span></div>`);
+      leaders.push(`<path class="ld ${portTag.cls}" d="M160 506 H${px - 14} V${G.portY - 10}"/>`);
+    }
+    const doorTag = m.phase === 'landlord'
+      ? { cls: 'wait', t: W('غرفة الاتصالات مقفلة', 'Telecom room locked'), s: W('ننتظر موافقة المالك', 'Waiting for the landlord') }
+      : ['booked', 'live'].includes(m.phase) ? { cls: 'ok', t: W('المالك وافق', 'Landlord approved'), s: m.visit ? W(`الفني: ${m.visit}`, `Technician: ${m.visit}`) : '' } : null;
+    if (doorTag) {
+      labels.push(`<div class="tag r ${doorTag.cls}" style="right:${pct(4, G.w)};top:${pct(522, G.h)}"><b>${esc(doorTag.t)}</b>${doorTag.s ? `<span>${esc(doorTag.s)}</span>` : ''}</div>`);
+      leaders.push(`<path class="ld ${doorTag.cls}" d="M566 522 H512"/>`);
+    }
+    if (m.phase === 'live') labels.push(`<div class="tag live" style="left:${pct(fb.x + fb.w / 2, G.w)};top:${pct(fb.y - 4, G.h)}"><b>${W('شغّال', 'Live')}</b></div>`);
+    return `<div class="scene ph-${m.phase}${m.preview ? ' preview' : ''}">
+      <svg viewBox="0 0 ${G.w} ${G.h}" role="img" aria-label="${W(`عمارة من 4 أدوار و8 شقق، وغرفة الاتصالات تحتها فيها 8 منافذ ألياف`, 'A building of 4 floors and 8 flats, with the telecom room under it holding 8 fiber ports')}">
+        <line class="gnd" x1="20" x2="700" y1="${G.ground}" y2="${G.ground}"/>
+        <rect class="bld" x="${G.x0}" y="${G.ground - 4 * G.floorH}" width="${G.x1 - G.x0}" height="${4 * G.floorH}" rx="4"/>
+        <rect class="roof" x="${G.x0 - 10}" y="${G.ground - 4 * G.floorH - 10}" width="${G.x1 - G.x0 + 20}" height="10" rx="3"/>
+        ${floors}${flats}
+        <path class="riser" d="M${G.riser} ${G.roomY + 18} V${G.ground - 4 * G.floorH + G.floorH / 2}"/>${branches}
+        <rect class="room" x="246" y="${G.roomY}" width="228" height="${G.roomH}" rx="10"/>
+        <path class="feed" d="M20 ${G.portY} H246"/>
+        ${ports}
+        <g class="lock ${locked ? '' : 'open'}"><rect x="484" y="512" width="24" height="20" rx="4"/><path d="${locked ? 'M489 512 v-6 a7 7 0 0 1 14 0 v6' : 'M489 512 v-6 a7 7 0 0 1 14 0'}"/></g>
+        ${leaders.join('')}
+        <path class="fib ${lit ? 'on' : ''} ${m.phase === 'live' ? 'live' : ''}" d="${path}"/>
+      </svg>
+      <span class="lb-room" style="left:${pct(360, G.w)};top:${pct(G.roomY + 16, G.h)}">${W('غرفة الاتصالات', 'Telecom room')}</span>
+      <span class="lb-feed" style="left:${pct(30, G.w)};top:${pct(G.portY + 12, G.h)}">${W('شبكة المشغّل', 'Operator network')}</span>
+      ${flatLbl}${labels.join('')}
+    </div>`;
+  }
+
+  // ================= THE STAGE =================
+  function chapters() {
+    const c = latestCase();
+    const lease = c ? S.leases[c.leaseId] : EJ.lease();
+    const ll = c ? c.landlordApproval : 'not_requested';
+    const stepSt = (k) => (c ? stepOf(c, k) : 'pending');
+    const blocked = !!c && c.status === 'needs_review' && ll === 'not_requested';
+    const agentDone = !!c && (ll !== 'not_requested' || c.status === 'online');
+    const llDone = ['approved', 'auto_approved', 'declined'].includes(ll);
+    const live = !!c && c.status === 'online';
+    const list = [
+      { id: 'lease', who: W('إيجار', 'Ejar'), t: W('خالد يوثّق عقد الشقة', 'Khalid documents the lease'), done: !!lease, line: lease ? `${esc(lease.id)} · ${P(S.units.find((u) => u.id === lease.unitId).label)}` : '' },
+      { id: 'consent', who: W('نفاذ', 'Nafath'), t: W('يوافق على مشاركة بيانات العقد', 'He consents to share the lease'), done: !!c, line: W('رقم الوحدة وحالة العقد وتواريخه فقط', 'Only the unit, status and dates') },
+      { id: 'agent', who: W('قبلك', 'Qablak'), t: W('قبلك يتحقق ويحرر المنفذ', 'Qablak checks and frees the port'), done: agentDone, stop: blocked, line: c && c.portReleasedAt ? W(`تحرر خلال ${fmtDur(new Date(c.portReleasedAt) - new Date(c.createdAt))}`, `Released in ${fmtDur(new Date(c.portReleasedAt) - new Date(c.createdAt))}`) : '' },
+      { id: 'landlord', who: W('المالك', 'Landlord'), t: W('المالك يفتح غرفة الاتصالات', 'The landlord opens the telecom room'), done: llDone, line: ll === 'declined' ? W('اعتذر، وموظف ينسّق معه', 'Declined; a person arranges it') : ll === 'auto_approved' ? W('موافقة تلقائية (وضع العرض)', 'Auto-approved (demo mode)') : W('وافق بضغطة', 'Approved with one tap') },
+      { id: 'tech', who: W('الفني', 'Technician'), t: W('الفني يركّب يوم الاستلام', 'The technician installs on move-in day'), done: live, line: c && c.technician ? esc(fmtVisit(c.technician)) : '' },
+      { id: 'live', who: W('خالد', 'Khalid'), t: W('الإنترنت شغّال قبل ما يوصل', 'Internet live before he arrives'), done: live && DM.mode === 'city', line: W('يوم واحد بدل 30', 'One day instead of 30') },
+      { id: 'city', who: W('المشغّل', 'Operator'), t: W('نطلع للمدينة: كل المنافذ العالقة', 'Zoom out: every stuck port'), done: !!(S.radar && S.radar.summary), line: S.radar && S.radar.summary ? W(`تحرر ${fmtNum(S.radar.summary.released)} منفذ`, `${fmtNum(S.radar.summary.released)} ports released`) : '' },
+    ];
+    let now = list.findIndex((x) => !x.done);
+    if (blocked) now = 2;
+    if (DM.mode === 'city') now = list[6].done ? -1 : 6;
+    return { list, now, c, lease, ll, blocked };
+  }
+  function chapterBody(id, st) {
+    const c = st.c;
+    if (id === 'lease') {
+      const u = S.units.find((x) => x.id === S.selectedUnit);
+      return `<p>${W(`خالد استأجر ${pk(u.label)} في ${pk(S.building.name)}. لما يوثّق العقد، الكهرباء والموية تنتقل لاسمه، والحين الإنترنت معها.`, `Khalid rented ${pk(u.label)} in ${pk(S.building.name)}. When he documents the lease, electricity and water move to his name, and now internet does too.`)}</p>
+        ${pieces.lease()}
+        <button type="button" class="btn solid wide" data-do="lease"${EJ.leaseReq && !EJ.lease() ? ' disabled' : ''}>${W('وثّق العقد', 'Document the lease')}${I.arrow}</button>`;
+    }
+    if (id === 'consent') {
+      if (DM.nafath) {
+        return `<p>${W('اختار الرقم اللي يطلع في تطبيق نفاذ.', 'Pick the number shown in the Nafath app.')}</p>
+          <div class="nf"><b class="num">${DM.nafath.answer}</b><div class="nf-opts">${DM.nafath.opts.map((n) => `<button type="button" class="num" data-pick="${n}">${n}</button>`).join('')}</div></div>
+          <button type="button" class="btn ghost wide" data-do="nafath-cancel">${t('cancel')}</button>`;
+      }
+      return `<label class="consent"><input type="checkbox" data-do="consent"${DM.consent ? ' checked' : ''}><span>${W('أوافق على مشاركة رقم الوحدة وحالة العقد وتواريخه مع المشغّل. بدون قيمة الإيجار.', 'I agree to share the unit, the lease status and its dates with the operator. Never the rent.')}</span></label>
+        <button type="button" class="btn solid wide" data-do="nafath"${DM.consent && !EJ.caseSent ? '' : ' disabled'}>${I.shield}${W('أكّد عبر نفاذ', 'Confirm with Nafath')}</button>`;
+    }
+    if (id === 'agent') {
+      const keys = ['lease_verified', 'port_checked', 'previous_lease_checked', 'port_released', 'previous_tenant_notified'];
+      const steps = c ? c.steps.filter((s) => keys.includes(s.key)) : [];
+      const n = S.notifications[S.notifications.length - 1];
+      return `<ol class="sub">${steps.map((s) => `<li class="${esc(s.status)}"><i>${s.status === 'done' ? I.check : s.status === 'blocked' ? '!' : ''}</i><span>${P(s.label)}</span></li>`).join('')}</ol>
+        ${st.blocked ? `<p class="warn">${W('فيه عقد ساري لشخص ثاني على نفس الشقة، فالوكيل رفض يحرر المنفذ وحوّل الطلب لموظف. القاعدة في الكود.', 'Someone else has an active lease on this flat, so the agent refused to release the port and sent the case to a person. The rule is in the code.')}</p>` : ''}
+        ${n ? `<div class="sms"><span>${W('رسالة للساكن السابق', 'Message to the previous tenant')} · <span class="ltr">${esc(n.to)}</span></span><p>${P(n.text)}</p></div>` : ''}`;
+    }
+    if (id === 'landlord') {
+      const url = shareUrl('landlord');
+      const busy = c && LL.busy[c.id];
+      return `<p>${W('غرفة الاتصالات مقفلة، والمالك لازم يوافق. بدل المكالمات، الطلب يوصل جواله في إيجار.', 'The telecom room is locked and the landlord must agree. Instead of phone calls, the request reaches his phone in Ejar.')}</p>
+        <div class="ask${url ? '' : ' noqr'}">${url ? `<span class="qr">${qrSvg(url)}</span>` : ''}<div><b>${W('افتح جوال المالك', 'Open the landlord’s phone')}</b><span>${W('امسح الرمز ووافق من الجوال، أو وافق من هنا.', 'Scan the code and approve on the phone, or approve here.')}</span><a href="#landlord">${W('أو افتحه هنا', 'or open it here')}</a></div></div>
+        <button type="button" class="btn solid wide" data-do="approve"${busy ? ' disabled' : ''}>${I.check}${W('وافق نيابة عن المالك', 'Approve for the landlord')}</button>`;
+    }
+    if (id === 'tech') {
+      return `<p>${W('الفني محجوز على يوم الاستلام، والمنفذ والغرفة جاهزين له.', 'The technician is booked for move-in day; the port and the room are ready.')}</p>
+        ${c && c.technician ? `<div class="when"><b>${esc(fmtVisit(c.technician))}</b><span>${P(c.technician.technician)}</span></div>` : ''}
+        <button type="button" class="btn solid wide" data-do="install"${c && c.technician ? '' : ' disabled'}>${W('الفني خلّص التركيب', 'The technician finished')}${I.arrow}</button>`;
+    }
+    if (id === 'live') {
+      const rel = c && c.portReleasedAt ? fmtDur(new Date(c.portReleasedAt) - new Date(c.createdAt)) : '–';
+      return `<div class="won"><b class="num">1</b><span>${W('يوم، بدل 30', 'day, not 30')}</span></div>
+        <p>${W(`المنفذ تحرر خلال ${rel}، والدين باقٍ على صاحبه. خالد مو لحاله: كم منفذ ثاني عالق بنفس الطريقة؟`, `The port was freed in ${rel}, and the debt stayed with its owner. Khalid is not alone: how many other ports are stuck the same way?`)}</p>
+        <button type="button" class="btn solid wide" data-do="city">${W('اطلع للمدينة', 'Zoom out to the city')}${I.arrow}</button>`;
+    }
+    if (id === 'city') {
+      const scanned = !!S.radar.scanAt;
+      const f = scanned ? Engine.findings(S) : [];
+      const pending = f.filter((x) => x.verdict === 'eligible' && !x.released).length;
+      const all = f.filter((x) => x.verdict === 'eligible').length;
+      if (!scanned) {
+        return `<p>${W('الرادار يقارن كل منفذ محجوز في 36 عمارة بعقود إيجار.', 'The radar checks every held port in 36 buildings against Ejar leases.')}</p>
+          <button type="button" class="btn solid wide" data-do="scan">${I.radar}${W('افحص كل المنافذ', 'Scan every port')}</button>`;
+      }
+      if (S.radar.summary && !pending) {
+        return `<div class="won"><b class="num">${fmtNum(S.radar.summary.released)}</b><span>${W('منفذ رجع للبيع', 'ports back on sale')}</span></div>
+          <p>${W(`حوالي ${fmtNum(Math.round(all * OPS.price))} ريال كل شهر ترجع للمشغّل، والديون باقية على أصحابها.`, `About SAR ${fmtNum(Math.round(all * OPS.price))} a month back for the operator; the debts stay with their owners.`)}</p>
+          <button type="button" class="btn ghost wide" data-do="restart">${W('رحلة جديدة من البداية', 'Start a new journey')}</button>`;
+      }
+      return `<div class="won red"><b class="num">${fmtNum(pending)}</b><span>${st.c && st.c.portReleasedAt && st.c.unitId === 'U6' ? W('منفذ ثاني أصحابها انتهت عقودهم، غير منفذ خالد اللي تحرر قبل شوي', 'more ports whose holders’ leases ended, besides Khalid’s, freed a moment ago') : W('منفذ أصحابها انتهت عقودهم', 'ports whose holders’ leases ended')}</span></div>
+        <p>${W('الأحمر: ما أحد يستخدمه ولا أحد يقدر يشترك عليه. الدائرة الفاضية: ساكنه موجود ومتأخر بالسداد، فما نلمسه.', 'Red: nobody uses it and nobody can subscribe on it. Hollow ring: the resident is still there and behind on bills, so we leave it.')}</p>
+        <button type="button" class="btn solid wide" data-do="release"${OPS.revealed !== undefined && OPS.revealed !== Infinity ? ' disabled' : ''}>${I.check}${W(`حرر ${fmtNum(pending)} منفذ`, `Release ${fmtNum(pending)} ports`)}</button>`;
+    }
+    return '';
+  }
+  function railHtml() {
+    const st = chapters();
+    const u = S.units.find((x) => x.id === (st.c ? st.c.unitId : S.selectedUnit));
+    return `<header class="rl-h"><div><h1>${W(`طلب خالد · ${pk(u.label)}`, `Khalid’s request · ${pk(u.label)}`)}</h1><p>${P(S.building.name)}${st.c ? ` · <span class="ltr num">${esc(st.c.id)}</span>` : ''}</p></div></header>
+      <ol class="chs">${st.list.map((x, i) => {
+        const state = x.stop ? 'stop' : i === st.now ? 'now' : x.done ? 'done' : 'next';
+        return `<li class="ch ${state}"><span class="ch-n">${x.done && state !== 'now' ? I.check : x.stop ? '!' : i + 1}</span><div class="ch-b">
+          <h2>${esc(x.t)} <span class="ch-who">${esc(x.who)}</span></h2>
+          ${state === 'now' || state === 'stop' ? `<div class="ch-body">${chapterBody(x.id, st)}</div>` : x.done && x.line ? `<p class="ch-line">${x.line}</p>` : ''}
+        </div></li>`;
+      }).join('')}</ol>`;
+  }
+  function cityHtml() {
+    const scanned = !!S.radar.scanAt;
+    const found = scanned ? new Map(Engine.findings(S).map((f) => [`${f.buildingId}:${f.portId}`, f])) : new Map();
+    const shown = OPS.revealed === undefined || OPS.revealed === Infinity ? Infinity : OPS.revealed;
+    return `<div class="city">${Engine.buildings(S).map((b, i) => {
+      const vis = scanned && i < shown;
+      let g = 0;
+      const dots = b.ports.map((p) => {
+        const f = vis ? found.get(`${b.id}:${p.id}`) : null;
+        let cls = p.status === 'active' ? '' : p.status === 'free' ? 'free' : p.status === 'reserved' ? 'res' : 'held';
+        if (p.released && p.status === 'free') cls = 'rel';
+        if (f) cls = f.released ? 'rel' : f.verdict;
+        if (cls === 'eligible') g += 1;
+        return `<i class="${cls}"></i>`;
+      }).join('');
+      return `<div class="cb${b.live ? ' me' : ''}${g ? ' gh' : ''}${scanned && i >= shown ? ' wait' : ''}"><b>${P(b.name)}</b><span class="dots">${dots}</span>${g ? `<em>${g}</em>` : ''}</div>`;
+    }).join('')}</div>`;
+  }
+  function timelineHtml(st) {
+    const c = st.c;
+    const live = !!c && c.status === 'online';
+    const doneN = c ? c.steps.filter((s) => s.status === 'done' || s.status === 'skipped').length : 0;
+    const k = c ? doneN / c.steps.length : 0;
+    return `<div class="tl">
+      <div class="tl-row"><span class="tl-k">${W('بدون قبلك', 'Without Qablak')}</span><div class="tl-bar"><i style="width:100%"></i></div><b>${W('حتى 30 يوم', 'up to 30 days')}</b></div>
+      <div class="tl-row q"><span class="tl-k">${W('مع قبلك', 'With Qablak')}</span><div class="tl-bar"><i style="width:${Math.max(live ? 3.4 : k * 3.4, c ? 1 : 0)}%"></i></div><b>${live ? W('يوم الاستلام', 'move-in day') : c ? `${Math.round(k * 100)}%` : '–'}</b></div>
+    </div>`;
+  }
+  function toolsHtml() {
+    const lc = latestCase();
+    return `<div class="tools-in"><header><h2>${W('أدوات العرض', 'Presenter tools')}</h2><button type="button" class="icon-btn" data-do="tools-close" aria-label="${t('cancel')}">${I.close}</button></header>
+      <label class="field"><span>${t('scenario')}</span><select id="dm-scn">${scenarioOptions(S.selectedUnit)}</select></label>
+      <button type="button" class="btn ghost wide" data-do="restart">${I.refresh}${t('reset')}</button>
+      <span class="sync" id="dm-sync"></span>
+      <div class="tl-qr">${['tenant', 'landlord'].map((a) => `<a href="#${a}">${shareUrl(a) ? qrSvg(shareUrl(a)) : ''}<b>${W(a === 'tenant' ? 'جوال المستأجر' : 'جوال المالك', a === 'tenant' ? 'Tenant phone' : 'Landlord phone')}</b></a>`).join('')}</div>
+      <p class="hint">${t('setupWifi')}</p>
+      ${lc ? `<details class="log"><summary>${W('سجل الوكيل', 'Agent log')} (${lc.log.length})</summary>${logHtml(lc.log)}</details>` : ''}</div>`;
+  }
+  function startSweep(el) {
+    const total = Engine.buildings(S).length;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { OPS.revealed = Infinity; return; }
+    OPS.revealed = 0;
+    clearInterval(OPS.timer);
+    OPS.timer = setInterval(() => {
+      OPS.revealed += 1;
+      if (OPS.revealed >= total) { clearInterval(OPS.timer); OPS.revealed = Infinity; }
+      if (currentName === 'demo' || currentName === 'city' || currentName === 'tools') Demo.render(el, currentName);
+    }, Math.max(28, Math.round(2000 / total)));
+  }
+  const Demo = {
+    mount(el, name) {
+      EJ.sync();
+      if (name === 'city') DM.mode = 'city';
+      DM.tools = name === 'tools';
+      DM.sceneKey = ''; DM.railKey = ''; DM.cityKey = ''; DM.toolsKey = '';
+      if (OPS.seenScan === undefined) OPS.seenScan = S.radar.scanSeq;
+      el.innerHTML = `<div class="dm${DM.mode === 'city' ? ' city-on' : ''}">
+        <section class="dm-stage" aria-label="${W('المشهد', 'The scene')}">
+          <div class="dm-scene" id="dm-scene"></div>
+          <div class="dm-city" id="dm-city"></div>
+          <div class="dm-foot" id="dm-tl"></div>
+          <button type="button" class="dm-tools-btn" data-do="tools">${I.grid}${W('أدوات العرض', 'Presenter tools')}</button>
+        </section>
+        <aside class="dm-rail" id="dm-rail" aria-live="polite"></aside>
+        <div class="dm-tools" id="dm-tools"${DM.tools ? '' : ' hidden'}></div>
       </div>`;
-      bindLang(el);
-      bindEjarForm(el);
-      bindNafathCancel(el);
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-do]');
+        const pick = e.target.closest('[data-pick]');
+        if (pick && DM.nafath) {
+          if (Number(pick.dataset.pick) === DM.nafath.answer) { DM.nafath = null; EJ.request(); }
+          else { pick.classList.remove('no'); void pick.offsetWidth; pick.classList.add('no'); return; }
+          DM.railKey = ''; renderNow(); return;
+        }
+        if (!b || b.disabled) return;
+        const c = latestCase();
+        const act = b.dataset.do;
+        if (act === 'lease') { EJ.document(); b.disabled = true; }
+        else if (act === 'nafath') { const a = 10 + Math.floor(Math.random() * 89); const o = new Set([a]); while (o.size < 3) o.add(10 + Math.floor(Math.random() * 89)); DM.nafath = { answer: a, opts: [...o].sort(() => Math.random() - 0.5) }; }
+        else if (act === 'nafath-cancel') DM.nafath = null;
+        else if (act === 'approve' && c) decide(c.id, 'approve');
+        else if (act === 'install' && c) { Sync.dispatch({ type: 'install', caseId: c.id }); b.disabled = true; }
+        else if (act === 'city') { DM.mode = 'city'; el.querySelector('.dm').classList.add('city-on'); }
+        else if (act === 'scan') { Sync.dispatch({ type: 'scan' }); b.disabled = true; }
+        else if (act === 'release') { Sync.dispatch({ type: 'release' }); b.disabled = true; }
+        else if (act === 'restart') { resetTo(S.selectedUnit); el.querySelector('.dm').classList.remove('city-on'); }
+        else if (act === 'tools') { DM.tools = true; }
+        else if (act === 'tools-close') { DM.tools = false; if (location.hash === '#tools') history.replaceState(null, '', '#demo'); }
+        else return;
+        DM.railKey = ''; DM.toolsKey = '';
+        renderNow();
+      });
+      el.addEventListener('change', (e) => {
+        if (e.target.matches('[data-do="consent"]')) { DM.consent = e.target.checked; DM.railKey = ''; renderNow(); }
+        if (e.target.id === 'dm-scn') resetTo(e.target.value);
+      });
     },
     render(el) {
       EJ.sync();
-      const lease = EJ.lease();
-      const c = EJ.kase();
-      const who = lease ? lease.tenant.en : EJ.name();
-      el.querySelector('#e-user').textContent = who;
-      el.querySelector('#e-av').textContent = who.trim()[0] || '·';
-      const sign = el.querySelector('#e-sign');
-      sign.classList.toggle('busy', !!EJ.leaseReq && !lease);
-      el.querySelector('#e-form-card').hidden = !!lease;
-      const doc = el.querySelector('#e-doc');
-      doc.hidden = !lease;
-      if (lease && doc.dataset.id !== lease.id + L()) {
-        doc.dataset.id = lease.id + L();
-        const unit = S.units.find((u) => u.id === lease.unitId);
-        doc.innerHTML = `<header><h2>${T('contractTitle')}</h2><span class="num ltr">${esc(lease.id)}</span></header>
-          <dl>
-            <div><dt>${T('lessor')}</dt><dd>${P(S.building.landlord)}</dd></div>
-            <div><dt>${T('lessee')}</dt><dd>${esc(lease.tenant.en)}</dd></div>
-            <div><dt>${T('status')}</dt><dd>${T('statusActive')}</dd></div>
-            <div><dt>${T('property')}</dt><dd>${P(unit.label)}${comma()}${P(S.building.name)}</dd></div>
-            <div><dt>${T('starts')}</dt><dd>${esc(fmtDate(lease.start))}</dd></div>
-            <div><dt>${T('ends')}</dt><dd>${esc(fmtDate(lease.end, { day: 'numeric', month: 'long', year: 'numeric' }))}</dd></div>
-            <div><dt>${T('unitType')}</dt><dd>${T('unitTypeValue', { floor: unit.floor })}</dd></div>
-            <div class="wide"><dt>${T('roomsLbl')}</dt><dd>${esc(Planner.ejarRooms(unit.layout, L()).join(comma()))}</dd></div>
-            <div><dt>${T('acsLbl')}</dt><dd>${T('acsValue', { n: (Planner.EJAR[unit.layout] || Planner.EJAR.A).acs })}</dd></div>
-          </dl>${stamp()}`;
+      if (S.radar.scanSeq !== OPS.seenScan) { OPS.seenScan = S.radar.scanSeq; if (S.radar.scanAt) startSweep(el); }
+      const st = chapters();
+      const m = sceneModel();
+      const sk = JSON.stringify([m, L()]);
+      if (sk !== DM.sceneKey) { DM.sceneKey = sk; el.querySelector('#dm-scene').innerHTML = sceneHtml(m); }
+      const rk = JSON.stringify([st.now, st.list.map((x) => [x.done, x.line, !!x.stop]), st.c && st.c.steps.map((s) => s.status), st.c && st.c.technician, DM.nafath, DM.consent, EJ.caseSent, EJ.leaseReq, S.notifications.length, S.radar.scanAt, S.radar.summary, OPS.revealed, st.c && LL.busy[st.c.id], L()]);
+      if (rk !== DM.railKey) { DM.railKey = rk; el.querySelector('#dm-rail').innerHTML = railHtml(); }
+      const ck = JSON.stringify([S.radar.scanAt, S.radar.summary, OPS.revealed, DM.mode, L()]);
+      if (ck !== DM.cityKey) { DM.cityKey = ck; el.querySelector('#dm-city').innerHTML = cityHtml(); }
+      el.querySelector('#dm-tl').innerHTML = timelineHtml(st);
+      el.querySelector('.dm').classList.toggle('city-on', DM.mode === 'city');
+      const tools = el.querySelector('#dm-tools');
+      tools.hidden = !DM.tools;
+      if (DM.tools) {
+        const tk = JSON.stringify([S.selectedUnit, latestCase() && latestCase().log.length, L()]);
+        if (tk !== DM.toolsKey) { DM.toolsKey = tk; tools.innerHTML = toolsHtml(); }
+        syncChip(tools.querySelector('#dm-sync'));
       }
-      for (const id of ['#e-elec', '#e-water']) {
-        el.querySelector(id).classList.toggle('done', !!lease);
-        el.querySelector(`${id} .svc-state`).textContent = lease ? t('meterMoved') : t('servicesLocked');
-      }
-      el.querySelector('#e-fib').classList.toggle('ready', !!lease);
-      el.querySelector('#e-fib-state').textContent = lease ? '' : t('servicesLocked');
-      el.querySelector('#e-fiber').hidden = !lease || !!c;
-      const nb = el.querySelector('#e-nafath');
-      nb.disabled = !EJ.consent;
-      nb.classList.toggle('busy', EJ.caseSent && !c);
-      el.querySelector('#e-handoff').hidden = !c;
-      if (c) {
-        el.querySelector('#e-caseid').textContent = c.id;
-        const pill = el.querySelector('#e-casepill');
-        pill.textContent = statusLabel(c.status);
-        pill.className = `pill ${c.status}`;
-      }
-      const steps = el.querySelectorAll('#e-steps li');
-      steps[0].className = lease ? 'done' : 'now';
-      steps[1].className = lease ? 'done' : '';
-      steps[2].className = c ? 'done' : lease ? 'now' : '';
     },
   };
 
@@ -1145,7 +1267,7 @@ const App = (() => {
         <span class="who"><b>${T('phoneTitle')}</b><span class="t-ai" id="t-ai">${T('phoneOnline')}</span></span>
         <span class="tn-case ltr" id="t-case"></span>
       </header>
-      <section class="tn-wait" id="t-wait"><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p><a class="btn go" href="#ejar">${T('backToStart')}${I.arrow}</a></section>
+      <section class="tn-wait" id="t-wait"><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p><a class="btn solid" href="#demo">${W('ابدأ من المسرح', 'Start on the stage')}${I.arrow}</a></section>
       <section class="tn-home" id="t-home" hidden aria-live="polite">
         <p class="where">${T('yourHome')} <b id="t-where"></b></p>
         <h2 id="t-head"></h2>
@@ -1421,7 +1543,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
   function phonePage(app, inner) {
     const url = shareUrl(app);
     return `<div class="stagebox"><div class="device">${inner}</div>
-      <aside class="ph-side"><p>${T(app === 'tenant' ? 'phoneSideTenant' : 'phoneSideLandlord')}</p>${url ? `<div class="ph-qr">${qrSvg(url)}<span>${T('phoneScan')}</span></div>` : ''}</aside></div>`;
+      <aside class="ph-side"><h1>${W(app === 'tenant' ? 'جوال خالد' : 'جوال أبو فهد', app === 'tenant' ? 'Khalid’s phone' : 'Abu Fahad’s phone')}</h1><p>${T(app === 'tenant' ? 'phoneSideTenant' : 'phoneSideLandlord')}</p>${url ? `<div class="ph-qr">${qrSvg(url)}<span>${T('phoneScan')}</span></div>` : ''}<a class="btn ghost" href="#demo">${W('ارجع للمسرح', 'Back to the stage')}</a></aside></div>`;
   }
   const Tenant = {
     mount(el) {
@@ -1439,9 +1561,9 @@ You have no tools in this session, so answer from the facts above. If the tenant
       <header class="ll-head"><span class="t"><b>${T('ejarLandlord')}</b><span class="sim">${T('simulated')}</span></span></header>
       <div id="l-banner" class="ll-banner" role="status" hidden><i></i><span></span></div>
       <div class="ll-body">
-        <section class="ll-hero"><div><h1>${T('hello', { name: pk(S.building.landlord) })}</h1><p>${T('yourBuilding', { building: pk(S.building.name), flats: S.units.length })}</p></div><img class="ll-photo" src="${PHOTO.building}" alt="${T('lPhotoAlt')}"></section>
+        <section class="ll-hero"><div><h1>${T('hello', { name: pk(S.building.landlord) })}</h1><p>${T('yourBuilding', { building: pk(S.building.name), flats: S.units.length })}</p></div></section>
         <main class="ll-main">
-          <section><h2 class="ll-sec">${T('waitingForYou')} <span class="ll-count" id="l-count" hidden></span></h2><div id="l-pending"></div><div class="ll-empty" id="l-empty"><p>${T('noRequests')}</p><a class="btn quiet sm" href="#ejar">${T('backToStart')}${I.arrow}</a></div></section>
+          <section><h2 class="ll-sec">${T('waitingForYou')} <span class="ll-count" id="l-count" hidden></span></h2><div id="l-pending"></div><div class="ll-empty" id="l-empty"><p>${T('noRequests')}</p><a class="btn ghost sm" href="#demo">${W('ابدأ من المسرح', 'Start on the stage')}${I.arrow}</a></div></section>
           <section id="l-hist-wrap" hidden><h2 class="ll-sec">${T('historyTitle')}</h2><ul class="hist" id="l-hist"></ul></section>
         </main>
       </div>
@@ -1508,279 +1630,20 @@ You have no tools in this session, so answer from the facts above. If the tenant
     render(el) { renderLandlordInto(el); },
   };
 
-  // ================= OPERATOR CONSOLE =================
-  const OPS = { selected: null, follow: true, seenScan: null, revealed: Infinity, timer: null, tab: 'eligible', price: Number((() => { try { return localStorage.getItem('qablak.price'); } catch (e) { return null; } })()) || 287.5 };
-  function detailHtml(c) {
-    const unit = S.units.find((u) => u.id === c.unitId);
-    return `<div class="card"><div class="card-h"><span class="cid ltr">${esc(c.id)}</span><span class="pill ${esc(c.status)}">${esc(statusLabel(c.status))}</span></div>
-        <p class="who">${esc(c.tenantName)}${comma()}${P(unit.label)}${comma()}${P(S.building.name)}</p>${stepsHtml(c)}</div>
-      <div class="card"><div class="card-h"><h3>${T('panel')}</h3><span class="muted" style="font-size:13px">${esc(S.building.panelId)}</span></div>${panelHtml(c.unitId)}
-        <p class="ll-line">${T('landlordLine')} <span class="pill ${esc(c.landlordApproval)}">${esc(approvalLabel(c.landlordApproval))}</span></p>
-        <button type="button" class="btn ghost" style="margin-top:14px;width:100%" data-install="${esc(c.id)}"${c.technician && c.status !== 'online' ? '' : ' disabled'}>${I.check}${T('completeInstall')}</button></div>
-      ${installPlanHtml(c)}
-      ${smsHtml()}
-      <details class="card log" data-log><summary><span>${T('agentLog')} <span class="muted" style="font-family:var(--f);font-size:14px">(${c.log.length})</span></span></summary>${logHtml(c.log)}</details>`;
-  }
-  function installPlanHtml(c) {
-    const st = c.home && c.home.sent;
-    if (!st) return '';
-    const m = Engine.homeModel(S, c);
-    const room = Planner.roomName(m.rooms[st.room] || m.rooms[0], L(), true);
-    const meshRoom = st.meshRoom >= 0 ? Planner.roomName(m.rooms[st.meshRoom], L(), true) : null;
-    return `<div class="card iplan"><div class="card-h"><h3>${I.wifi}${T('installPlan')}</h3><span class="pill online">${T('ipFromTenant')}</span></div>
-      <img class="iplan-img" src="${planImage(c)}" alt="${T('planCanvas')}">
-      <dl class="iplan-dl"><div><dt>${T('ipRouter')}</dt><dd>${esc(room)}</dd></div><div><dt>${T('ipCable')}</dt><dd>${st.cable} ${T('m')}</dd></div><div><dt>${T('ipCov')}</dt><dd>${st.pct}٪</dd></div>${meshRoom ? `<div><dt>${T('ipMesh')}</dt><dd>${esc(meshRoom)}</dd></div>` : ''}${st.tier ? `<div><dt>${T('ipTier')}</dt><dd>${st.tier >= 1000 ? `1 ${T('gbps')}` : `${st.tier} ${T('mbps')}`}</dd></div>` : ''}</dl></div>`;
-  }
-  function bindDetail(box) {
-    box.querySelectorAll('[data-install]').forEach((b) => b.addEventListener('click', () => { Sync.dispatch({ type: 'install', caseId: b.dataset.install }); b.disabled = true; }));
-  }
-  function opsRequests() {
-    return `<div class="ops-h"><div><h1>${T('requestsTitle')} <span class="sim">${T('simulated')}</span></h1><p>${T('requestsSub')}</p></div></div>
-      <div class="ops-empty" id="o-empty"><p>${T('noCases')}</p><a class="btn go" href="#ejar">${T('backToStart')}${I.arrow}</a></div>
-      <div class="kpis" id="o-kpis">
-        <div class="kpi hero"><span class="l">${T('kpiRelease')}</span><span class="v" id="k-rel">–</span><span class="was">${T('kpiWas')}</span></div>
-        <div class="kpi"><span class="v" id="k-open">0</span><span class="l">${T('kpiOpen')}</span></div>
-        <div class="kpi"><span class="v" id="k-rev">0</span><span class="l">${T('kpiReview')}</span></div>
-        <div class="kpi"><span class="v" id="k-live">0</span><span class="l">${T('kpiLive')}</span></div>
-      </div>
-      <div class="req-grid" id="o-grid">
-        <div class="card tbl-card"><table class="tbl"><thead><tr><th>${T('colCase')}</th><th>${T('colTenant')}</th><th>${T('colUnit')}</th><th>${T('colStatus')}</th><th class="hide-sm">${T('colProgress')}</th><th class="r">${T('colOpened')}</th></tr></thead><tbody id="o-cases"></tbody></table></div>
-        <div class="detail" id="o-detail"></div>
-      </div>`;
-  }
-  function opsRadar() {
-    return `<div class="ops-h"><div><h1>${T('radarTitle')} <span class="sim">${T('simulated')}</span></h1><p>${T('radarSub')}</p></div>
-        <div class="r-acts"><button type="button" class="btn quiet" id="r-scan">${I.radar}<span id="r-scan-t"></span></button><button type="button" class="btn go" id="r-rel"></button></div></div>
-      <div class="r-sign">
-        <div class="r-main"><span class="r-n"><b id="r-g">–</b> ${T('kGhosts')}</span><span class="r-n back"><b id="r-back">–</b> <small class="unit">${T('sar')}</small> ${T('kBack')}</span></div>
-        <p class="r-sub"><span id="r-b">–</span> <span id="r-p"></span> · ${T('kLost')}: <span id="r-lost">–</span> <small class="unit">${T('sar')}</small></p>
-        <label class="r-price">${T('price')} <span class="price-in"><input id="r-price" type="number" min="0" step="0.5" inputmode="decimal" value="${OPS.price}"><span>${T('sar')}</span></span></label>
-      </div>
-      <p class="done-line" id="r-done" hidden></p>
-      <div class="wall-card"><div class="wall" id="r-wall"></div></div>
-      <div class="card fnd">
-        <div class="fnd-h"><div class="tabs" role="tablist">${['eligible', 'living', 'review'].map((k) => `<button type="button" role="tab" data-tab="${k}">${T({ eligible: 'tabEligible', living: 'tabLiving', review: 'tabReview' }[k])}<span class="n" id="n-${k}"></span></button>`).join('')}</div><span class="muted" style="font-size:13px">${T('nightly')}</span></div>
-        <p class="empty" id="r-before">${T('beforeScan')}</p>
-        <div class="scroll"><table class="tbl" id="r-tbl" hidden><thead><tr><th>${T('colBuilding')}</th><th>${T('colPort')}</th><th class="hide-sm">${T('colAccount')}</th><th class="r">${T('colBalance')}</th><th>${T('colEjar')}</th><th class="r">${T('colIdle')}</th><th>${T('colDecision')}</th></tr></thead><tbody id="r-body"></tbody></table></div>
-      </div>`;
-  }
-  function renderRequests(el) {
-    const cases = S.cases.slice().reverse();
-    const open = cases.filter((c) => c.status !== 'online').length;
-    el.querySelector('#k-open').textContent = open;
-    el.querySelector('#k-rev').textContent = cases.filter((c) => c.status === 'needs_review').length;
-    el.querySelector('#k-live').textContent = cases.filter((c) => c.status === 'online').length;
-    const timed = cases.find((c) => c.portReleasedAt);
-    el.querySelector('#k-rel').textContent = timed ? fmtDur(new Date(timed.portReleasedAt) - new Date(timed.createdAt)) : '–';
-    if (!cases.length) { OPS.selected = null; } else if (OPS.follow || !cases.some((c) => c.id === OPS.selected)) OPS.selected = cases[0].id;
-    el.querySelector('#o-empty').hidden = cases.length > 0;
-    el.querySelector('#o-kpis').hidden = !cases.length;
-    el.querySelector('#o-grid').hidden = !cases.length;
-    el.querySelector('#o-cases').innerHTML = cases.map((c) => {
-      const unit = S.units.find((u) => u.id === c.unitId);
-      const done = c.steps.filter((s) => s.status === 'done' || s.status === 'skipped').length;
-      return `<tr data-case="${esc(c.id)}" class="${c.id === OPS.selected ? 'on' : ''}"><td class="cid ltr">${esc(c.id)}</td><td>${esc(c.tenantName)}</td><td>${P(unit.label)}</td><td><span class="pill ${esc(c.status)}">${esc(statusLabel(c.status))}</span></td><td class="hide-sm"><span class="prog"><span class="bar"><span style="width:${Math.round((done / c.steps.length) * 100)}%"></span></span><span class="num">${done}/${c.steps.length}</span></span></td><td class="r num">${esc(fmtTime(c.createdAt))}</td></tr>`;
-    }).join('');
-    el.querySelectorAll('#o-cases tr').forEach((tr) => tr.addEventListener('click', () => { OPS.selected = tr.dataset.case; OPS.follow = OPS.selected === cases[0].id; renderNow(); }));
-    const box = el.querySelector('#o-detail');
-    const c = cases.find((x) => x.id === OPS.selected);
-    const openLog = box.querySelector('[data-log]') && box.querySelector('[data-log]').open;
-    box.innerHTML = c ? detailHtml(c) : '';
-    if (openLog && box.querySelector('[data-log]')) box.querySelector('[data-log]').open = true;
-    bindDetail(box);
-  }
-  function startSweep(el) {
-    const total = Engine.buildings(S).length;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { OPS.revealed = Infinity; return; }
-    OPS.revealed = 0;
-    clearInterval(OPS.timer);
-    OPS.timer = setInterval(() => {
-      OPS.revealed += 1;
-      if (OPS.revealed >= total) { clearInterval(OPS.timer); OPS.revealed = Infinity; }
-      if (currentName === 'radar') renderRadar(el);
-    }, Math.max(28, Math.round(2400 / total)));
-  }
-  function renderRadar(el) {
-    if (OPS.seenScan === null) OPS.seenScan = S.radar.scanSeq;
-    if (S.radar.scanSeq !== OPS.seenScan) { OPS.seenScan = S.radar.scanSeq; if (S.radar.scanAt) startSweep(el); }
-    const scanned = !!S.radar.scanAt;
-    const scanning = OPS.revealed !== Infinity;
-    const blds = Engine.buildings(S);
-    const all = scanned ? Engine.findings(S) : [];
-    const shownIds = new Set(blds.slice(0, scanning ? OPS.revealed : blds.length).map((b) => b.id));
-    const byId = new Map(all.map((f) => [f.id, f]));
-    const wall = el.querySelector('#r-wall');
-    wall.classList.toggle('scanning', scanning);
-    wall.innerHTML = blds.map((b, i) => {
-      const shown = scanned && shownIds.has(b.id);
-      let ghost = false;
-      let nG = 0;
-      let nL = 0;
-      const dots = b.ports.map((p) => {
-        let cls = p.status === 'active' ? '' : p.status;
-        if (p.released && p.status === 'free') cls = 'released';
-        const f = shown ? byId.get(`${b.id}:${p.id}`) : null;
-        if (f) cls = f.released ? 'released' : f.verdict;
-        if (cls === 'eligible') { ghost = true; nG += 1; }
-        if (cls === 'living') nL += 1;
-        const what = { eligible: t('wGhost'), living: t('wLiving'), review: t('wReview'), released: t('wReleased'), free: t('wFree'), held: t('wSuspended'), reserved: t('legendReserved') }[cls] || t('wActive');
-        return `<span class="wd ${cls}" title="${esc(`${flat(p.unit)}: ${what}`)}"></span>`;
-      }).join('');
-      const cls = `bld${b.live ? ' live' : ''}${ghost ? ' ghosty' : ''}${scanning && i === OPS.revealed - 1 ? ' sweep' : ''}${scanning && !shownIds.has(b.id) ? ' wait' : ''}`;
-      const tags = `${nG ? `<span class="bt g">${nG} ${T('wGhost')}</span>` : ''}${nL ? `<span class="bt l">${nL} ${T('wLivingShort')}</span>` : ''}`;
-      return `<div class="${cls}"><b title="${P(b.name)}">${P(b.name)}${b.live ? ` (${T('liveBuilding')})` : ''}</b><div class="dots">${dots}</div>${tags ? `<div class="bts">${tags}</div>` : ''}</div>`;
-    }).join('');
-    const shown = all.filter((f) => shownIds.has(f.buildingId));
-    const eligible = shown.filter((f) => f.verdict === 'eligible');
-    const pending = eligible.filter((f) => !f.released);
-    const ports = blds.filter((b) => shownIds.has(b.id)).reduce((n, b) => n + b.ports.length, 0);
-    el.querySelector('#r-b').textContent = scanned ? fmtNum(shownIds.size) : '–';
-    el.querySelector('#r-p').textContent = scanned ? t('kBuildings', { n: fmtNum(ports) }) : '';
-    el.querySelector('#r-g').textContent = scanned ? fmtNum(pending.length) : '–';
-    el.querySelector('#r-lost').textContent = scanned ? fmtNum(Math.round((eligible.reduce((n, f) => n + f.idleDays, 0) * OPS.price) / 30)) : '–';
-    el.querySelector('#r-back').textContent = scanned ? fmtNum(Math.round(eligible.length * OPS.price)) : '–';
-    el.querySelectorAll('.r-sign .unit').forEach((u) => { u.hidden = !scanned; });
-    el.querySelector('#r-scan-t').textContent = scanning ? t('scanning') : scanned ? t('rescan') : t('scan');
-    el.querySelector('#r-scan').disabled = scanning;
-    const counts = { eligible: 0, living: 0, review: 0 };
-    shown.forEach((f) => { counts[f.verdict] += 1; });
-    Object.keys(counts).forEach((k) => { el.querySelector(`#n-${k}`).textContent = scanned ? counts[k] : ''; });
-    el.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === OPS.tab); b.setAttribute('aria-selected', String(b.dataset.tab === OPS.tab)); });
-    const rel = el.querySelector('#r-rel');
-    rel.hidden = !scanned;
-    const allDone = !pending.length && eligible.some((f) => f.released);
-    rel.innerHTML = `${I.check}${allDone ? T('allReleased') : T('releaseN', { n: fmtNum(pending.length) })}`;
-    rel.disabled = scanning || !pending.length;
-    const done = el.querySelector('#r-done');
-    done.hidden = !S.radar.summary || scanning;
-    if (S.radar.summary) done.textContent = t('releasedSummary', { n: fmtNum(S.radar.summary.released), debt: fmtNum(S.radar.summary.debt) });
-    el.querySelector('#r-before').hidden = scanned;
-    el.querySelector('#r-tbl').hidden = !scanned || scanning;
-    if (!scanned || scanning) return;
-    el.querySelector('#r-body').innerHTML = shown.filter((f) => f.verdict === OPS.tab).map((f) => {
-      const say = f.verdict === 'eligible' ? t('ejarEnded', { n: f.leaseEndedDaysAgo }) : f.verdict === 'living' ? t('ejarActive', { n: f.overdueDays }) : t('ejarNone');
-      const dec = f.released ? 'released' : f.verdict;
-      const decT = f.released ? t('released') : { eligible: t('decRelease'), living: t('decBilling'), review: t('decReview') }[f.verdict];
-      return `<tr><td>${P(f.building)}<span class="sub">${P(f.district)}</span></td><td>${esc(flat(f.unit))}<span class="sub">${esc(f.portId)}</span></td><td class="hide-sm ltr num">${esc(f.accountId)}</td><td class="r nowrap">${esc(fmtSAR(f.balanceSAR))}</td><td>${esc(say)}</td><td class="r nowrap">${f.verdict === 'eligible' ? esc(`${fmtNum(f.idleDays)} ${t('days')}`) : '–'}</td><td><span class="vd ${dec}">${esc(decT)}</span></td></tr>`;
-    }).join('');
-  }
-  const Ops = {
-    mount(el, name) {
-      const radar = name === 'radar';
-      el.innerHTML = `<div class="ops"><main class="ops-main">${radar ? opsRadar() : opsRequests()}</main></div>`;
-      if (radar) {
-        el.querySelector('#r-scan').addEventListener('click', () => { Sync.dispatch({ type: 'scan' }); OPS.tab = 'eligible'; });
-        el.querySelector('#r-rel').addEventListener('click', (e) => { e.currentTarget.disabled = true; Sync.dispatch({ type: 'release' }); });
-        el.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { OPS.tab = b.dataset.tab; renderRadar(el); }));
-        el.querySelector('#r-price').addEventListener('input', (e) => {
-          OPS.price = Math.max(0, Number(e.target.value) || 0);
-          try { localStorage.setItem('qablak.price', String(OPS.price)); } catch (err) { /* ignore */ }
-          renderRadar(el);
-        });
-      }
-    },
-    render(el, name) {
-      if (name === 'radar') renderRadar(el);
-      else renderRequests(el);
-    },
-  };
-
-  // ================= STAGE: everything on one screen =================
-  const Stage = {
-    mount(el) {
-      EJ.sync();
-      el.innerHTML = `<div class="stage">
-        <header class="stage-top"><h1>${T('stageView')}</h1>
-          <div class="ctrl"><label class="pick"><span>${T('scenario')}</span><select id="s-scn">${scenarioOptions(S.selectedUnit)}</select></label><button type="button" class="btn quiet sm" id="s-reset">${I.refresh}${T('reset')}</button></div></header>
-        <div class="stage-grid">
-          <section class="stage-col mini-ej ej"><h2>${T('stageEjar')} <span class="sim">${T('simulated')}</span></h2><p>${T('stageEjarSub')}</p>
-            <div class="card" id="s-ej"></div>
-          </section>
-          <section class="stage-col" style="align-items:center"><div class="device">${tenantInner()}</div></section>
-          <section class="stage-col"><h2>${T('behind')}</h2><p>${T('behindSub')}</p><div id="s-ll"></div><div id="s-detail" class="detail" style="position:static"></div></section>
-        </div>
-        ${nafathHtml()}
-      </div>`;
-      bindLang(el);
-      bindTenant(el);
-      el.querySelector('#s-scn').addEventListener('change', (e) => resetTo(e.target.value));
-      el.querySelector('#s-reset').addEventListener('click', () => resetTo(el.querySelector('#s-scn').value));
-      bindNafathCancel(el);
-      Stage.ejKey = '';
-    },
-    render(el) {
-      EJ.sync();
-      const sel = el.querySelector('#s-scn');
-      if (document.activeElement !== sel) sel.value = S.selectedUnit;
-      // Ejar card: form, then the lease and the fiber box, then the hand-off.
-      // Opened mid-demo, the card follows the latest request instead of showing an empty form.
-      const lc0 = latestCase();
-      const lease = EJ.lease() || (!EJ.leaseReq && lc0 ? S.leases[lc0.leaseId] : null);
-      const c = EJ.kase() || (!EJ.leaseReq && lc0 ? lc0 : null);
-      const box = el.querySelector('#s-ej');
-      const key = `${lease ? lease.id : ''}|${c ? c.id : ''}|${L()}|${EJ.leaseReq || ''}`;
-      if (key !== Stage.ejKey) {
-        Stage.ejKey = key;
-        if (!lease) {
-          box.innerHTML = formHtml();
-        } else {
-          const unit = S.units.find((u) => u.id === lease.unitId);
-          box.innerHTML = `<p class="ok-row" style="display:flex;gap:8px;align-items:center;color:var(--green-ink);font-weight:700;margin-bottom:12px"><span class="ok-dot"></span>${T('stamp')}</p>
-            <dl class="lease-mini"><div><dt>${T('leaseNo')}</dt><dd class="ltr num">${esc(lease.id)}</dd></div><div><dt>${T('unit')}</dt><dd>${P(unit.label)}</dd></div><div><dt>${T('lessee')}</dt><dd>${esc(lease.tenant.en)}</dd></div><div><dt>${T('starts')}</dt><dd>${esc(fmtDate(lease.start))}</dd></div></dl>
-            ${c ? handoffHtml() : fiberBoxHtml()}`;
-        }
-        bindEjarForm(el);
-      }
-      const sign = box.querySelector('#e-sign');
-      if (sign) sign.classList.toggle('busy', !!EJ.leaseReq && !lease);
-      const nb = box.querySelector('#e-nafath');
-      if (nb && lease) { nb.disabled = !EJ.consent; nb.classList.toggle('busy', EJ.caseSent && !c); }
-      if (c) {
-        const id = box.querySelector('#e-caseid');
-        if (id) id.textContent = c.id;
-        const pill = box.querySelector('#e-casepill');
-        if (pill) { pill.textContent = statusLabel(c.status); pill.className = `pill ${c.status}`; }
-      }
-      renderTenant(el);
-      // Behind the scenes: landlord card (approve here when there's no landlord phone) and the case detail
-      const lc = latestCase();
-      const ll = el.querySelector('#s-ll');
-      if (lc && lc.landlordApproval !== 'not_requested') {
-        const unit = S.units.find((u) => u.id === lc.unitId);
-        const busy = !!LL.busy[lc.id];
-        ll.innerHTML = `<div class="card ll-mini"><div class="card-h"><h3>${T('appLandlord')}</h3><span class="pill ${esc(lc.landlordApproval)}">${esc(approvalLabel(lc.landlordApproval))}</span></div><p style="font-size:14px;color:var(--body)">${T('reqBody', { flat: pk(unit.label), tenant: lc.tenantName })}</p>${lc.landlordApproval === 'pending' ? `<div class="req-act"><button type="button" class="btn green${busy ? ' busy' : ''}" data-act="approve"${busy ? ' disabled' : ''}>${I.check}${T('approve')}</button><button type="button" class="btn ghost" data-act="decline"${busy ? ' disabled' : ''}>${T('decline')}</button></div>` : ''}</div>`;
-        ll.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => decide(lc.id, b.dataset.act)));
-      } else ll.innerHTML = '';
-      const det = el.querySelector('#s-detail');
-      const openLog = det.querySelector('[data-log]') && det.querySelector('[data-log]').open;
-      det.innerHTML = lc ? detailHtml(lc) : `<div class="card"><div class="card-h"><h3>${T('panel')}</h3></div>${panelHtml(EJ.unitId())}</div>`;
-      if (openLog && det.querySelector('[data-log]')) det.querySelector('[data-log]').open = true;
-      bindDetail(det);
-    },
-  };
-
   // ================= Router =================
-  const ROUTES = { home: Home, setup: Setup, ejar: Ejar, tenant: Tenant, landlord: Landlord, ops: Ops, radar: Ops, stage: Stage };
+  const ROUTES = { home: Home, demo: Demo, tools: Demo, city: Demo, tenant: Tenant, landlord: Landlord };
+  const OLD = { hub: 'tools', setup: 'tools', stage: 'demo', ejar: 'demo', ops: 'demo', radar: 'city', problem: 'home', how: 'home', ports: 'home' };
   function nameFromHash() {
     const n = location.hash.replace(/^#/, '');
-    if (n === 'hub') return 'setup';
-    if (n === 'problem') return 'home';
+    if (OLD[n]) return OLD[n];
     return ROUTES[n] ? n : 'home';
   }
-  // The band and the station sign live outside the view, so they survive the view's own re-renders
   function renderChrome() {
     const nav = document.getElementById('gnav');
-    if (!nav) return;
-    const open = nav.classList.contains('open');
+    if (!nav || nav.dataset.name === `${currentName}|${L()}`) return;
+    nav.dataset.name = `${currentName}|${L()}`;
     nav.innerHTML = navHtml(currentName);
-    nav.classList.toggle('open', open);
-    nav.querySelector('.gn-menu').setAttribute('aria-expanded', String(open));
-    nav.querySelector('.gn-menu').addEventListener('click', () => { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); nav.querySelector('.gn-menu').setAttribute('aria-expanded', String(o)); });
-    bindLang(nav);
-    const gd = document.getElementById('guide');
-    const html = guideHtml(currentName);
-    gd.hidden = !html;
-    if (gd.dataset.html !== html) { gd.dataset.html = html; gd.innerHTML = html; }
+    bindNav(nav);
   }
   function mount() {
     if (!S) return;
@@ -1789,9 +1652,10 @@ You have no tools in this session, so answer from the facts above. If the tenant
     mountedLang = L();
     document.documentElement.lang = mountedLang;
     document.documentElement.dir = mountedLang === 'ar' ? 'rtl' : 'ltr';
-    root.innerHTML = `<header class="gnav" id="gnav"></header><div class="guide" id="guide" role="status" aria-live="polite"></div>`;
+    root.innerHTML = `<a class="skip" href="#main-view">${W('تخطَّ إلى المحتوى', 'Skip to content')}</a><header class="nv" id="gnav"></header>`;
     const el = document.createElement('div');
     el.className = `view view-${currentName}`;
+    el.id = 'main-view';
     root.appendChild(el);
     root.className = `on-${currentName}`;
     current.mount(el, currentName);
@@ -1818,7 +1682,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
       else renderNow();
     });
     Sync.onStatus(() => renderNow());
-    window.addEventListener('hashchange', () => { clearInterval(OPS.timer); OPS.revealed = Infinity; mount(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { if (location.hash === '#main-view') return; clearInterval(OPS.timer); OPS.revealed = Infinity; clearInterval(HOME.timer); mount(); window.scrollTo(0, 0); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; }); });
     Sync.start();
   }

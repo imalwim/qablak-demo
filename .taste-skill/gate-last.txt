@@ -1,0 +1,245 @@
+gate: checking site/index.html (software); this takes a few minutes on a CPU Chrome
+gate: rounds used up; 80 FAIL open
+  FAIL overlap-text     div.app-frame > div.af-body > div.scene.ph-landlord > svg  [1440]
+       lies over the text "1" (div.scene.ph-landlord > span.lb-flat:nth-of-type(3))
+       fix: move the box off the text (or the text off the box)
+  FAIL no-visual        section#problem "تستلم المفتاح اليوم، والإنترنت بعد شهر."  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL no-visual        section#ports "للمشغّل: 39 منفذ ترجع للبيع."  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL no-visual        section#rule "القاعدة في الكود، مو في تعليمات الذكاء ا"  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL text-only        section#close "نفس الربط موجود اليوم للكهرباء والموية. "  [1440, 390]
+       the closing section is only text: no picture, icon, mock or effect in it
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL stagger          footer.ft > div.wrap.ft-grid > div:nth-of-type(2) > ul "المسرح جوال المستأجر جوال المالك أ  [1440, 390]
+       4 rows start at 4 different left offsets (+47, +0, +16, +9px)
+       fix: start every row of the list on one left edge
+  FAIL links            header#gnav > div.nv-in > a.nv-brand "قبلك"  [1440]
+       "قبلك" goes to #home, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            header#gnav > div.nv-in > div.nv-end > a.btn.solid "شغّل الديمو"  [1440]
+       "شغّل الديمو" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div#nv-mega > div.nv-mega-in > a.mg:nth-of-type(1) "المسرحالرحلة كاملة على شاشة وحدة، من ا  [1440]
+       "المسرحالرحلة كاملة على شاشة وحدة، من الع" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div#nv-mega > div.nv-mega-in > a.mg:nth-of-type(2) "جوال المستأجرخالد يتابع طلبه ويسأل الو  [1440]
+       "جوال المستأجرخالد يتابع طلبه ويسأل الوكي" goes to #tenant, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div#nv-mega > div.nv-mega-in > a.mg:nth-of-type(3) "جوال المالكأبو فهد يوافق على دخول الفن  [1440]
+       "جوال المالكأبو فهد يوافق على دخول الفني " goes to #landlord, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div#nv-mega > div.nv-mega-in > a.mg:nth-of-type(4) "أدوات العرضالسيناريو، البداية من جديد،  [1440]
+       "أدوات العرضالسيناريو، البداية من جديد، و" goes to #tools, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            section.hero > div.wrap.hero-grid > div.hero-go > a.btn.solid "شغّل الديمو"  [1440]
+       "شغّل الديمو" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            section#watch > div.wrap.band-grid > div.band-t > a.btn.light "افتح المسرح"  [1440]
+       "افتح المسرح" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            section#ports > div.wrap.ports-grid > div.ports-t > a.btn.solid "افتح الرادار"  [1440]
+       "افتح الرادار" goes to #city, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            section#close > div.wrap > div.close-t > a.btn.solid "شغّل الديمو"  [1440]
+       "شغّل الديمو" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div:nth-of-type(2) > ul > li:nth-of-type(1) > a "المسرح"  [1440]
+       "المسرح" goes to #demo, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div:nth-of-type(2) > ul > li:nth-of-type(2) > a "جوال المستأجر"  [1440]
+       "جوال المستأجر" goes to #tenant, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div:nth-of-type(2) > ul > li:nth-of-type(3) > a "جوال المالك"  [1440]
+       "جوال المالك" goes to #landlord, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div:nth-of-type(2) > ul > li:nth-of-type(4) > a "أدوات العرض"  [1440]
+       "أدوات العرض" goes to #tools, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL effect-kind      section#watch  [1440]
+       1 [data-moment] mark that never runs: line-carries-colour on section#watch (assets/moments/line-carries-colour/moment.js was never loaded); a moment is judged as one only when it runs
+       fix: load assets/moments/moments.js (system.js does it for a page with [data-moment]) and keep the dealt id, or take the data-moment mark off the section
+  FAIL empty-area       section#problem "تستلم المفتاح اليوم، والإنترنت بعد شهر."  [1440]
+       63% of the section is empty: 144px above its first content, 144px under its last (b.num), 19% beside content that covers under half the container, in its 644px of rows (WARN over 35%, FAIL over 50%)
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL empty-area       section#ports "للمشغّل: 39 منفذ ترجع للبيع."  [1440]
+       75% of the section is empty: 112px above its first content, 128px under its last (a.btn.solid), 39% beside content that covers under half the container, in its 644px of rows (WARN over 35%, FAIL over 50%)
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL section-height   div#main-view > footer.ft "قبلكإنترنتك يوصل البيت قبلك. الديموالمسر"  [1440]
+       the section is 332px tall (0.4 screens), 568px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height (screen-short, screen-height) section#problem "تستلم المفتاح اليوم،والإنترنت بعد شهر. ا"  [1440, 390]
+       the section is 836px tall (0.9 screens), 64px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height (screen-short, screen-height) section#how "الألياف تمشي مع العقد. إيجار يعرف إن عقد"  [1440, 390]
+       the section is 836px tall (0.9 screens), 64px short of one screen (900px): every section after the hero is one screen or two, 2px either way (and 4 more like it: "شوف الرحلة كاملة على شاش", "للمشغّل: 39 منفذ ترجع لل", "ا
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height (screen-short, screen-height) section#close "قبلك نفس الربط موجود اليوم للكهرباء والم"  [1440, 390]
+       the section starts at 5081px, 319px above the screen grid (6 x 900px): sections start on whole screens (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height (screen-short, screen-height) section#rule "القاعدة في الكود، مو في تعليمات الذكاء ا"  [1440]
+       the section starts at 4245px, 255px above the screen grid (5 x 900px): sections start on whole screens (and 4 more like it: "للمشغّل: 39 منفذ ترجع لل", "شوف الرحلة كاملة على شاش", "الإنترنت يوصل البيت قبلك") (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-air      section#problem "تستلم المفتاح اليوم،والإنترنت بعد شهر. ا"  [1440]
+       the content fills 37.4% of the section's height (313 of 836px): 55% or more (40% WARN) (SR-3)
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  FAIL section-air      section#close > div.wrap > div.close-t "نفس الربط موجود اليوم للكهرباء والموية. "  [1440]
+       a top border across 91% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)
+       fix: take the rule out: sections and their parts are parted by their ground and the air between them
+  FAIL one-section      div#main-view > footer.ft "قبلكإنترنتك يوصل البيت قبلك. الديموالمسر"  [1440]
+       the screen at scroll 5349px (the top of section 8) shows 332px of section 8 and the content of 2 sections, over 24px each beside section 7: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      section#close "قبلك نفس الربط موجود اليوم للكهرباء والم"  [1440]
+       the screen at scroll 4500px (stride 5) shows 319px of section 7 and the content of 2 sections, over 24px each beside section 6: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      section#rule "القاعدة في الكود، مو في تعليمات الذكاء ا"  [1440]
+       the screen at scroll 3600px (stride 4) shows 255px of section 6 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (and 10 more like it: scroll 27
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-heading      section#problem > div.wrap > h2 "تستلم المفتاح اليوم،والإنترنت بعد شهر."  [1440]
+       headings of two sections show whole on one screen at 9 of 107 scroll positions (8.4%; at scroll 400, 1000, 1050, 1100px), here with "7": at most 3% on a desktop (SR-5)
+       fix: make the sections one screen tall so their headings sit a screen apart and two never share one
+  FAIL container-edges  header#gnav "قبلك شاشات الديمو المشكلةكيف يشتغلللمشغّ"  [1440]
+       the nav's content runs 138px from the left and 138px from the right (read from its outermost blocks: no .wrap): the page's container starts at 80px; the margin is 64-120px at 1440px (one container, equal margins, 2px eit
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  div#app "تخطَّ إلى المحتوى قبلك شاشات الديمو المش"  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#main-view > main.home > section.hero > div.wrap.hero-grid "الإنترنت يوصل البيت قبلك. ا  [1440]
+       the hero's .wrap holds 3 children, 0 of them .hero-text: one .hero-text and at most one strip (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div.wrap.ports-grid > div.ports-t > p.big-line > b.num "11,213"  [1440]
+       1 text block starts on a left line at x 1186, 1106px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  section#ports > div.wrap.ports-grid > div.ports-t > h2 "للمشغّل: 39 منفذ ترجع للبيع."  [1440]
+       1 text block starts on a left line at x 1066, 986px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  section#how > div.wrap > div.flow "تحرير المنفذموافقة المالكحجز الفني عقد إ"  [1440]
+       a box over half the container wide runs 138-1302px, not on the container's lines at 80-1360px (SR-6)
+       fix: run the picture or box from the container's left line to its right line, or put it in a row or a split
+  FAIL container-edges  section#close > div.wrap > div.close-t "نفس الربط موجود اليوم للكهرباء والموية. "  [1440]
+       a box over half the container wide runs 138-1302px, not on the container's lines at 80-1360px (and 1 more like it: "إيجار ونفاذ وأنظمة المشغ") (SR-6)
+       fix: run the picture or box from the container's left line to its right line, or put it in a row or a split
+  FAIL row-lines        section#how > div.wrap > ol.lanes "تحرير المنفذخلال ثواني، والحساب السابق ي"  [1440]
+       a row of 3 items: its first item starts at 138px, the container's left line at 80px; its last item ends at 1302px, the container's right line at 1360px (2px either way) (SR-7)
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL row-lines        div#main-view > footer.ft > div.wrap.ft-grid "قبلكإنترنتك يوصل البيت قبلك. الديموالمسر"  [1440]
+       a row of 3 items: its first item starts at 138px, the container's left line at 80px; its last item ends at 1302px, the container's right line at 1360px (2px either way) (SR-7)
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL split-pair       section#watch > div.wrap.band-grid "شوف الرحلة كاملة على شاشة وحدة. عمارة خا"  [1440]
+       the two columns of the split start 167px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)
+       fix: top-align both columns of the split (align-items: start)
+  FAIL split-pair       section#ports > div.wrap.ports-grid "للمشغّل: 39 منفذ ترجع للبيع. في عيّنة 36"  [1440]
+       the two columns of the split start 126px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)
+       fix: top-align both columns of the split (align-items: start)
+  FAIL split-pair       section#problem > div.wrap > div.pr-grid "اليوم30 مع قبلك1 كل شقة لها منفذ ألياف و"  [1440]
+       the two columns of the split start 42px apart at the top: a split's columns are top-aligned, 8px either way (and 1 more like it: "القاعدة في الكود، مو في ") (SR-8)
+       fix: top-align both columns of the split (align-items: start)
+  FAIL tap-size         header#gnav > div.nv-in > a.nv-brand "قبلك"  [390, 320]
+       a 84x28px tap target: 6px from the next one ("شاشات الديمو"), so a thumb lands on the wrong one
+       fix: make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid pa
+  FAIL no-visual        section#how "الألياف تمشي مع العقد."  [390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL heading-scale    div.pr-grid > div.days > div.dl:nth-of-type(1) > b.num "30"  [390]
+       the figure "30" is set at 32px, larger than the section headings (h2 28px); 1 more like it
+       fix: set figures at the h2 size or under: a stat reads as data, not as the heading
+  FAIL stagger          div#h-collage > div.cl-set.on "عقد إيجار سكني L-2026-3102 الوحدة شقة 6،"  [390]
+       3 rows start at 3 different left offsets (+0, +106, +85px)
+       fix: start every row of the list on one left edge
+  FAIL stagger          section#how > div.wrap > ol.lanes "تحرير المنفذ خلال ثواني، والحساب السابق "  [390]
+       3 rows start at 3 different left offsets (+0, +27, +116px)
+       fix: start every row of the list on one left edge
+  FAIL off-grid         div.wrap > div.pr-grid > div.pr-t > p.src "أكد هذا فنيين ألياف اثنين وخدمة عملاء أح"  [390]
+       left edge at 34px, 14px off the page margin at 20px (6 elements)
+       fix: move it onto the page margin, or the column edge its section uses
+  FAIL off-grid         section#watch > div.wrap.band-grid > div.band-t > p "عمارة خالد في النرجس، منفذ شقته في غر  [390]
+       left edge at 35px, 15px off the page margin at 20px (6 elements)
+       fix: move it onto the page margin, or the column edge its section uses
+  FAIL section-gaps     section#problem / section#how  [390]
+       362px between these sections, +83% against the median 198px
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL off-viewport     div#app "تخطَّ إلى المحتوى قبلك شاشات الديمو عربي"  [320]
+       at 320px wide it runs 44px past the screen's right edge (the page is 365px wide and scrolls sideways)
+       fix: keep it inside the screen at this width: let it shrink, wrap or stack
+  FAIL edge-left        #problem h2 "تستلم المفتاح اليوم،والإنترنت بع"  [1440]
+       starts at x 774.2; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #how p.lead "إيجار يعرف إن عقدك ساري وعقد الل"  [1440]
+       starts at x 675.4; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #watch div.band-t "شوف الرحلة كاملة على شاشة وحدة. "  [1440]
+       starts at x 933.3; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #ports div.ports-t "للمشغّل: 39 منفذ ترجع للبيع. في "  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #ports h2 "للمشغّل: 39 منفذ ترجع للبيع."  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #ports p "في عيّنة 36 عمارة وهمية في الريا"  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #ports p.big-line "11,213 ريال كل شهر ترجع بسعر الب"  [1440, 390]
+       starts at x 1010.8; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-right       #ports div.city-big  [1440]
+       ends at x 775.1; the right line is 1302.4
+       fix: end it on the .wrap right line
+  FAIL edge-left        #rule div "القاعدة في الكود، مو في تعليمات "  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #rule h2 "القاعدة في الكود، مو في تعليمات "  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #rule p "المنفذ ما يتحرر إلا إذا عقدك سار"  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #rule ul.share "نشاركرقم الوحدة، حالة العقد، وتو"  [1440]
+       starts at x 847.1; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #close h2 "نفس الربط موجود اليوم للكهرباء و"  [1440]
+       starts at x 582; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        footer.ft div.ft-brand "قبلكإنترنتك يوصل البيت قبلك."  [1440]
+       starts at x 752; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        footer.ft div "الديموالمسرحجوال المستأجرجوال ال"  [1440, 390]
+       starts at x 444.8; the lines are 137.6 and the column starts
+       fix: start it on the .wrap left line
+  FAIL lines            page  [1440]
+       headings and leads start on 5 lines (x 930.1, 774.2, 137.6, 847.1, 582); the page has 137.6 and one split line
+       fix: put the block on the .wrap lines or the grid columns
+  FAIL screen-short     section.hero section.hero "الإنترنت يوصل البيت قبلك. الأليا"  [1440, 390]
+       836px tall; one screen under the nav is 900px
+       fix: make the section one full screen (--h: 1, layout-v4.md section 2)
+  FAIL sparse           #problem section.sec.problem "تستلم المفتاح اليوم،والإنترنت بع"  [1440]
+       its content fills 37% of its screen; merge it or give it its visual (0.55 is the aim)
+       fix: fill the section or make it a screen shorter
+  FAIL neighbour-ground #problem section.sec.problem "تستلم المفتاح اليوم،والإنترنت بع"  [1440, 390]
+       framed, 64px of #how section.sec.how "الألياف تمشي مع العقد. إيجار يعر"'s ground shows
+       fix: end the ground with the section
+  FAIL neighbour-ground #how section.sec.how "الألياف تمشي مع العقد. إيجار يعر"  [1440, 390]
+       framed, 64px of #watch section.sec.band "شوف الرحلة كاملة على شاشة وحدة. "'s ground shows
+       fix: end the ground with the section
+  FAIL screen-short (screen-height) #watch section.sec.band "شوف الرحلة كاملة على شاشة وحدة. "  [1440, 390]
+       836px tall; one screen under the nav is 900px
+       fix: make the section one full screen (--h: 1, layout-v4.md section 2)
+  FAIL screen-short (screen-height) #ports section.sec.ports "للمشغّل: 39 منفذ ترجع للبيع. في "  [1440, 390]
+       836px tall; one screen under the nav is 900px
+       fix: make the section one full screen (--h: 1, layout-v4.md section 2)
+  FAIL sparse           #ports section.sec.ports "للمشغّل: 39 منفذ ترجع للبيع. في "  [1440, 390]
+       its content fills 44% of its screen; merge it or give it its visual (0.55 is the aim)
+       fix: fill the section or make it a screen shorter
+  FAIL neighbour-ground #ports section.sec.ports "للمشغّل: 39 منفذ ترجع للبيع. في "  [1440]
+       framed, 64px of #rule section.sec.rule "القاعدة في الكود، مو في تعليمات "'s ground shows
+       fix: end the ground with the section
+  FAIL hero-fold        section.hero section.hero "الإنترنت يوصل البيت قبلك. الأليا"  [1440, 390]
+       starts at y 65, not under the nav
+       fix: the hero fills the first screen alone, its button inside it
+  39 WARN (not blocking), first: assets (the page); flush section#watch > div.mo-lc__stage > div.m; copy-headline section.hero > div.wrap.hero-grid > div.; copy-actions header#gnav > div.nv-in > div.nv-end > a; off-grid section#problem > div.wrap > h2 "تستلم ا
+Stop fixing: put these open FAILs and the waivers in your report, then finish.
+GATE: OPEN 80 (rounds used up)
