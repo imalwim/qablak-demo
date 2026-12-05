@@ -17,6 +17,10 @@ qr = (here.parent / 'public' / 'vendor' / 'qrcode.js').read_text(encoding='utf-8
 app = '\n'.join((src / name).read_text(encoding='utf-8') for name in ('i18n.js', 'planner.js', 'engine.js', 'sync.js', 'app.js'))
 app = app.replace("if (typeof module !== 'undefined') module.exports = Engine;", '').replace("if (typeof module !== 'undefined') module.exports = Planner;", '')
 app = app.replace('__ARTIFACT_URL__', url)
+# Real photographs (Wikimedia Commons, credited on the landing page), inlined so the page stays one file
+import base64
+for img in sorted((here / 'assets').glob('*.jpg')):
+    app = app.replace(f'__PHOTO_{img.stem}__', 'data:image/jpeg;base64,' + base64.b64encode(img.read_bytes()).decode())
 for chunk in (css, qr, app):
     assert '</script' not in chunk.lower(), 'a closing script tag would end the page early'
 

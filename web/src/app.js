@@ -74,32 +74,20 @@ const App = (() => {
     upload: ic('<path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15.5V20h16v-4.5"/>'),
     close: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
     chev: ic('<path d="M9.5 6l6 6-6 6"/>'),
+    arrow: ic('<path d="M19 12H5.5"/><path d="M11 6l-6 6 6 6"/>'),
+    menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   };
-  // ---------- Brand: «قبلك» in square Kufic, every cell a fiber port, the dot of the ب the one that lights ----------
-  const NIGHT = '#101C3D';
-  const LIGHT = '#FFC233';
-  const GYPSUM = '#F3F5F8';
-  const cellsOf = (rows) => { const o = []; rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') o.push([r, c, ch]); })); return o; };
-  const WORD = cellsOf(['....#......', '....#......', '###.#...#.#', '#...#......', '#...#.#.###', '#...#.#.#.#', '###########', '...........', '......*....']);
-  const BA = cellsOf(['#...#', '#...#', '#####', '.....', '..*..']);
-  const MARK = (v = 'night', cls = 'mark') => {
-    const pal = { night: [NIGHT, GYPSUM, LIGHT], light: [LIGHT, NIGHT, '#FFFFFF'], bare: [null, 'currentColor', LIGHT] }[v];
-    const cell = 40 / 9; const ox = (40 - 5 * cell) / 2; const oy = ox - cell * 0.2; const gp = cell * 0.16; const sz = cell - gp; const rr = cell * 0.24;
-    return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${pal[0] ? `<rect width="40" height="40" rx="9.6" fill="${pal[0]}"/>` : ''}${BA.map(([r, c, ch]) => `<rect x="${(ox + c * cell + gp / 2).toFixed(2)}" y="${(oy + r * cell + gp / 2).toFixed(2)}" width="${sz.toFixed(2)}" height="${sz.toFixed(2)}" rx="${rr.toFixed(2)}" fill="${ch === '*' ? pal[2] : pal[1]}"/>`).join('')}</svg>`;
+  // ---------- Brand: a station on the line. Sign black, line green, the white roundel is the stop ----------
+  const NIGHT = '#16181A';
+  const LIGHT = '#00843D';
+  const GYPSUM = '#EEF0EC';
+  const MARK = (v = 'sign', cls = 'mark') => {
+    const bg = v === 'bare' ? '' : `<rect width="40" height="40" rx="6" fill="${v === 'white' ? '#FFFFFF' : NIGHT}"/>`;
+    return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${bg}<path d="M5 20h30" stroke="${LIGHT}" stroke-width="6"/><circle cx="20" cy="20" r="8.5" fill="#fff" stroke="${LIGHT}" stroke-width="4.5"/></svg>`;
   };
-  const LOGO = () => MARK('night');
-  const FACE = MARK('night', 'face');
-  // Tiles in reading order (right to left, top to bottom) so the word lights up the way it is read
-  function kuficTiles(x0, y0, cell, gap) {
-    const order = WORD.filter((w) => w[2] !== '*').sort((a, b) => (b[1] - a[1]) || (a[0] - b[0]));
-    const sz = cell - gap;
-    const tiles = order.map(([r, c], i) => `<rect class="tl" style="--i:${i}" x="${x0 + c * cell + gap / 2}" y="${y0 + r * cell + gap / 2}" width="${sz}" height="${sz}" rx="${(cell * 0.2).toFixed(1)}"/>`).join('');
-    const [dr, dc] = WORD.find((w) => w[2] === '*');
-    const dx = x0 + dc * cell + gap / 2;
-    const dy = y0 + dr * cell + gap / 2;
-    return { tiles, dot: `<circle class="kglow" cx="${dx + sz / 2}" cy="${dy + sz / 2}" r="${cell * 1.5}" fill="url(#kglow)"/><rect class="kdot" x="${dx}" y="${dy}" width="${sz}" height="${sz}" rx="${(cell * 0.2).toFixed(1)}"/>`, cx: dx + sz / 2, cy: dy + sz / 2, n: order.length };
-  }
-  const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="60" y="58" text-anchor="middle" font-family="Reem Kufi, Readex Pro, sans-serif" font-weight="700" font-size="${L() === 'ar' ? 20 : 17}" fill="currentColor">${T('stamp')}</text><text x="60" y="80" text-anchor="middle" font-family="Readex Pro, sans-serif" font-weight="600" font-size="13" fill="currentColor">${esc(S.today)}</text></svg>`;
+  const FACE = MARK('sign', 'face');
+  const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="60" y="58" text-anchor="middle" font-family="Noto Kufi Arabic, Noto Sans Arabic, sans-serif" font-weight="800" font-size="${L() === 'ar' ? 19 : 16}" fill="currentColor">${T('stamp')}</text><text x="60" y="80" text-anchor="middle" font-family="Noto Sans, sans-serif" font-weight="600" font-size="13" fill="currentColor">${esc(S.today)}</text></svg>`;
+  const PHOTO = { building: '__PHOTO_building__', panel: '__PHOTO_panel__', city: '__PHOTO_city__' };
 
   // ---------- Small pieces ----------
   function toast(msg, ok) {
@@ -118,7 +106,6 @@ const App = (() => {
     setTimeout(() => el.remove(), 3200);
   }
   const langSeg = () => `<div class="seg" role="group" aria-label="Language"><button type="button" data-lang="ar" class="${L() === 'ar' ? 'on' : ''}" aria-pressed="${L() === 'ar'}"><span>عربي</span></button><button type="button" data-lang="en" class="${L() === 'en' ? 'on' : ''}" aria-pressed="${L() === 'en'}"><span>EN</span></button></div>`;
-  const langSegSm = () => `<div class="seg" role="group" aria-label="Language"><button type="button" data-lang="ar" class="${L() === 'ar' ? 'on' : ''}"><span>ع</span></button><button type="button" data-lang="en" class="${L() === 'en' ? 'on' : ''}"><span>EN</span></button></div>`;
   function bindLang(el) {
     el.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
   }
@@ -176,13 +163,106 @@ const App = (() => {
   const sbar = () => `<div class="sbar"><span class="clk">${clock()}</span><span class="island"></span><span class="icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div>`;
   setInterval(() => document.querySelectorAll('.sbar .clk').forEach((el) => { el.textContent = clock(); }), 20000);
 
-  // ================= HUB =================
-  const STATIONS = [
-    { app: 'ejar', name: 'appEjar', who: 'appEjarWho', dev: 'laptop' },
-    { app: 'tenant', name: 'appTenant', who: 'appTenantWho', dev: 'phone' },
-    { app: 'landlord', name: 'appLandlord', who: 'appLandlordWho', dev: 'phone' },
-    { app: 'ops', name: 'appOps', who: 'appOpsWho', dev: 'laptop' },
+  // ================= THE LINE: five stations, one request =================
+  const LINE = [
+    { id: 'ejar', n: 1, name: 'st1', dev: 'laptop', say: 'lS1' },
+    { id: 'tenant', n: 2, name: 'st2', dev: 'phone', say: 'lS2' },
+    { id: 'landlord', n: 3, name: 'st3', dev: 'phone', say: 'lS3' },
+    { id: 'ops', n: 4, name: 'st4', dev: 'laptop', say: 'lS4' },
+    { id: 'radar', n: 5, name: 'st5', dev: 'laptop', say: 'lS5' },
   ];
+  const stationOf = (name) => LINE.find((x) => x.id === name) || null;
+  // Where the request is on the line: done, waiting for someone, stopped, or not reached yet
+  function lineState() {
+    const c = latestCase();
+    const ll = c ? c.landlordApproval : 'not_requested';
+    const stopped = !!c && c.status === 'needs_review' && ll === 'not_requested';
+    const done = [
+      !!c,
+      !!c && (ll !== 'not_requested' || c.status === 'online'),
+      !!c && ['approved', 'auto_approved', 'declined'].includes(ll),
+      !!c && c.status === 'online',
+      !!(S.radar && S.radar.summary),
+    ];
+    const tag = done.map((d) => (d ? 'done' : ''));
+    if (stopped) tag[1] = 'stop';
+    if (ll === 'pending') tag[2] = 'wait';
+    const next = done.indexOf(false);
+    return { c, done, tag, next: next < 0 ? 4 : next };
+  }
+  function ghostCount() {
+    const tmp = Engine.fresh({ unitId: S.selectedUnit });
+    tmp.radar.scanAt = tmp.today || new Date().toISOString();
+    return Engine.findings(tmp).filter((f) => f.verdict === 'eligible').length;
+  }
+  function lineHtml(here, big) {
+    const st = lineState();
+    return `<ol class="line${big ? ' big' : ''}">${LINE.map((x, i) => {
+      const isHere = x.id === here || (here === 'radar' && x.id === 'radar');
+      const tag = isHere ? 'here' : st.tag[i];
+      return `<li class="stn ${st.tag[i]}${isHere ? ' here' : ''}${!st.done[i] && i === st.next ? ' next' : ''}"><a href="#${x.id}"${isHere ? ' aria-current="page"' : ''}><span class="rd">${st.done[i] && !isHere ? I.check : x.n}</span><span class="nm">${T(x.name)}</span>${tag ? `<span class="tg">${esc(t('stTag')[tag])}</span>` : ''}</a></li>`;
+    }).join('')}</ol>`;
+  }
+  // The sign band on top of every page: the brand, the line with you-are-here, language and the presenter page
+  function navHtml(name) {
+    const here = stationOf(name);
+    return `<div class="gn-in">
+      <a class="gn-brand" href="#home" aria-label="${T('navHome')}">${MARK('bare')}<span>قبلك</span></a>
+      <nav class="gn-line" aria-label="${T('navLabel')}">${lineHtml(name)}</nav>
+      <button type="button" class="gn-menu" aria-expanded="false">${here ? `<span class="rd">${here.n}</span><span>${T(here.name)}</span>` : `<span>${T('menu')}</span>`}${I.menu}</button>
+      <div class="gn-tools">${langSeg()}<a class="gn-setup${name === 'setup' ? ' on' : ''}" href="#setup">${T('navSetup')}</a></div>
+    </div>`;
+  }
+  // The station sign under the band: which station, what to do here now, and the way to the next one
+  function guideFor(name) {
+    const st = lineState();
+    const c = st.c;
+    const ll = c ? c.landlordApproval : 'not_requested';
+    if (name === 'ejar') {
+      const lease = EJ.lease();
+      return { say: EJ.kase() || (c && !EJ.leaseReq) ? t('g1c') : lease ? t('g1b') : t('g1a'), go: c ? 'tenant' : null };
+    }
+    if (name === 'tenant') {
+      if (!c) return { say: t('g2none'), go: 'ejar', back: true };
+      if (st.tag[1] === 'stop') return { say: t('g2stop'), go: 'ops' };
+      if (c.status === 'online') return { say: t('g2live'), go: 'radar' };
+      if (c.technician) return { say: t('g2done'), go: 'ops' };
+      if (ll === 'pending') return { say: t('g2ll'), go: 'landlord' };
+      return { say: t('g2run'), go: null };
+    }
+    if (name === 'landlord') {
+      if (!c) return { say: t('g3none'), go: 'ejar', back: true };
+      if (ll === 'pending') return { say: t('g3pending'), go: null };
+      if (ll === 'not_requested') return { say: t('g3wait'), go: 'tenant' };
+      return { say: t('g3done'), go: 'ops' };
+    }
+    if (name === 'ops') {
+      if (!c) return { say: t('g4none'), go: 'ejar', back: true };
+      if (c.status === 'online') return { say: t('g4live'), go: 'radar' };
+      if (c.technician) return { say: t('g4install'), go: null };
+      return { say: t('g4run'), go: ll === 'pending' ? 'landlord' : null };
+    }
+    if (name === 'radar') {
+      if (S.radar.summary) return { say: t('g5done'), go: 'home', restart: true };
+      if (S.radar.scanAt) {
+        const n = Engine.findings(S).filter((f) => f.verdict === 'eligible' && !f.released).length;
+        return { say: t('g5found', { n: fmtNum(n) }), go: null };
+      }
+      return { say: t('g5scan'), go: null };
+    }
+    return null;
+  }
+  function guideHtml(name) {
+    const x = stationOf(name);
+    const g = x && guideFor(name);
+    if (!g) return '';
+    const to = g.go && stationOf(g.go);
+    const act = g.restart
+      ? `<a class="btn go" href="#home">${T('restartAll')}${I.arrow}</a>`
+      : to ? `<a class="btn ${g.back ? 'quiet' : 'go'}" href="#${to.id}">${g.back ? T('backToStart') : T('nextTo', { name: t(to.name) })}${I.arrow}</a>` : '';
+    return `<div class="gd-in"><span class="gd-rd">${x.n}</span><div class="gd-t"><h2>${T('stOf', { n: x.n })} · ${T(x.name)}</h2><p>${esc(g.say)}</p></div>${act}</div>`;
+  }
+
   function scenarioOptions(selected) {
     return Engine.SCENARIOS.map((s) => `<option value="${s.unitId}"${s.unitId === selected ? ' selected' : ''}>${P(s.title)}</option>`).join('');
   }
@@ -192,121 +272,121 @@ const App = (() => {
     toast(t('resetDone'), true);
   }
   function syncChip(el) {
+    if (!el) return;
     const st = Sync.status();
     el.className = `sync ${st.mode === 'shared' ? 'shared' : ''}`;
     const screens = st.peers.length > 1 ? `${comma()}${plural('nScreens', st.peers.length)}` : '';
     el.textContent = st.mode === 'shared' ? `${t('syncShared')}${screens}` : st.mode === 'local' ? `${t('syncLocal')}${screens}` : t('syncStarting');
   }
-  // ---------- The hero scene: the wordmark, a fiber line, and the building whose flat lights up ----------
-  // viewBox 1200 x 480. The word sits right (where Arabic starts), the building left; the light runs from the ب's dot.
-  const SC = { ground: 452, floorH: 84, kx: 760, ky: 30, cell: 36, gap: 5 };
-  function winOf(u) {
-    const top = SC.ground - u.floor * SC.floorH;
-    const right = u.number % 2 === 1;
-    return { x: right ? 288 : 136, y: top + 22, w: 96, h: 42, top };
-  }
-  function fiberD(u, k) {
-    const w = winOf(u);
-    const by = w.top + 74;
-    const cx = w.x + w.w / 2;
-    const head = `M${k.cx} ${k.cy + 14} V416 Q${k.cx} 440 ${k.cx - 24} 440 H590 M538 440`;
-    // Ground floor: the street line runs straight under the window
-    if (u.floor === 1) return `${head} H${cx + 12} Q${cx} 440 ${cx} ${w.y + w.h}`;
-    return `${head} H452 Q436 440 436 424 V${by + 14} Q436 ${by} 422 ${by} H${cx + 12} Q${cx} ${by} ${cx} ${by - 10}`;
-  }
-  function fiberG(u, k) {
-    const d = fiberD(u, k);
-    return `<path class="fib-base" d="${d}"/><path class="fib" d="${d}" pathLength="1"/><circle class="fib-pulse" r="6"><animateMotion dur="2.8s" begin="3.9s" repeatCount="indefinite" path="${d}"/></circle>`;
-  }
-  function heroScene(targetUnit) {
-    const k = kuficTiles(SC.kx, SC.ky, SC.cell, SC.gap);
-    const u = S.units.find((x) => x.id === targetUnit) || S.units[5];
-    const floors = [1, 2, 3].map((f) => `<line class="slab" x1="100" y1="${SC.ground - f * SC.floorH}" x2="420" y2="${SC.ground - f * SC.floorH}"/>`).join('');
-    const wins = S.units.map((x) => { const w = winOf(x); return `<g class="win" data-u="${x.id}"><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" rx="5"/><line x1="${w.x + w.w / 2}" y1="${w.y + 4}" x2="${w.x + w.w / 2}" y2="${w.y + w.h - 4}"/></g>`; }).join('');
-    const branches = [1, 2, 3, 4].map((f) => { const by = SC.ground - f * SC.floorH + 74; return `<path class="branch" d="M436 ${by} H420"/>`; }).join('');
-    return `<svg class="scene" viewBox="0 0 1200 480" role="img" aria-label="${T('sceneLabel')}">
-      <defs><radialGradient id="kglow"><stop offset="0" stop-color="${LIGHT}" stop-opacity=".75"/><stop offset=".45" stop-color="${LIGHT}" stop-opacity=".22"/><stop offset="1" stop-color="${LIGHT}" stop-opacity="0"/></radialGradient>
-        <linearGradient id="bldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22336A"/><stop offset="1" stop-color="#1A2858"/></linearGradient></defs>
-      <line class="ground" x1="30" y1="${SC.ground}" x2="1170" y2="${SC.ground}"/>
-      <rect class="bld-body" x="100" y="${SC.ground - 4 * SC.floorH - 18}" width="320" height="${4 * SC.floorH + 18}" rx="6" fill="url(#bldg)"/>
-      <rect class="bld-cap" x="90" y="${SC.ground - 4 * SC.floorH - 26}" width="340" height="12" rx="4"/>
-      ${floors}${wins}
-      <path class="riser" d="M436 ${SC.ground} V${SC.ground - 4 * SC.floorH + 60}"/>${branches}
-      <g class="fiber" data-u="${u.id}">${fiberG(u, k)}</g>
-      <g class="cab"><rect x="538" y="392" width="52" height="60" rx="7"/><circle cx="552" cy="410" r="3.4"/><circle cx="564" cy="410" r="3.4"/><circle cx="576" cy="410" r="3.4"/><line x1="548" y1="428" x2="580" y2="428"/></g>
-      <g class="kufic">${k.tiles}</g>${k.dot}
-    </svg>`;
-  }
-  function updateScene(box, c) {
-    const svg = box.querySelector('svg.scene');
-    if (!svg) return;
-    const target = c ? c.unitId : S.selectedUnit;
-    const g = svg.querySelector('g.fiber');
-    if (g.dataset.u !== target) {
-      const u = S.units.find((x) => x.id === target);
-      const k = kuficTiles(SC.kx, SC.ky, SC.cell, SC.gap);
-      g.dataset.u = target;
-      g.innerHTML = fiberG(u, k);
-      svg.classList.remove('again');
-      void svg.getBoundingClientRect();
-      svg.classList.add('again');
-    }
-    svg.querySelectorAll('.win').forEach((w) => {
-      const u = S.units.find((x) => x.id === w.dataset.u);
-      const p = S.ports[u.portId];
-      const st = p.status === 'active' ? 'on' : p.status === 'held' ? 'ghost' : p.status === 'reserved' ? 'res' : 'off';
-      const isT = u.id === target;
-      w.setAttribute('class', `win ${st}${isT ? ' target' : ''}${isT && c && c.status === 'online' ? ' live' : ''}`);
-    });
-  }
 
-  const Hub = {
+  // ================= HOME: the landing page =================
+  const Home = {
     mount(el) {
-      const c0 = latestCase();
-      el.innerHTML = `<div class="hub">
-        <header class="hub-top">
-          <a class="brand" href="#hub">${MARK('light')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a>
-          <div class="hub-ctrl">
-            <label class="pick"><span>${T('scenario')}</span><select id="h-scn">${scenarioOptions(S.selectedUnit)}</select></label>
-            ${langSeg()}
-            <button type="button" class="btn line sm" id="h-reset">${I.refresh}${T('reset')}</button>
+      const n = ghostCount();
+      el.innerHTML = `<div class="home">
+        <section class="h-hero">
+          <img class="h-photo" src="${PHOTO.building}" alt="${T('lPhotoAlt')}">
+          <div class="h-sign">
+            <h1>${T('lTitle')}</h1>
+            <p>${T('lLead')}</p>
+            <div class="h-cta"><a class="btn go lg" href="#ejar">${T('startJourney')}${I.arrow}</a><a class="h-more" href="#problem">${T('lMore')}</a></div>
           </div>
-        </header>
-        <section class="hero">
-          <div class="hero-art" id="h-art">${heroScene(c0 ? c0.unitId : S.selectedUnit)}</div>
-          <div class="hero-copy">
-            <h1>${T('heroTitle')}</h1>
-            <div class="hero-side">
-              <p class="hero-lead">${T('heroLead')}</p>
-              <div class="hero-cta"><a class="btn light lg" href="#ejar">${I.house}${T('heroStart')}</a><a class="btn line lg" href="#stage">${I.grid}${T('stageView')}</a></div>
-            </div>
+          <div class="h-band"><nav aria-label="${T('navLabel')}" id="h-line">${lineHtml('home', true)}</nav></div>
+        </section>
+
+        <section class="h-prob" id="problem">
+          <figure class="h-prob-ph"><img src="${PHOTO.panel}" alt="${T('lPanelAlt')}"></figure>
+          <div class="h-prob-t">
+            <h2>${T('lProbTitle')}</h2>
+            <p>${T('lProbBody')}</p>
+            <p class="src">${T('lProbSrc')}</p>
           </div>
         </section>
-        <section class="hub-live" id="h-live" aria-live="polite"></section>
-        <section class="route-wrap">
-          <div class="route-h"><h2>${T('hubTitle')}</h2><p class="hub-lead">${T('hubLead')}</p><p class="hub-pick">${T('hubPick')}</p></div>
-          <div class="route">
-            <div class="cable" aria-hidden="true"><span class="pulse"></span></div>
-            <ol class="stations">${STATIONS.map((st) => `
-              <li class="station" data-app="${st.app}">
-                <span class="plug" aria-hidden="true"><i></i></span>
-                <div class="st-card">
-                  <div class="st-meta"><span class="dev">${I[st.dev]}${T(st.dev === 'phone' ? 'onPhone' : 'onLaptop')}</span><span class="st-live">${T('notOpen')}</span></div>
-                  <h3>${T(st.name)}</h3>
-                  <p>${T(st.who)}</p>
-                  <div class="st-act">${st.dev === 'phone' && shareUrl(st.app)
-                    ? `<div class="qr">${qrSvg(shareUrl(st.app))}</div><div class="qr-side"><span>${T('scanWithPhone')}</span><a class="st-go" href="#${st.app}">${T('openHere')}</a></div>`
-                    : `<a class="btn light st-go" href="#${st.app}">${T('open')}</a>`}</div>
-                </div>
-              </li>`).join('')}</ol>
+
+        <section class="h-idea">
+          <h2>${T('lIdeaTitle')}</h2>
+          <p class="h-lead">${T('lIdeaBody')}</p>
+          <table class="board">
+            <tbody>
+              <tr><th>${I.bolt}${T('electricity')}</th><td>${T('lMoves')}</td><td class="ok">${I.check}</td></tr>
+              <tr><th>${I.drop}${T('water')}</th><td>${T('lMoves')}</td><td class="ok">${I.check}</td></tr>
+              <tr class="new"><th>${I.fiber}${T('fiber')}</th><td>${T('lMovesNew')}</td><td class="ok">${I.check}</td></tr>
+            </tbody>
+          </table>
+          <p class="h-rule">${I.shield}<span>${T('lRule')}</span></p>
+        </section>
+
+        <section class="h-route">
+          <h2>${T('lLineTitle')}</h2>
+          <p class="h-lead">${T('lLineBody')}</p>
+          <ol class="route-v">${LINE.map((x) => `
+            <li>
+              <span class="rd">${x.n}</span>
+              <div class="rv-t">
+                <h3>${T(x.name)} <span class="dev">${I[x.dev]}${T(x.dev === 'phone' ? 'onPhone' : 'onLaptop')}</span></h3>
+                <p>${T(x.say)}</p>
+              </div>
+              <div class="rv-act">
+                ${x.dev === 'phone' && shareUrl(x.id) ? `<span class="rv-qr" title="${T('lScan')}">${qrSvg(shareUrl(x.id))}</span>` : ''}
+                <a class="btn ${x.n === 1 ? 'go' : 'quiet'}" href="#${x.id}">${T('lGo')} ${x.n}${I.arrow}</a>
+              </div>
+            </li>`).join('')}
+          </ol>
+        </section>
+
+        <section class="h-radar">
+          <img class="h-photo" src="${PHOTO.city}" alt="${T('lCityAlt')}">
+          <div class="h-sign">
+            <h2>${T('lRadarTitle')}</h2>
+            <p>${T('lRadarBody', { n: fmtNum(n) })}</p>
+            <p>${T('lRadarBack', { sar: fmtNum(Math.round(n * OPS.price)) })}</p>
+            <a class="btn go" href="#radar">${T('lRadarGo')}${I.arrow}</a>
           </div>
         </section>
-        <footer class="hub-foot">
-          <span class="sync" id="h-sync"></span>
-          <span class="hub-stat" id="h-stat"></span>
+
+        <section class="h-priv">
+          <h2>${T('lPrivTitle')}</h2>
+          <div class="priv">
+            <div class="yes"><h3>${I.check}${T('lPrivYesH')}</h3><p>${T('lPrivYes')}</p></div>
+            <div class="no"><h3>${I.close}${T('lPrivNoH')}</h3><p>${T('lPrivNo')}</p></div>
+          </div>
+        </section>
+
+        <footer class="h-foot">
+          <p>${T('lFoot')}</p>
+          <p class="cred">${T('lCredits')}: <a href="https://commons.wikimedia.org/wiki/File:Residential_building_on_Olaya_street_(12753702893).jpg" class="ltr">Francisco Anzola, CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Optical_fibre_distribution_mess_in_France_patch_panel.jpg" class="ltr">InfosReseaux, CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Riyadh_aerial_highway.jpg" class="ltr">Ville Hyvönen, CC BY-SA 2.0</a></p>
+          <a class="gn-setup" href="#setup">${T('navSetup')}</a>
         </footer>
       </div>`;
-      bindLang(el);
+    },
+    render(el) {
+      const box = el.querySelector('#h-line');
+      if (box) box.innerHTML = lineHtml('home', true);
+    },
+  };
+
+  // ================= SETUP: the presenter's page (scenario, reset, codes for the phones) =================
+  const Setup = {
+    mount(el) {
+      el.innerHTML = `<div class="setup">
+        <header class="su-h"><h1>${T('setupTitle')}</h1><p>${T('setupLead')}</p></header>
+        <div class="su-ctrl">
+          <label class="field"><span>${T('scenario')}</span><select id="h-scn">${scenarioOptions(S.selectedUnit)}</select></label>
+          <button type="button" class="btn quiet" id="h-reset">${I.refresh}${T('reset')}</button>
+          <span class="sync" id="h-sync"></span>
+        </div>
+        <h2 class="su-sec">${T('setupScreens')}</h2>
+        <ol class="su-list">${LINE.map((x) => `
+          <li class="su-st" data-app="${x.id}">
+            <span class="rd">${x.n}</span>
+            <div><h3>${T(x.name)}</h3><p class="dev">${I[x.dev]}${T(x.dev === 'phone' ? 'onPhone' : 'onLaptop')} <span class="su-live">${T('setupLive')}</span></p></div>
+            ${x.dev === 'phone' && shareUrl(x.id) ? `<span class="rv-qr">${qrSvg(shareUrl(x.id))}</span>` : ''}
+            <a class="btn quiet" href="#${x.id}">${T('open')}${I.arrow}</a>
+          </li>`).join('')}
+        </ol>
+        <p class="su-note">${I.wifi}<span>${T('setupWifi')}</span></p>
+        <p class="su-note">${I.grid}<a href="#stage">${T('stageView')}</a></p>
+      </div>`;
       el.querySelector('#h-scn').addEventListener('change', (e) => resetTo(e.target.value));
       el.querySelector('#h-reset').addEventListener('click', () => resetTo(el.querySelector('#h-scn').value));
     },
@@ -314,26 +394,11 @@ const App = (() => {
       const sel = el.querySelector('#h-scn');
       if (sel && document.activeElement !== sel) sel.value = S.selectedUnit;
       const open = new Set(Sync.status().peers.map((p) => p.app));
-      el.querySelectorAll('.station').forEach((li) => {
+      el.querySelectorAll('.su-st').forEach((li) => {
         const on = open.has(li.dataset.app) || (li.dataset.app === 'ops' && open.has('radar'));
         li.classList.toggle('on', on);
-        li.querySelector('.st-live').textContent = on ? t('liveNow') : t('notOpen');
       });
       syncChip(el.querySelector('#h-sync'));
-      const c = latestCase();
-      updateScene(el.querySelector('#h-art'), c);
-      // The request in flight, live: who, where it is now, and how fast the port was released
-      const live = el.querySelector('#h-live');
-      if (!c) live.innerHTML = `<p class="hl-empty">${T('hubEmpty')}</p>`;
-      else {
-        const unit = S.units.find((u) => u.id === c.unitId);
-        const h = headline(c);
-        live.innerHTML = `<div class="hl-id"><span class="num ltr">${esc(c.id)}</span><span><bdi>${esc(c.tenantName)}</bdi>${comma()}${P(unit.label)}</span></div>
-          <div class="hl-now"><b>${esc(h.head)}</b><span class="hl-dots">${c.steps.map((s) => `<i class="${esc(s.status)}" title="${P(s.label)}"></i>`).join('')}</span></div>
-          <div class="hl-time"><span>${T('kpiRelease')}</span><b>${c.portReleasedAt ? esc(fmtDur(new Date(c.portReleasedAt) - new Date(c.createdAt))) : '–'}</b></div>`;
-      }
-      const waiting = S.cases.filter((x) => x.landlordApproval === 'pending').length;
-      el.querySelector('#h-stat').textContent = S.cases.length ? t('statLine', { cases: plural('nCases', S.cases.length), waiting: plural('nWaiting', waiting) }) : '';
     },
   };
 
@@ -464,8 +529,6 @@ const App = (() => {
           <nav class="ej-crumbs" aria-label="breadcrumb"><span>${T('contracts')}</span><span aria-hidden="true">/</span><b>${T('newLease')}</b></nav>
           <div class="ej-tools">
             <span class="ej-user"><span class="av" id="e-av"></span><span id="e-user"></span></span>
-            ${langSeg()}
-            <a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a>
           </div>
         </header>
         <main class="ej-main">
@@ -1078,13 +1141,11 @@ const App = (() => {
   function tenantInner() {
     return `<div class="screen tn">${sbar()}
       <header class="tn-head">
-        <span class="logo">${MARK('light')}</span>
+        <span class="logo">${MARK('white')}</span>
         <span class="who"><b>${T('phoneTitle')}</b><span class="t-ai" id="t-ai">${T('phoneOnline')}</span></span>
         <span class="tn-case ltr" id="t-case"></span>
-        ${langSegSm()}
-        <a class="icon-btn" href="#hub" aria-label="${T('hub')}">${I.grid}</a>
       </header>
-      <section class="tn-wait" id="t-wait"><div class="wait-mark">${MARK('night')}</div><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p></section>
+      <section class="tn-wait" id="t-wait"><h2>${T('noCaseTitle')}</h2><p>${T('noCaseBody')}</p><a class="btn go" href="#ejar">${T('backToStart')}${I.arrow}</a></section>
       <section class="tn-home" id="t-home" hidden aria-live="polite">
         <p class="where">${T('yourHome')} <b id="t-where"></b></p>
         <h2 id="t-head"></h2>
@@ -1356,10 +1417,16 @@ You have no tools in this session, so answer from the facts above. If the tenant
     }
     PLN.render(el, c);
   }
+  // A phone app on a laptop: the device, and beside it what this screen is and the code to open it on a real phone
+  function phonePage(app, inner) {
+    const url = shareUrl(app);
+    return `<div class="stagebox"><div class="device">${inner}</div>
+      <aside class="ph-side"><p>${T(app === 'tenant' ? 'phoneSideTenant' : 'phoneSideLandlord')}</p>${url ? `<div class="ph-qr">${qrSvg(url)}<span>${T('phoneScan')}</span></div>` : ''}</aside></div>`;
+  }
   const Tenant = {
     mount(el) {
       TN.lastKey = '';
-      el.innerHTML = `<div class="stagebox"><div class="stagebox-top"><h1>${T('appTenant')}</h1><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div><div class="device">${tenantInner()}</div></div>`;
+      el.innerHTML = phonePage('tenant', tenantInner());
       bindTenant(el);
     },
     render(el) { renderTenant(el); },
@@ -1384,12 +1451,12 @@ You have no tools in this session, so answer from the facts above. If the tenant
   }
   function llInner() {
     return `<div class="screen ll">${sbar()}
-      <header class="ll-head"><span class="t"><b>${T('ejarLandlord')}</b><span class="sim">${T('simulated')}</span></span>${langSegSm()}<a class="icon-btn" href="#hub" aria-label="${T('hub')}">${I.grid}</a></header>
+      <header class="ll-head"><span class="t"><b>${T('ejarLandlord')}</b><span class="sim">${T('simulated')}</span></span></header>
       <div id="l-banner" class="ll-banner" role="status" hidden><i></i><span></span></div>
       <div class="ll-body">
         <section class="ll-hero"><div><h1>${T('hello', { name: pk(S.building.landlord) })}</h1><p>${T('yourBuilding', { building: pk(S.building.name), flats: S.units.length })}</p></div><div id="l-facade"></div></section>
         <main class="ll-main">
-          <section><h2 class="ll-sec">${T('waitingForYou')} <span class="ll-count" id="l-count" hidden></span></h2><div id="l-pending"></div><p class="ll-empty" id="l-empty">${T('noRequests')}</p></section>
+          <section><h2 class="ll-sec">${T('waitingForYou')} <span class="ll-count" id="l-count" hidden></span></h2><div id="l-pending"></div><div class="ll-empty" id="l-empty"><p>${T('noRequests')}</p><a class="btn quiet sm" href="#ejar">${T('backToStart')}${I.arrow}</a></div></section>
           <section id="l-hist-wrap" hidden><h2 class="ll-sec">${T('historyTitle')}</h2><ul class="hist" id="l-hist"></ul></section>
         </main>
       </div>
@@ -1451,7 +1518,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
   }
   const Landlord = {
     mount(el) {
-      el.innerHTML = `<div class="stagebox"><div class="stagebox-top"><h1>${T('appLandlord')}</h1><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div><div class="device">${llInner()}</div></div>`;
+      el.innerHTML = phonePage('landlord', llInner());
       bindLang(el);
     },
     render(el) { renderLandlordInto(el); },
@@ -1492,7 +1559,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
         <div class="kpi"><span class="v" id="k-live">0</span><span class="l">${T('kpiLive')}</span></div>
       </div>
       <div class="req-grid">
-        <div class="card tbl-card"><table class="tbl"><thead><tr><th>${T('colCase')}</th><th>${T('colTenant')}</th><th>${T('colUnit')}</th><th>${T('colStatus')}</th><th class="hide-sm">${T('colProgress')}</th><th class="r">${T('colOpened')}</th></tr></thead><tbody id="o-cases"></tbody></table><p class="empty" id="o-empty">${T('noCases')}</p></div>
+        <div class="card tbl-card"><table class="tbl"><thead><tr><th>${T('colCase')}</th><th>${T('colTenant')}</th><th>${T('colUnit')}</th><th>${T('colStatus')}</th><th class="hide-sm">${T('colProgress')}</th><th class="r">${T('colOpened')}</th></tr></thead><tbody id="o-cases"></tbody></table><div class="empty" id="o-empty"><p>${T('noCases')}</p><a class="btn quiet sm" href="#ejar">${T('backToStart')}${I.arrow}</a></div></div>
         <div class="detail" id="o-detail"></div>
       </div>`;
   }
@@ -1610,16 +1677,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
   const Ops = {
     mount(el, name) {
       const radar = name === 'radar';
-      el.innerHTML = `<div class="ops">
-        <aside class="ops-side">
-          <div><a class="brand" href="#hub">${MARK('night')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a><p class="sub">${T('opsName')}</p></div>
-          <nav class="ops-nav"><a href="#ops" class="${radar ? '' : 'on'}">${I.list}${T('navRequests')}<span class="count" id="o-count"></span></a><a href="#radar" class="${radar ? 'on' : ''}">${I.radar}${T('navRadar')}</a></nav>
-          <div class="ops-foot"><span class="sync" id="o-sync"></span>${langSeg()}<button type="button" class="btn line sm" id="o-reset">${I.refresh}${T('reset')}</button><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div>
-        </aside>
-        <main class="ops-main">${radar ? opsRadar() : opsRequests()}</main>
-      </div>`;
-      bindLang(el);
-      el.querySelector('#o-reset').addEventListener('click', () => resetTo(S.selectedUnit));
+      el.innerHTML = `<div class="ops"><main class="ops-main">${radar ? opsRadar() : opsRequests()}</main></div>`;
       if (radar) {
         el.querySelector('#r-scan').addEventListener('click', () => { Sync.dispatch({ type: 'scan' }); OPS.tab = 'eligible'; });
         el.querySelector('#r-rel').addEventListener('click', (e) => { e.currentTarget.disabled = true; Sync.dispatch({ type: 'release' }); });
@@ -1632,8 +1690,6 @@ You have no tools in this session, so answer from the facts above. If the tenant
       }
     },
     render(el, name) {
-      el.querySelector('#o-count').textContent = S.cases.filter((c) => c.status !== 'online').length || '';
-      syncChip(el.querySelector('#o-sync'));
       if (name === 'radar') renderRadar(el);
       else renderRequests(el);
     },
@@ -1644,8 +1700,8 @@ You have no tools in this session, so answer from the facts above. If the tenant
     mount(el) {
       EJ.sync();
       el.innerHTML = `<div class="stage">
-        <header class="stage-top"><a class="brand" href="#hub">${MARK('light')}<span class="wm-ar">قبلك</span><span class="wm">Qablak</span></a>
-          <div class="ctrl"><label class="pick"><span>${T('scenario')}</span><select id="s-scn">${scenarioOptions(S.selectedUnit)}</select></label>${langSeg()}<button type="button" class="btn line sm" id="s-reset">${I.refresh}${T('reset')}</button><a class="btn line sm" href="#hub">${I.grid}${T('hub')}</a></div></header>
+        <header class="stage-top"><h1>${T('stageView')}</h1>
+          <div class="ctrl"><label class="pick"><span>${T('scenario')}</span><select id="s-scn">${scenarioOptions(S.selectedUnit)}</select></label><button type="button" class="btn quiet sm" id="s-reset">${I.refresh}${T('reset')}</button></div></header>
         <div class="stage-grid">
           <section class="stage-col mini-ej ej"><h2>${T('stageEjar')} <span class="sim">${T('simulated')}</span></h2><p>${T('stageEjarSub')}</p>
             <div class="card" id="s-ej"></div>
@@ -1714,10 +1770,27 @@ You have no tools in this session, so answer from the facts above. If the tenant
   };
 
   // ================= Router =================
-  const ROUTES = { hub: Hub, ejar: Ejar, tenant: Tenant, landlord: Landlord, ops: Ops, radar: Ops, stage: Stage };
+  const ROUTES = { home: Home, setup: Setup, ejar: Ejar, tenant: Tenant, landlord: Landlord, ops: Ops, radar: Ops, stage: Stage };
   function nameFromHash() {
     const n = location.hash.replace(/^#/, '');
-    return ROUTES[n] ? n : 'hub';
+    if (n === 'hub') return 'setup';
+    if (n === 'problem') return 'home';
+    return ROUTES[n] ? n : 'home';
+  }
+  // The band and the station sign live outside the view, so they survive the view's own re-renders
+  function renderChrome() {
+    const nav = document.getElementById('gnav');
+    if (!nav) return;
+    const open = nav.classList.contains('open');
+    nav.innerHTML = navHtml(currentName);
+    nav.classList.toggle('open', open);
+    nav.querySelector('.gn-menu').setAttribute('aria-expanded', String(open));
+    nav.querySelector('.gn-menu').addEventListener('click', () => { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); nav.querySelector('.gn-menu').setAttribute('aria-expanded', String(o)); });
+    bindLang(nav);
+    const gd = document.getElementById('guide');
+    const html = guideHtml(currentName);
+    gd.hidden = !html;
+    if (gd.dataset.html !== html) { gd.dataset.html = html; gd.innerHTML = html; }
   }
   function mount() {
     if (!S) return;
@@ -1726,13 +1799,13 @@ You have no tools in this session, so answer from the facts above. If the tenant
     mountedLang = L();
     document.documentElement.lang = mountedLang;
     document.documentElement.dir = mountedLang === 'ar' ? 'rtl' : 'ltr';
-    root.innerHTML = '';
+    root.innerHTML = `<header class="gnav" id="gnav"></header><div class="guide" id="guide" role="status" aria-live="polite"></div>`;
     const el = document.createElement('div');
     el.className = `view view-${currentName}`;
-    el.style.minHeight = '100%';
-    el.style.height = '100%';
     root.appendChild(el);
+    root.className = `on-${currentName}`;
     current.mount(el, currentName);
+    renderChrome();
     current.render(el, currentName);
     Sync.setRole(currentName === 'radar' ? 'ops' : currentName);
   }
@@ -1744,8 +1817,9 @@ You have no tools in this session, so answer from the facts above. If the tenant
   function renderNow() {
     if (!S || !current) return;
     if (L() !== mountedLang) { remount(); return; }
-    const el = root.firstElementChild;
+    const el = root.querySelector('.view');
     if (el) current.render(el, currentName);
+    renderChrome();
   }
   function start() {
     Sync.on((state) => {
