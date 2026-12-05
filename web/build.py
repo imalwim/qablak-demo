@@ -13,6 +13,12 @@ site = '--site' in sys.argv
 url = '' if site else (sys.argv[1] if len(sys.argv) > 1 else '')
 
 css = (src / 'style.css').read_text(encoding='utf-8')
+# Fonts ride inside the page (Arabic + Latin subsets) so the stage never depends on a font CDN
+import base64 as _b64
+fonts = (src / 'fonts.css').read_text(encoding='utf-8')
+for f in sorted((here / 'fonts').glob('*.woff2')):
+    fonts = fonts.replace(f'__FONT_{f.name}__', "'data:font/woff2;base64," + _b64.b64encode(f.read_bytes()).decode() + "'")
+css = fonts + css
 qr = (here.parent / 'public' / 'vendor' / 'qrcode.js').read_text(encoding='utf-8')
 app = '\n'.join((src / name).read_text(encoding='utf-8') for name in ('i18n.js', 'planner.js', 'engine.js', 'sync.js', 'app.js'))
 app = app.replace("if (typeof module !== 'undefined') module.exports = Engine;", '').replace("if (typeof module !== 'undefined') module.exports = Planner;", '')

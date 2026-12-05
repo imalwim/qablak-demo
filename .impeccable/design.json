@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T15:19:32.941448+00:00",
+  "title": "Design System: Qablak",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Concrete Ground",
+        "canonical": "#EEF0EC",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "sign": {
+        "role": "neutral",
+        "displayName": "Sign White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Sign Black",
+        "canonical": "#16181A",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#33373B",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#5B6065",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "#D4D7D1",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "rule-2": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E6E8E3",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "#B9BDB7",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "line": {
+        "role": "primary",
+        "displayName": "Line Green",
+        "canonical": "#00843D",
+        "tonalRamp": [
+          "#0B2A17",
+          "#00451F",
+          "#00692F",
+          "#00843D",
+          "#3A9F64",
+          "#7CC096",
+          "#BCDCC6",
+          "#E2F0E6"
+        ]
+      },
+      "line-ink": {
+        "role": "primary",
+        "displayName": "Deep Line Green",
+        "canonical": "#00692F",
+        "tonalRamp": [
+          "#0B2A17",
+          "#00451F",
+          "#00692F",
+          "#00843D",
+          "#3A9F64",
+          "#7CC096",
+          "#BCDCC6",
+          "#E2F0E6"
+        ]
+      },
+      "line-soft": {
+        "role": "primary",
+        "displayName": "Platform Tint",
+        "canonical": "#E2F0E6",
+        "tonalRamp": [
+          "#0B2A17",
+          "#00451F",
+          "#00692F",
+          "#00843D",
+          "#3A9F64",
+          "#7CC096",
+          "#BCDCC6",
+          "#E2F0E6"
+        ]
+      },
+      "stop": {
+        "role": "secondary",
+        "displayName": "Stop Red",
+        "canonical": "#C8102E",
+        "tonalRamp": [
+          "#3A0610",
+          "#6B0B1C",
+          "#9A0D25",
+          "#C8102E",
+          "#D9506A",
+          "#E88E9E",
+          "#F1C2CA",
+          "#FBE8EB"
+        ]
+      },
+      "stop-soft": {
+        "role": "secondary",
+        "displayName": "Stop Tint",
+        "canonical": "#FBE8EB",
+        "tonalRamp": [
+          "#3A0610",
+          "#6B0B1C",
+          "#9A0D25",
+          "#C8102E",
+          "#D9506A",
+          "#E88E9E",
+          "#F1C2CA",
+          "#FBE8EB"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Band Black",
+        "canonical": "#16181A",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "on-band": {
+        "role": "neutral",
+        "displayName": "On Band",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      },
+      "on-band-2": {
+        "role": "neutral",
+        "displayName": "Band Silver",
+        "canonical": "#C9CCCF",
+        "tonalRamp": [
+          "#16181A",
+          "#2A2D30",
+          "#44484C",
+          "#5B6065",
+          "#8A8E92",
+          "#B9BDB7",
+          "#D4D7D1",
+          "#EEF0EC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline on its sign panel only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings and station page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headers, the station sign heading, route and list items."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text at 1.75 line height, 52 to 80ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, pills, station names on the band, table headers."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "KPI values, roundel numbers, case IDs; Latin tabular figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sign-on-photo",
+        "value": "0 18px 40px -22px rgba(0,0,0,.55)",
+        "purpose": "White sign panel standing on a hero or radar photograph."
+      },
+      {
+        "name": "transient",
+        "value": "0 10px 24px -8px rgba(0,0,0,.35)",
+        "purpose": "Toasts."
+      },
+      {
+        "name": "transient-close",
+        "value": "0 12px 24px -10px rgba(0,0,0,.45)",
+        "purpose": "Landlord arrival banner over the app."
+      },
+      {
+        "name": "device",
+        "value": "0 30px 50px -30px rgba(0,0,0,.5)",
+        "purpose": "Phone frame on desktop stations 2 and 3."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px #E2F0E6",
+        "purpose": "Field focus, paired with an ink border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Every entrance: toasts, sheets, modals, request cards, the stamp, the track draw."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Button background, border and colour changes."
+      },
+      {
+        "name": "track-draw",
+        "value": "900ms, stagger 120ms from 150ms",
+        "purpose": "The landing hero line draws from the reading start, one segment per station."
+      },
+      {
+        "name": "rise",
+        "value": "translateY(8px) to 0 with fade, 200 to 300ms",
+        "purpose": "Toasts, modals, banners, incoming requests."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations collapse to .001s",
+        "purpose": "prefers-reduced-motion: reduce disables all animation and transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "band-compact",
+        "value": "1180px"
+      },
+      {
+        "name": "band-menu",
+        "value": "820px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "760px"
+      },
+      {
+        "name": "sign-stack",
+        "value": "700px"
+      },
+      {
+        "name": "narrow",
+        "value": "600px"
+      },
+      {
+        "name": "phone-fullscreen",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "The one primary action per station; line green.",
+      "html": "<button class=\"ds-btn ds-btn-go\" dir=\"rtl\">ابدأ الرحلة: المحطة 1 <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg></button>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:4px;border:2px solid transparent;font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}.ds-btn:focus-visible{outline:3px solid #00843D;outline-offset:3px}.ds-btn-go{background:#00843D;color:#fff}.ds-btn-go:hover{background:#00692F}.ds-btn-go svg{width:20px;height:20px}"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Secondary solid action in sign black.",
+      "html": "<button class=\"ds-btn ds-btn-ink\" dir=\"rtl\">إرسال للمالك</button>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:4px;border:2px solid transparent;font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}.ds-btn:focus-visible{outline:3px solid #00843D;outline-offset:3px}.ds-btn-ink{background:#16181A;color:#fff}.ds-btn-ink:hover{background:#000}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Outlined alternative; inverts on hover.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\" dir=\"rtl\">المحطة 2</button>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:4px;border:2px solid transparent;font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}.ds-btn:focus-visible{outline:3px solid #00843D;outline-offset:3px}.ds-btn-quiet{background:#fff;color:#16181A;border-color:#16181A}.ds-btn-quiet:hover{background:#16181A;color:#fff}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Labelled input; ink border and tint halo on focus.",
+      "html": "<label class=\"ds-field\" dir=\"rtl\"><span>رقم العقد</span><input value=\"20-4417-0091\"></label>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;max-width:320px}.ds-field span{font-size:14px;font-weight:600;color:#33373B}.ds-field input{min-height:48px;border:1.5px solid #B9BDB7;border-radius:4px;padding:0 12px;background:#fff;font:inherit;font-size:16px;color:#16181A}.ds-field input:focus{border-color:#16181A;outline:none;box-shadow:0 0 0 3px #E2F0E6}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Neutral, done, stopped and pending states.",
+      "html": "<div class=\"ds-pills\" dir=\"rtl\"><span class=\"ds-pill\">جديد</span><span class=\"ds-pill ds-ok\">تمت الموافقة</span><span class=\"ds-pill ds-stop\">مرفوض</span><span class=\"ds-pill ds-pend\">بانتظار</span></div>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-pills{display:flex;gap:8px;flex-wrap:wrap;font-family:'Noto Sans Arabic',system-ui,sans-serif}.ds-pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 10px;border-radius:4px;background:#EEF0EC;color:#16181A;border:1px solid #D4D7D1}.ds-ok{background:#E2F0E6;color:#00692F;border-color:#BCDCC6}.ds-stop{background:#FBE8EB;color:#C8102E;border-color:#F1C2CA}.ds-pend{background:#16181A;color:#fff;border-color:#16181A}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White panel on concrete, 1px rule, flat.",
+      "html": "<div class=\"ds-card\" dir=\"rtl\"><h3>الطلب 6</h3><p>العقد نشط للوحدة 6، والمنفذ محجوز لحساب سابق.</p></div>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-card{background:#fff;border:1px solid #D4D7D1;border-radius:8px;padding:22px;max-width:360px;font-family:'Noto Sans Arabic',system-ui,sans-serif;color:#33373B;line-height:1.75}.ds-card h3{margin:0 0 8px;font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-weight:700;font-size:19px;color:#16181A}.ds-card p{margin:0;font-size:16px}"
+    },
+    {
+      "name": "The Line",
+      "kind": "nav",
+      "refersTo": "band",
+      "description": "Sign-black band with station roundels on the green track: done, here, waiting, stopped.",
+      "html": "<nav class=\"ds-band\" dir=\"rtl\"><ol class=\"ds-line\"><li class=\"done\"><span class=\"rd\">1</span><span>إيجار</span></li><li class=\"here\"><span class=\"rd\">2</span><span>المستأجر</span></li><li><span class=\"rd\">3</span><span>المالك</span></li><li class=\"stop\"><span class=\"rd\">4</span><span>المشغّل</span></li><li><span class=\"rd\">5</span><span>الرادار</span></li></ol></nav>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-band{background:#16181A;color:#C9CCCF;padding:16px 24px;font-family:'Noto Sans Arabic',system-ui,sans-serif}.ds-line{list-style:none;margin:0;padding:0;display:flex;align-items:center}.ds-line li{flex:1 1 0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}.ds-line li::after{content:'';flex:1;height:6px;background:#00843D;margin-inline:8px}.ds-line li:last-child{flex:none}.ds-line li:last-child::after{display:none}.ds-line .rd{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:#16181A;border:5px solid #00843D;display:grid;place-items:center;font-family:'Noto Sans',sans-serif;font-weight:800;font-size:13px;line-height:1}.ds-line .done .rd{background:#00843D;color:#fff}.ds-line .here .rd{width:38px;height:38px;border-width:7px;font-size:15px}.ds-line .here{color:#fff;font-weight:800}.ds-line .stop .rd{background:#C8102E;border-color:#C8102E;color:#fff}.ds-line li:hover span:last-child{color:#fff;text-decoration:underline}"
+    },
+    {
+      "name": "Station Sign",
+      "kind": "custom",
+      "refersTo": "sign-panel",
+      "description": "Strip under the band: roundel number, what to do here, the way on.",
+      "html": "<div class=\"ds-sign\" dir=\"rtl\"><span class=\"ds-rd\">1</span><div><h2>المحطة 1 · إيجار</h2><p>وثّق العقد، ثم اطلب نقل الألياف مع العقد.</p></div><button class=\"ds-go\">التالي</button></div>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-sign{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:#fff;border-bottom:1px solid #D4D7D1;padding:14px 24px;font-family:'Noto Sans Arabic',system-ui,sans-serif}.ds-rd{width:52px;height:52px;border-radius:50%;background:#00843D;color:#fff;display:grid;place-items:center;font-family:'Noto Sans',sans-serif;font-weight:800;font-size:22px;box-shadow:inset 0 0 0 5px #00843D,inset 0 0 0 8px #fff}.ds-sign h2{margin:0;font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1.5;color:#16181A}.ds-sign p{margin:0;font-size:16px;color:#33373B}.ds-go{min-height:46px;padding:0 20px;border:0;border-radius:4px;background:#00843D;color:#fff;font:inherit;font-weight:700;cursor:pointer}.ds-go:hover{background:#00692F}.ds-go:focus-visible{outline:3px solid #00843D;outline-offset:3px}"
+    },
+    {
+      "name": "Services Board",
+      "kind": "custom",
+      "refersTo": "band",
+      "description": "Departures-board table; the new fiber row lit in line green.",
+      "html": "<table class=\"ds-board\" dir=\"rtl\"><tr><th>الكهرباء</th><td>تنتقل مع العقد</td></tr><tr><th>الماء</th><td>تنتقل مع العقد</td></tr><tr class=\"new\"><th>الألياف</th><td>تنتقل مع العقد، الآن</td></tr></table>",
+      "css": ":root{--ground:#EEF0EC;--sign:#FFFFFF;--ink:#16181A;--ink-2:#33373B;--muted:#5B6065;--rule:#D4D7D1;--line:#00843D;--line-ink:#00692F;--line-soft:#E2F0E6;--stop:#C8102E;--stop-soft:#FBE8EB;--band:#16181A;--on-band-2:#C9CCCF;--r:4px;--r-lg:8px;--f:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;--fd:'Noto Kufi Arabic','Noto Sans Arabic',system-ui,sans-serif;--fn:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif}.ds-board{width:100%;max-width:560px;border-collapse:collapse;background:#16181A;color:#fff;border-radius:4px;overflow:hidden;font-family:'Noto Sans Arabic',system-ui,sans-serif;font-size:18px}.ds-board th,.ds-board td{padding:20px 24px;text-align:start;border-top:1px solid #2E3134}.ds-board tr:first-child th,.ds-board tr:first-child td{border-top:0}.ds-board th{font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-weight:700;width:38%}.ds-board td{color:#C9CCCF}.ds-board tr.new{background:#00843D}.ds-board tr.new td{color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Green Line",
+    "overview": "Qablak is built as metro wayfinding. The whole product is one line with five numbered stations (Ejar, tenant, landlord, operator, radar), and every surface answers the same two questions a station sign answers: where am I, and where does the line go next. The visual material is signage: matte white sign panels standing on pale concrete, sign-black bands carrying white type, and one thick green track that is the only accent. Red appears only when the line is stopped.\n\nThe system is flat and literal. Depth comes from the panel sitting on the ground, not from glow or gradient. State is carried by a small, unmistakable vocabulary on the station roundel (done, you are here, waiting, stopped), and the same roundel and track recur at every scale: the header line, the hero band, the vertical route on the landing page, the operator's step tracker, the building port panel, and the tenant's progress strand. Arabic RTL is the reading order; the track draws from the reading start.\n\nReal photographs (credited) carry the place; signs sit on top of them. Heavy Kufi display gives headings the weight of station names; Noto Sans Arabic carries everything that is read.",
+    "keyCharacteristics": [
+      "One accent, the line green, used for the track, the primary action, and \"done\"",
+      "Sign black bands hold navigation and the highest-emphasis data (the services board, the hero KPI, the radar wall)",
+      "Station roundels with numerals are the system's signature mark and its state indicator",
+      "Flat panels with 4px corners; 8px for containers; no gradients, no glow",
+      "Heavy Kufi headings, calm sans body at 1.75 line height, tabular Latin numerals"
+    ],
+    "rules": [
+      {
+        "name": "The One Line Rule",
+        "body": "Green is the line and only the line: the track, the primary action, completion. Never use it for decoration, illustration fills, or a second brand colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stop Means Stop Rule",
+        "body": "Red marks a stopped or blocked state and nothing else. It is never a highlight, never a call to action, never decorative.",
+        "section": "colors"
+      },
+      {
+        "name": "The Station Name Rule",
+        "body": "Kufi is for headings and the brand word only (weights 700 to 900). Body, labels and controls stay in Noto Sans Arabic; simulated third-party screens (Ejar, landlord app) set their headings in the body sans to read as someone else's interface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numeral Rule",
+        "body": "Every number that is counted, compared or read as an ID is set in Noto Sans with tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Matte Sign Rule",
+        "body": "A surface earns a shadow only if it physically stands in front of a photograph or floats over the interface for a moment. Cards on the ground stay flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep exactly one primary (go) action per station and make it line green.",
+      "**Do** show \"you are here\" and the next station on every page using the roundel states (done, here, next, stopped).",
+      "**Do** reuse the roundel-on-track for any sequence: steps, progress, ports. Never invent a second progress style.",
+      "**Do** put white sign panels over real, credited photographs; keep the panel at the reading start.",
+      "**Do** set numbers in Noto Sans tabular figures, including on Arabic surfaces.",
+      "**Do** use the sign black band for navigation and for the single most important data block on a screen."
+    ],
+    "donts": [
+      "**Don't** use green for anything except the line, the primary action and completion.",
+      "**Don't** use red except for a stopped, blocked or held state.",
+      "**Don't** add gradients, glows, coloured shadows, or shadows on cards resting on the ground.",
+      "**Don't** round sign elements beyond 4px (8px for containers); circles are only for roundels and indicators.",
+      "**Don't** set body text, labels or buttons in Kufi, or use uppercase and letter-spaced labels.",
+      "**Don't** use drawn illustrations where a real photograph of the place belongs."
+    ]
+  }
+}

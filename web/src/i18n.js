@@ -370,6 +370,7 @@ const STRINGS = {
     phoneScan: 'افتحها بجوالك',
     opsTitle: 'لوحة المشغّل',
     radarHead: 'رادار المنافذ الأشباح',
+    wLivingShort: 'ساكنه موجود',
   },
   en: {
     tagline: 'Home fiber, ready the day you move in',
@@ -741,5 +742,6 @@ const STRINGS = {
     phoneScan: 'Open it on your phone',
     opsTitle: 'Operator console',
     radarHead: 'Ghost-port radar',
+    wLivingShort: 'resident',
   },
 };

@@ -86,7 +86,7 @@ const App = (() => {
     return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${bg}<path d="M5 20h30" stroke="${LIGHT}" stroke-width="6"/><circle cx="20" cy="20" r="8.5" fill="#fff" stroke="${LIGHT}" stroke-width="4.5"/></svg>`;
   };
   const FACE = MARK('sign', 'face');
-  const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="60" y="58" text-anchor="middle" font-family="Noto Kufi Arabic, Noto Sans Arabic, sans-serif" font-weight="800" font-size="${L() === 'ar' ? 19 : 16}" fill="currentColor">${T('stamp')}</text><text x="60" y="80" text-anchor="middle" font-family="Noto Sans, sans-serif" font-weight="600" font-size="13" fill="currentColor">${esc(S.today)}</text></svg>`;
+  const stamp = () => `<div class="stamp"><span class="st-rd">${I.check}</span><b>${T('stamp')}</b><span class="num">${esc(S.today)}</span></div>`;
   const PHOTO = { building: '__PHOTO_building__', panel: '__PHOTO_panel__', city: '__PHOTO_city__' };
 
   // ---------- Small pieces ----------
@@ -237,7 +237,7 @@ const App = (() => {
       return { say: t('g3done'), go: 'ops' };
     }
     if (name === 'ops') {
-      if (!c) return { say: t('g4none'), go: 'ejar', back: true };
+      if (!c) return { say: t('g4none'), go: null };
       if (c.status === 'online') return { say: t('g4live'), go: 'radar' };
       if (c.technician) return { say: t('g4install'), go: null };
       return { say: t('g4run'), go: ll === 'pending' ? 'landlord' : null };
@@ -1434,27 +1434,12 @@ You have no tools in this session, so answer from the facts above. If the tenant
 
   // ================= LANDLORD APP =================
   const LL = { seen: null, busy: {} };
-  function facadeSvg(litUnits, ringUnits) {
-    // Four floors, two flats each, flat 1 bottom right; the requesting flat glows.
-    let wins = '';
-    let rings = '';
-    for (const u of S.units) {
-      const row = 4 - u.floor;
-      const col = u.number % 2 === 1 ? 1 : 0;
-      const x = 22 + col * 48;
-      const y = 34 + row * 36;
-      const lit = litUnits.has(u.id);
-      wins += `<rect class="win${lit ? ' lit' : ''}" x="${x}" y="${y}" width="34" height="22" rx="3"/>`;
-      if (ringUnits.has(u.id)) rings += `<rect class="ring on" x="${x}" y="${y}" width="34" height="22" rx="3" style="transform-origin:${x + 17}px ${y + 11}px"/>`;
-    }
-    return `<svg class="facade" viewBox="0 0 126 196" aria-hidden="true"><rect x="8" y="18" width="110" height="178" rx="6" fill="#36606E"/><rect x="8" y="18" width="110" height="10" rx="5" fill="#2B4E5A"/><rect x="0" y="190" width="126" height="6" rx="2" fill="#1C3640"/>${wins}${rings}<rect x="52" y="168" width="22" height="24" rx="2" fill="#1C3640"/></svg>`;
-  }
   function llInner() {
     return `<div class="screen ll">${sbar()}
       <header class="ll-head"><span class="t"><b>${T('ejarLandlord')}</b><span class="sim">${T('simulated')}</span></span></header>
       <div id="l-banner" class="ll-banner" role="status" hidden><i></i><span></span></div>
       <div class="ll-body">
-        <section class="ll-hero"><div><h1>${T('hello', { name: pk(S.building.landlord) })}</h1><p>${T('yourBuilding', { building: pk(S.building.name), flats: S.units.length })}</p></div><div id="l-facade"></div></section>
+        <section class="ll-hero"><div><h1>${T('hello', { name: pk(S.building.landlord) })}</h1><p>${T('yourBuilding', { building: pk(S.building.name), flats: S.units.length })}</p></div><img class="ll-photo" src="${PHOTO.building}" alt="${T('lPhotoAlt')}"></section>
         <main class="ll-main">
           <section><h2 class="ll-sec">${T('waitingForYou')} <span class="ll-count" id="l-count" hidden></span></h2><div id="l-pending"></div><div class="ll-empty" id="l-empty"><p>${T('noRequests')}</p><a class="btn quiet sm" href="#ejar">${T('backToStart')}${I.arrow}</a></div></section>
           <section id="l-hist-wrap" hidden><h2 class="ll-sec">${T('historyTitle')}</h2><ul class="hist" id="l-hist"></ul></section>
@@ -1482,7 +1467,6 @@ You have no tools in this session, so answer from the facts above. If the tenant
     const history = S.cases.filter((c) => !['pending', 'not_requested'].includes(c.landlordApproval)).reverse();
     for (const id of Object.keys(LL.busy)) if (!pending.some((c) => c.id === id)) delete LL.busy[id];
     const lit = new Set(pending.map((c) => c.unitId));
-    el.querySelector('#l-facade').innerHTML = facadeSvg(lit, lit);
     const box = el.querySelector('#l-pending');
     const key = pending.map((c) => c.id + (LL.busy[c.id] || '')).join(',') + L();
     if (box.dataset.key !== key) {
@@ -1551,32 +1535,31 @@ You have no tools in this session, so answer from the facts above. If the tenant
     box.querySelectorAll('[data-install]').forEach((b) => b.addEventListener('click', () => { Sync.dispatch({ type: 'install', caseId: b.dataset.install }); b.disabled = true; }));
   }
   function opsRequests() {
-    return `<div class="ops-h"><div><h1>${T('requestsTitle')}</h1><p>${T('requestsSub')}</p></div></div>
-      <div class="kpis">
+    return `<div class="ops-h"><div><h1>${T('requestsTitle')} <span class="sim">${T('simulated')}</span></h1><p>${T('requestsSub')}</p></div></div>
+      <div class="ops-empty" id="o-empty"><p>${T('noCases')}</p><a class="btn go" href="#ejar">${T('backToStart')}${I.arrow}</a></div>
+      <div class="kpis" id="o-kpis">
         <div class="kpi hero"><span class="l">${T('kpiRelease')}</span><span class="v" id="k-rel">–</span><span class="was">${T('kpiWas')}</span></div>
         <div class="kpi"><span class="v" id="k-open">0</span><span class="l">${T('kpiOpen')}</span></div>
         <div class="kpi"><span class="v" id="k-rev">0</span><span class="l">${T('kpiReview')}</span></div>
         <div class="kpi"><span class="v" id="k-live">0</span><span class="l">${T('kpiLive')}</span></div>
       </div>
-      <div class="req-grid">
-        <div class="card tbl-card"><table class="tbl"><thead><tr><th>${T('colCase')}</th><th>${T('colTenant')}</th><th>${T('colUnit')}</th><th>${T('colStatus')}</th><th class="hide-sm">${T('colProgress')}</th><th class="r">${T('colOpened')}</th></tr></thead><tbody id="o-cases"></tbody></table><div class="empty" id="o-empty"><p>${T('noCases')}</p><a class="btn quiet sm" href="#ejar">${T('backToStart')}${I.arrow}</a></div></div>
+      <div class="req-grid" id="o-grid">
+        <div class="card tbl-card"><table class="tbl"><thead><tr><th>${T('colCase')}</th><th>${T('colTenant')}</th><th>${T('colUnit')}</th><th>${T('colStatus')}</th><th class="hide-sm">${T('colProgress')}</th><th class="r">${T('colOpened')}</th></tr></thead><tbody id="o-cases"></tbody></table></div>
         <div class="detail" id="o-detail"></div>
       </div>`;
   }
   function opsRadar() {
-    return `<div class="ops-h"><div><h1>${T('radarTitle')}</h1><p>${T('radarSub')}</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button type="button" class="btn ink" id="r-scan">${I.radar}<span id="r-scan-t"></span></button><span class="muted" style="font-size:13px">${T('nightly')}</span></div></div>
-      <div class="rk-row">
-        <div class="rk"><span class="v" id="r-b">–</span><span class="l" id="r-p"></span></div>
-        <div class="rk ghost"><span class="v" id="r-g">–</span><span class="l">${T('kGhosts')}</span></div>
-        <div class="rk"><span class="v"><span id="r-lost">–</span> <small class="unit">${T('sar')}</small></span><span class="l">${T('kLost')}</span></div>
-        <div class="rk back"><span class="v"><span id="r-back">–</span> <small class="unit">${T('sar')}</small></span><span class="l">${T('kBack')}</span></div>
-        <div class="rk price"><label for="r-price">${T('price')}</label><span class="price-in"><input id="r-price" type="number" min="0" step="0.5" inputmode="decimal" value="${OPS.price}"><span>${T('sar')}</span></span><p>${T('priceNote')}</p></div>
+    return `<div class="ops-h"><div><h1>${T('radarTitle')} <span class="sim">${T('simulated')}</span></h1><p>${T('radarSub')}</p></div>
+        <div class="r-acts"><button type="button" class="btn quiet" id="r-scan">${I.radar}<span id="r-scan-t"></span></button><button type="button" class="btn go" id="r-rel"></button></div></div>
+      <div class="r-sign">
+        <div class="r-main"><span class="r-n"><b id="r-g">–</b> ${T('kGhosts')}</span><span class="r-n back"><b id="r-back">–</b> <small class="unit">${T('sar')}</small> ${T('kBack')}</span></div>
+        <p class="r-sub"><span id="r-b">–</span> <span id="r-p"></span> · ${T('kLost')}: <span id="r-lost">–</span> <small class="unit">${T('sar')}</small></p>
+        <label class="r-price">${T('price')} <span class="price-in"><input id="r-price" type="number" min="0" step="0.5" inputmode="decimal" value="${OPS.price}"><span>${T('sar')}</span></span></label>
       </div>
-      <div class="wall-card"><div class="wall" id="r-wall"></div>
-        <ul class="legend"><li><span class="wd"></span>${T('wActive')}</li><li><span class="wd free"></span>${T('wFree')}</li><li><span class="wd held"></span>${T('wSuspended')}</li><li><span class="wd eligible"></span>${T('wGhost')}</li><li><span class="wd living"></span>${T('wLiving')}</li><li><span class="wd review"></span>${T('wReview')}</li><li><span class="wd released"></span>${T('wReleased')}</li></ul></div>
+      <p class="done-line" id="r-done" hidden></p>
+      <div class="wall-card"><div class="wall" id="r-wall"></div></div>
       <div class="card fnd">
-        <div class="fnd-h"><div class="tabs" role="tablist">${['eligible', 'living', 'review'].map((k) => `<button type="button" role="tab" data-tab="${k}">${T({ eligible: 'tabEligible', living: 'tabLiving', review: 'tabReview' }[k])}<span class="n" id="n-${k}"></span></button>`).join('')}</div><button type="button" class="btn green" id="r-rel"></button></div>
-        <p class="done-line" id="r-done" hidden></p>
+        <div class="fnd-h"><div class="tabs" role="tablist">${['eligible', 'living', 'review'].map((k) => `<button type="button" role="tab" data-tab="${k}">${T({ eligible: 'tabEligible', living: 'tabLiving', review: 'tabReview' }[k])}<span class="n" id="n-${k}"></span></button>`).join('')}</div><span class="muted" style="font-size:13px">${T('nightly')}</span></div>
         <p class="empty" id="r-before">${T('beforeScan')}</p>
         <div class="scroll"><table class="tbl" id="r-tbl" hidden><thead><tr><th>${T('colBuilding')}</th><th>${T('colPort')}</th><th class="hide-sm">${T('colAccount')}</th><th class="r">${T('colBalance')}</th><th>${T('colEjar')}</th><th class="r">${T('colIdle')}</th><th>${T('colDecision')}</th></tr></thead><tbody id="r-body"></tbody></table></div>
       </div>`;
@@ -1591,6 +1574,8 @@ You have no tools in this session, so answer from the facts above. If the tenant
     el.querySelector('#k-rel').textContent = timed ? fmtDur(new Date(timed.portReleasedAt) - new Date(timed.createdAt)) : '–';
     if (!cases.length) { OPS.selected = null; } else if (OPS.follow || !cases.some((c) => c.id === OPS.selected)) OPS.selected = cases[0].id;
     el.querySelector('#o-empty').hidden = cases.length > 0;
+    el.querySelector('#o-kpis').hidden = !cases.length;
+    el.querySelector('#o-grid').hidden = !cases.length;
     el.querySelector('#o-cases').innerHTML = cases.map((c) => {
       const unit = S.units.find((u) => u.id === c.unitId);
       const done = c.steps.filter((s) => s.status === 'done' || s.status === 'skipped').length;
@@ -1629,16 +1614,21 @@ You have no tools in this session, so answer from the facts above. If the tenant
     wall.innerHTML = blds.map((b, i) => {
       const shown = scanned && shownIds.has(b.id);
       let ghost = false;
+      let nG = 0;
+      let nL = 0;
       const dots = b.ports.map((p) => {
         let cls = p.status === 'active' ? '' : p.status;
         if (p.released && p.status === 'free') cls = 'released';
         const f = shown ? byId.get(`${b.id}:${p.id}`) : null;
         if (f) cls = f.released ? 'released' : f.verdict;
-        if (cls === 'eligible') ghost = true;
-        return `<span class="wd ${cls}" title="${esc(flat(p.unit))}"></span>`;
+        if (cls === 'eligible') { ghost = true; nG += 1; }
+        if (cls === 'living') nL += 1;
+        const what = { eligible: t('wGhost'), living: t('wLiving'), review: t('wReview'), released: t('wReleased'), free: t('wFree'), held: t('wSuspended'), reserved: t('legendReserved') }[cls] || t('wActive');
+        return `<span class="wd ${cls}" title="${esc(`${flat(p.unit)}: ${what}`)}"></span>`;
       }).join('');
       const cls = `bld${b.live ? ' live' : ''}${ghost ? ' ghosty' : ''}${scanning && i === OPS.revealed - 1 ? ' sweep' : ''}${scanning && !shownIds.has(b.id) ? ' wait' : ''}`;
-      return `<div class="${cls}"><b title="${P(b.name)}">${P(b.name)}${b.live ? ` (${T('liveBuilding')})` : ''}</b><div class="dots">${dots}</div></div>`;
+      const tags = `${nG ? `<span class="bt g">${nG} ${T('wGhost')}</span>` : ''}${nL ? `<span class="bt l">${nL} ${T('wLivingShort')}</span>` : ''}`;
+      return `<div class="${cls}"><b title="${P(b.name)}">${P(b.name)}${b.live ? ` (${T('liveBuilding')})` : ''}</b><div class="dots">${dots}</div>${tags ? `<div class="bts">${tags}</div>` : ''}</div>`;
     }).join('');
     const shown = all.filter((f) => shownIds.has(f.buildingId));
     const eligible = shown.filter((f) => f.verdict === 'eligible');
@@ -1649,7 +1639,7 @@ You have no tools in this session, so answer from the facts above. If the tenant
     el.querySelector('#r-g').textContent = scanned ? fmtNum(pending.length) : '–';
     el.querySelector('#r-lost').textContent = scanned ? fmtNum(Math.round((eligible.reduce((n, f) => n + f.idleDays, 0) * OPS.price) / 30)) : '–';
     el.querySelector('#r-back').textContent = scanned ? fmtNum(Math.round(eligible.length * OPS.price)) : '–';
-    el.querySelectorAll('.rk .unit').forEach((u) => { u.hidden = !scanned; });
+    el.querySelectorAll('.r-sign .unit').forEach((u) => { u.hidden = !scanned; });
     el.querySelector('#r-scan-t').textContent = scanning ? t('scanning') : scanned ? t('rescan') : t('scan');
     el.querySelector('#r-scan').disabled = scanning;
     const counts = { eligible: 0, living: 0, review: 0 };
