@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-12-05T15:16:45.070Z",
         "reason": "Claude: only the chat typing indicator (.typing span) pulses, shown solely while the agent composes a reply, so the motion tracks live state"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sf mono",
+        "createdAt": "2026-12-05T15:21:28.341Z",
+        "reason": "Claude: the system monospace stack is used only in the operator's agent log to show tool-call JSON, i.e. literal code, not as a costume"
       }
     ]
   }
