@@ -617,7 +617,7 @@ const App = (() => {
   function railHtml() {
     const st = chapters();
     const u = S.units.find((x) => x.id === (st.c ? st.c.unitId : S.selectedUnit));
-    return `<header class="rl-h"><div><h1>${W(`طلب خالد · ${pk(u.label)}`, `Khalid’s request · ${pk(u.label)}`)}</h1><p>${P(S.building.name)}${st.c ? ` · <span class="ltr num">${esc(st.c.id)}</span>` : ''}</p></div></header>
+    return `<header class="rl-h"><div><h1>${W(`طلب خالد · ${pk(u.label)}`, `Khalid’s request · ${pk(u.label)}`)}</h1><p>${P(S.building.name)}${st.c ? ` · <span class="ltr num">${esc(st.c.id)}</span>` : ''}</p></div><button type="button" class="rl-again" data-do="restart">${I.refresh}${t('reset')}</button></header>
       <ol class="chs">${st.list.map((x, i) => {
         const state = x.stop ? 'stop' : i === st.now ? 'now' : x.done ? 'done' : 'next';
         return `<li class="ch ${state}"><span class="ch-n">${x.done && state !== 'now' ? I.check : x.stop ? '!' : i + 1}</span><div class="ch-b">

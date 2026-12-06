@@ -458,7 +458,12 @@ html[lang=en] .hero-t h1 { line-height: 1.04; }
 .tl-row b { font-weight: 600; text-align: end; }
 .tl-row.q b { color: var(--accent); }
 /* The rail: the story, one chapter open at a time */
-.rl-h { padding-bottom: 18px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
+.rl-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
+.rl-h > div { min-width: 0; }
+.rl-again { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px; border-radius: 999px; border: 1px solid #d4d4d4; background: #fff; color: var(--ink); font-family: var(--f); font-size: 13.5px; font-weight: 600; white-space: nowrap; transition: transform .18s var(--ease), border-color .18s; }
+.rl-again:hover { transform: translateY(-1px); border-color: var(--ink); }
+.rl-again:active { transform: translateY(1px) scale(.98); }
+.rl-again svg { width: 16px; height: 16px; }
 .rl-h h1 { font-size: 22px; font-weight: 600; }
 .rl-h p { font-size: 13.5px; color: var(--muted); }
 .chs { list-style: none; margin: 0; padding: 0; }
@@ -6456,7 +6461,7 @@ const App = (() => {
   function railHtml() {
     const st = chapters();
     const u = S.units.find((x) => x.id === (st.c ? st.c.unitId : S.selectedUnit));
-    return `<header class="rl-h"><div><h1>${W(`طلب خالد · ${pk(u.label)}`, `Khalid’s request · ${pk(u.label)}`)}</h1><p>${P(S.building.name)}${st.c ? ` · <span class="ltr num">${esc(st.c.id)}</span>` : ''}</p></div></header>
+    return `<header class="rl-h"><div><h1>${W(`طلب خالد · ${pk(u.label)}`, `Khalid’s request · ${pk(u.label)}`)}</h1><p>${P(S.building.name)}${st.c ? ` · <span class="ltr num">${esc(st.c.id)}</span>` : ''}</p></div><button type="button" class="rl-again" data-do="restart">${I.refresh}${t('reset')}</button></header>
       <ol class="chs">${st.list.map((x, i) => {
         const state = x.stop ? 'stop' : i === st.now ? 'now' : x.done ? 'done' : 'next';
         return `<li class="ch ${state}"><span class="ch-n">${x.done && state !== 'now' ? I.check : x.stop ? '!' : i + 1}</span><div class="ch-b">
