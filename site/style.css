@@ -24,7 +24,6 @@
   --red: #c8352a;
   --red-wash: rgba(200, 53, 42, .1);
   --cell: #8f877a;
-  --land: #e8e0d0;
   --font: Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'DM Mono', ui-monospace, 'Cascadia Mono', monospace;
   --ease: cubic-bezier(.23, 1, .32, 1);
@@ -304,7 +303,7 @@ body.room { overflow: hidden; }
 .empty b { color: var(--text); display: block; font-size: 1.02rem; margin-bottom: .2rem; font-weight: 600; }
 .case { position: relative; border-radius: var(--r-3); background: var(--surface); border: 1px solid var(--line); padding: .9rem 1rem .75rem; }
 .case.live { border-color: rgba(255, 178, 63, .55); }
-.case.wait { border-color: rgba(255, 85, 69, .6); }
+.case.wait { border-color: rgba(200, 53, 42, .55); }
 .case.done { cursor: pointer; background: var(--bg-2); }
 .case.done:hover { background: var(--surface); }
 .case .ch { position: sticky; top: -.2rem; z-index: 2; margin: -.9rem -1rem 0; padding: .9rem 1rem .1rem; background: var(--surface); border-radius: var(--r-3) var(--r-3) 0 0; }
@@ -339,13 +338,13 @@ body.room { overflow: hidden; }
 .rank tr.first td { color: var(--text); font-weight: 600; }
 .rank td.r { color: var(--red); }
 .spark { display: block; width: 100%; height: 2.2rem; margin-top: .25rem; }
-.approve { margin-top: .6rem; padding: .85rem .95rem; border-radius: var(--r-2); background: var(--red-wash); border: 1px solid rgba(255, 85, 69, .35); }
+.approve { margin-top: .6rem; padding: .85rem .95rem; border-radius: var(--r-2); background: var(--red-wash); border: 1px solid rgba(200, 53, 42, .3); }
 .approve p { margin: 0 0 .65rem; font-size: .9rem; line-height: 1.7; color: var(--text-2); }
 .approve p b { color: var(--red); }
 .approve.field-fix { background: var(--surface-2); border: 1px dashed var(--line-2); }
 .approve .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .approve .btn { height: 2.5rem; font-size: .9rem; padding: 0 1rem; border-radius: 10px; background: var(--text); color: var(--bg); }
-.approve .btn:hover { background: #fff; }
+.approve .btn:hover { background: #3a332a; }
 .approve .btn.ghost { background: transparent; color: var(--text); border-color: var(--line-2); }
 .approve .btn.ghost:hover { background: var(--surface-3); }
 .done-line { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); color: var(--text-2); font-size: .88rem; line-height: 1.65; }
@@ -467,7 +466,7 @@ body.how-page { overflow: auto; }
 .loop li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .6rem; align-items: start; font-size: .88rem; line-height: 1.6; color: var(--text-2); }
 .gate { border-radius: var(--r-3); border: 1px solid var(--line); background: var(--surface); padding: .9rem 1rem; }
 .gate + .gate { margin-top: .7rem; }
-.gate.ask { border-color: rgba(255, 85, 69, .4); }
+.gate.ask { border-color: rgba(200, 53, 42, .35); }
 .gate ul { margin: .6rem 0 .4rem; padding: 0 1.1rem 0 0; font-size: .9rem; line-height: 1.75; color: var(--text-2); }
 .gate small { font-size: .82rem; color: var(--text-3); }
 .arch .col:nth-child(5) { grid-template-rows: auto auto auto; align-content: start; }

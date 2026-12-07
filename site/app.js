@@ -328,7 +328,7 @@
         <div class="tip" id="tip"></div>
         <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
-          <span class="legend"><span><i style="background:#7d7568"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#d2392b"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
+          <span class="legend"><span><i style="background:#827a6e"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#c8352a"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
       </div>
     </main>
     <footer class="colophon"><span>سما للاتصالات مشغّل افتراضي. الشبكة والمشتركين والأرقام كلها محاكاة.</span><span>قبلك</span></footer>`;
@@ -646,11 +646,6 @@
     return `<g class="base" aria-hidden="true">${p('wadi', 'wadi')}${p('hanifa', 'hanifa')}${p('secondary', 'rd sec')}${p('link', 'rd link')}`
       + `${p('primary', 'rd-case pri')}${p('motor', 'rd-case mot')}${p('primary', 'rd pri')}${p('motor', 'rd mot')}</g>`;
   }
-  function hexPoints(x, y, s) {
-    const p = [];
-    for (let k = 0; k < 6; k++) { const a = Math.PI / 180 * (60 * k - 30); p.push((x + s * Math.cos(a)).toFixed(3) + ',' + (y + s * Math.sin(a)).toFixed(3)); }
-    return p.join(' ');
-  }
   function mix(a, b, t) {
     t = Math.max(0, Math.min(1, t));
     const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
@@ -686,7 +681,7 @@
       </header>
       <div class="main">
         <section class="panel mapp" aria-labelledby="h-map">
-          <div class="ph"><h2 id="h-map">الشبكة الحين <span class="mono">${ar(S.CELLS.length)} برج</span></h2><small>كل خلية برج، ولونها من سرعة المشتركين عليه</small></div>
+          <div class="ph"><h2 id="h-map">الشبكة الحين <span class="mono">${ar(S.CELLS.length)} برج</span></h2><small>كل نقطة برج، ولونها من سرعة المشتركين عليه</small></div>
           <div class="map" id="map"></div>
           <div class="sheet" id="sheet" hidden></div>
         </section>
@@ -722,7 +717,7 @@
       ${labels}
       <g class="me" id="me"><circle class="ring" r=".8"/><circle class="pin" r=".38"/><g class="tagme" transform="translate(1.05,-.55)"><rect width="2.5" height="1.3" rx=".65"/><text x="1.25" y=".93" text-anchor="middle">خالد</text></g></g>
     </svg>
-    <div class="legend"><span><i style="background:#7d7568"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#d2392b"></i>سيئ</span><span><i style="background:#f3eee4;box-shadow:inset 0 0 0 1.5px #d2392b"></i>متوقف</span></div>
+    <div class="legend"><span><i style="background:#827a6e"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#c8352a"></i>سيئ</span><span><i style="background:#f3eee4;box-shadow:inset 0 0 0 1.5px #c8352a"></i>متوقف</span></div>
     <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>`;
     const polys = Array.from(document.querySelectorAll('#hexes .hex'));
 
@@ -761,7 +756,7 @@
       const w = 300, h = 34;
       const pts = days.map((v, i) => `${(i / (days.length - 1) * w).toFixed(1)},${(h - 3 - v / 1.3 * (h - 6)).toFixed(1)}`).join(' ');
       const lim = (h - 3 - 1 / 1.3 * (h - 6)).toFixed(1);
-      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#d2392b" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#1f1b16" stroke-width="2"/></svg>`;
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#c8352a" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#1f1b16" stroke-width="2"/></svg>`;
     }
     function stepHtml(c, st, i) {
       const isNew = i >= (seenSteps[c.id] || 0);
