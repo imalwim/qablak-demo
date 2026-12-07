@@ -1,7 +1,7 @@
-// قبلك v6: the screens. The world is a lock screen: the Riyadh tower network, drawn faintly over a night
-// gradient, is the wallpaper, and notifications are the material. "/" is the story the presenter steps through, "#room" is the
-// operator's war room (map, agent, Khaled's phone, results, presenter keys), "#phone" is a real
-// phone that receives the agent's messages live and can reply.
+// قبلك v6: the screens. The world is the operator's network at night: graphite, quiet grey towers, amber for the agent
+// and red for faults. "/" is the story told on a pinned live map of Riyadh while you scroll,
+// "#room" is the operator's war room (map, agent, Khaled's phone, results, presenter keys), "#how" is the back of the
+// form (architecture and raw data), "#phone" is a real phone that receives the agent's messages live and can reply.
 (function () {
   'use strict';
   const S = window.SIM, A = window.AGENT, B = window.BUS;
@@ -22,6 +22,7 @@
     chart: '<path d="M4 20.5h16M7 17v-5M12 17V6.5M17 17v-8"/>',
     lock: '<rect x="6" y="11" width="12" height="9" rx="2.2"/><path d="M8.6 11V8.2a3.4 3.4 0 0 1 6.8 0V11"/>',
     up: '<path d="M6.5 14.5 12 9l5.5 5.5"/>',
+    down: '<path d="M6.5 9.5 12 15l5.5-5.5"/>',
     left: '<path d="M14.5 6.5 9 12l5.5 5.5"/>',
     right: '<path d="M9.5 6.5 15 12l-5.5 5.5"/>',
     reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/>',
@@ -49,25 +50,9 @@
   }
   const hm = (m) => { const h = Math.floor(m / 60) % 12 || 12; return ar(h) + ':' + ar(m % 60).padStart(2, '٠'); };
 
-  // ---------------- wallpaper: the network the agent watches ----------------
-  // Built from the same tower grid as the map: a quiet night gradient, the hex cells as faint lines,
-  // and one amber glow for the agent. Made in code, so it needs no image and no credit.
-  function wallpaper() {
-    const s = S.HEX * 0.97;
-    const lit = new Set(S.cellsIn('النرجس').concat(S.cellsIn('المركز المالي')));
-    const hexes = S.CELLS.map((c) => `<polygon class="wph${lit.has(c.id) ? ' wpl' : ''}" points="${hexPoints(c.x, c.y, s)}"/>`).join('');
-    // The map alone; the night gradient and glows live on .wall in CSS so they always cover the screen.
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 42.5 45.5" preserveAspectRatio="xMidYMid meet">
-      <style>.wph{fill:rgba(255,255,255,.018);stroke:rgba(255,255,255,.11);stroke-width:.05}.wpl{fill:rgba(255,178,63,.09);stroke:rgba(255,178,63,.45)}</style>
-      ${hexes}
-    </svg>`;
-  }
-  (function paintWall() {
-    const svg = wallpaper();
-    const wall = document.querySelector('.wall');
-    if (wall) wall.innerHTML = svg;
-    document.documentElement.style.setProperty('--wp', `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`);
-  })();
+  // The logo, as it always was: the name and the amber dot.
+  const MARK = `<a class="brand" href="#" aria-label="قبلك، القصة"><span>قبلك</span><span class="dot"></span></a>`;
+  document.documentElement.classList.add('js');
 
   // ---------------- phone lock screen (mock in the war room, and the real phone) ----------------
   function Phone(root, { solo, onReply }) {
@@ -140,94 +125,231 @@
     setInterval(() => B.send({ type: 'hello' }), 15000);
   }
 
-  // ---------------- the story: four beats on one lock screen ----------------
-  const BEATS = [
-    {
-      clock: 8 * 60 + 14, compact: false, weak: true,
-      html: () => `<h1>من الصبح والنت عند خالد ثقيل.<br>ما اتصل، وما اشتكى.</h1>
-        <div class="stack">
-          ${note({ icon: `<span class="app msg">${ic('bubble')}</span>`, app: 'الرسائل', time: 'قبل دقيقتين', title: 'فهد', body: 'صوتك يقطع، طفّ الكاميرا وكمّل' })}
-          ${note({ icon: `<span class="app cal">${ic('cal')}</span>`, app: 'التقويم', time: '٨:٠٠', title: 'اجتماع الفريق', body: 'المركز المالي، الدور ١٢' })}
-        </div>
-        <div class="note slot">${OPICON}<div class="meta"><b>سما للاتصالات</b><span>—</span></div><div class="txt">ولا رسالة. شركته ما تدري، أو تدري وساكتة.</div></div>
-        <p class="src">أداء الشبكة هو أول سبب لولاء العميل لشركته. <cite>Ericsson ConsumerLab، ٢٠١٣</cite></p>`,
-    },
-    {
-      clock: 8 * 60 + 14, compact: true, weak: true,
-      html: () => `<h1>وشركته كانت تعرف من الساعة <em>٨:٠٢</em>.<br>البيانات عندها، بس ما أحد يقراها لصالحه.</h1>
-        <div class="note group">${OPICON}<div class="meta"><b>سما للاتصالات · اللي يشوفه المشغّل الحين</b><span>بيانات محاكاة</span></div>
-          <div class="txt"><b>نفس البيانات اللي عند أي مشغّل اليوم</b></div>
-          <div class="rows">
-            <div><span class="app data">${ic('pulse')}</span><small>سجلات الجلسات</small><span>سرعة المشترك ••٤٤١٢ نزلت من ٧٢ إلى ٧ ميجا خلال ١٠ دقائق</span></div>
-            <div><span class="app data">${ic('tower')}</span><small>عدادات البرج</small><span>البرج RYD-181 سليم، والمشتركين عليه سرعتهم طبيعية</span></div>
-            <div><span class="app data">${ic('plan')}</span><small>ملف الباقة</small><span>تجدّدت أمس ١١:٥٠ م، والسرعة بقت على حد الباقة القديمة</span></div>
-            <div><span class="app data">${ic('chart')}</span><small>تحليلات NWDAF</small><span>تجربة الخدمة نزلت عند كل اللي جددوا بنفس الوقت <cite style="font-style:normal;color:var(--ink-3)">(3GPP TS 23.288)</cite></span></div>
-          </div>
-        </div>
-        <p class="src">نستخدمها لتصليح خدمة العميل نفسه. والأنماط بين العملاء تكون مجمّعة على مستوى البرج وبدون هوية. <a class="peek" href="#how">شوف عيّنة من البيانات</a></p>`,
-    },
-    {
-      clock: 8 * 60 + 9, compact: true, weak: false, arrive: true,
-      html: () => `<h1><em>قبلك</em> يقرأ الشبكة كل دقيقة،<br>ويحل المشكلة قبل ما يتصل خالد.</h1>
-        ${note({ icon: OPICON, app: 'سما للاتصالات', time: 'الحين', cls: 'hero-note', body: 'هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.' })}
-        <div class="timeline"><span>رصد <b>٨:٠٢</b></span><span>عرف السبب <b>٨:٠٥</b></span><span>صلّح ١٧٤ مشترك وأرسل <b>٨:٠٩</b></span><span>اتصالات الشكوى <b>صفر</b></span></div>
-        <p class="src">وهذا اللي تطلبه أنظمة هيئة الاتصالات أصلاً: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل أو يبلّغ العميل، أيهما أسبق، مع رسالة فيها رقم البلاغ والموعد والتعويض.</p>`,
-    },
-    {
-      clock: 8 * 60 + 15, compact: true, weak: false,
-      html: () => `<h1>شوفه يشتغل على ثلاث حالات.</h1>
-        <div class="stack cases">
-          ${note({ icon: `<span class="app amber">${ic('pulse')}</span>`, app: 'قبلك', time: 'ينفّذ بنفسه', title: '١  سرعة عميل نزلت فجأة', body: 'يلقى خلل التجديد، ويكتشف ١٧٣ مشترك ثاني بنفس المشكلة، ويصلحها ويعوّضهم بنفسه.' })}
-          ${note({ icon: `<span class="app amber">${ic('users')}</span>`, app: 'قبلك', time: 'يطلب موافقة', title: '٢  الشبكة ضعيفة في مكان الدوام', body: 'زحمة المركز المالي وقت الدوام. يحسب العملاء المهددين بالانتقال لمنافس، ويطلب موافقة مدير الشبكة.' })}
-          ${note({ icon: `<span class="app amber">${ic('cut')}</span>`, app: 'قبلك', time: 'ينفّذ بنفسه', title: '٣  انقطاع في حي', body: 'قطع ألياف في النرجس. يفتح بلاغ، ويبلّغ المتأثرين بالسبب والموعد قبل ما يسألون.' })}
-        </div>`,
-    },
-  ];
+  // ---------------- the story: the network is the stage ----------------
+  // One map of Riyadh stays pinned while the story scrolls past it. Each step sets the stage's state;
+  // scroll progress inside a step drives the numbers, the wires and the dots.
+  const STEPS = ['الشكوى', 'البيانات', 'الحل', 'الرسالة', 'الحالات'];
+  const T0 = 8 * 60 + 2;
 
   function story() {
     document.title = 'قبلك | نعرف بالمشكلة قبلك';
-    let i = Math.max(0, Math.min(BEATS.length - 1, +(sessionStorage.getItem('qablak-beat') || 0)));
-    app.innerHTML = `<main class="lock" id="lock">
-      <div class="sbar"><span class="num" data-t></span><span class="brand"><span>قبلك</span><span class="dot"></span></span><span data-r></span></div>
-      <div class="clock-block"><span class="lk">${ic('lock')}</span><div class="date">${esc(S.state.day)}، الرياض</div><div class="big num" data-c></div></div>
-      <section class="beat" id="beat" aria-live="polite"></section>
-      <nav class="home" aria-label="خطوات القصة">
-        <div class="nav">
-          <button class="pill" id="prev" aria-label="الخطوة السابقة">${ic('right')}</button>
-          <button class="pill go" id="next"></button>
-        </div>
-        <div class="pager" id="pager">${BEATS.map((_, k) => `<button data-k="${k}" aria-label="الخطوة ${ar(k + 1)}"></button>`).join('')}</div>
-        <div class="hint-keys">الأسهم للتنقل · <kbd>Enter</kbd> للتالي</div>
-      </nav>
-    </main>`;
-    const lock = $('#lock');
-    function show(k, dir) {
-      i = Math.max(0, Math.min(BEATS.length - 1, k));
-      sessionStorage.setItem('qablak-beat', i);
-      const b = BEATS[i];
-      lock.classList.toggle('compact', b.compact);
-      $('[data-c]').textContent = hm(b.clock);
-      $('[data-t]').textContent = String(Math.floor(b.clock / 60)).padStart(2, '0') + ':' + String(b.clock % 60).padStart(2, '0');
-      $('[data-r]').innerHTML = statusRight(b.weak);
-      $('#beat').innerHTML = b.html();
-      if (b.arrive && !reduced) { const h = $('.hero-note'); h.style.visibility = 'hidden'; setTimeout(() => { h.style.visibility = ''; h.classList.add('arrive'); }, 650); }
-      $('#prev').disabled = i === 0;
-      const last = i === BEATS.length - 1;
-      $('#next').innerHTML = last ? `${ic('up')}افتح غرفة العمليات` : `التالي ${ic('left')}`;
-      document.querySelectorAll('#pager button').forEach((p, k) => { if (k === i) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); });
+    const s = S.HEX, W = S.W, H = S.H;
+    const kc = S.CELLS[S.servingCell(S.KHALED, T0)];
+    const zone = new Set(A.zoneCells()), out = new Set(A.outageCells());
+    // 173 other subscribers who renewed in the same hour: real subscribers of the simulation, placed where they are at 8:02.
+    const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+    const others = [];
+    for (let i = 1; others.length < 173 && i < S.N; i += 1) {
+      if (i === S.KHALED || hash(i) > 0.0036) continue;
+      const c = S.CELLS[S.servingCell(i, T0)];
+      others.push([c.x + (hash(i * 7) - 0.5) * s * 1.1, c.y + (hash(i * 13) - 0.5) * s * 1.1]);
     }
-    function unlock() { if (reduced) { location.hash = '#room'; return; } lock.classList.add('unlocking'); setTimeout(() => { location.hash = '#room'; }, 520); }
-    function next() { if (i === BEATS.length - 1) unlock(); else show(i + 1, 1); }
-    function prev() { show(i - 1, -1); }
-    $('#next').addEventListener('click', next);
-    $('#prev').addEventListener('click', prev);
-    $('#pager').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) show(+b.dataset.k); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'Enter' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
-      if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); prev(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); unlock(); }
+    const nodes = [['xDR', 1, 1], ['PM', W - 6.5, 1], ['CRM · PCRF', 1, H - 1.6, 1], ['NWDAF', W - 6.5, H - 1.6]];
+    const wire = (x, y) => { const mx = (x + kc.x) / 2; return `M${x.toFixed(2)} ${y.toFixed(2)} C ${mx.toFixed(2)} ${y.toFixed(2)}, ${mx.toFixed(2)} ${kc.y.toFixed(2)}, ${kc.x.toFixed(2)} ${kc.y.toFixed(2)}`; };
+    const labels = ['النرجس', 'المركز المالي', 'العليا', 'الملقا', 'الروضة', 'الملز', 'السلي', 'الدرعية', 'النسيم', 'طويق', 'البطحاء', 'الشفا'].map((n) => {
+      const d = S.DISTRICTS.find((x) => x[0] === n); const p = S.KM(d[1], d[2]);
+      return `<text class="lbl${n === 'المركز المالي' ? ' on' : ''}" x="${p[0].toFixed(2)}" y="${(p[1] + 0.35).toFixed(2)}" text-anchor="middle">${n}</text>`;
+    }).join('');
+    let zi = 0, oi = 0;
+    const city = `<svg class="city" viewBox="-1.5 -1.5 ${W + 3} ${H + 3}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="شبكة الرياض: ${ar(S.CELLS.length)} برج">
+      <g class="world" id="world">
+        <g id="cells">${S.CELLS.map((c) => {
+          const cls = zone.has(c.id) ? ` z${zi < 2 ? ' hot' : ''}" style="--d:${(zi++) * 60}` : out.has(c.id) ? ` o" style="--d:${(oi++) * 80}` : '';
+          return `<polygon class="hex${cls}" data-id="${c.id}" points="${hexPoints(c.x, c.y, s * 0.94)}"/>`;
+        }).join('')}</g>
+        ${labels}
+        <g id="others">${others.map(([x, y], k) => `<circle class="oth" data-k="${k}" style="--d:${k * 4}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"/>`).join('')}</g>
+        <g id="wires">${nodes.map(([n, x, y, hit]) => `<path class="wire${hit ? ' hit' : ''}" pathLength="1" d="${wire(x + 2.6, y + 0.6)}"/>`).join('')}</g>
+        ${nodes.map(([n, x, y, hit]) => `<g class="srcnode${hit ? ' hit' : ''}" transform="translate(${x},${y})"><rect width="5.2" height="1.25" rx=".3"/><text x="2.6" y=".88" text-anchor="middle">${n}</text></g>`).join('')}
+        <g class="kh" transform="translate(${kc.x.toFixed(2)},${kc.y.toFixed(2)})"><circle class="pulse"/><circle class="ring"/><circle class="pin"/><g class="tagme" transform="translate(1.05,-.6)"><rect width="2.4" height="1.25" rx=".62"/><text x="1.2" y=".9" text-anchor="middle">خالد</text></g></g>
+      </g>
+    </svg>`;
+
+    app.innerHTML = `<header class="formhead">
+      ${MARK}
+      <div class="who"><b>سما للاتصالات</b>مشغّل افتراضي · بيانات محاكاة</div>
+      <div class="grow"></div>
+      <nav class="progress" id="pager" aria-label="أقسام القصة">${STEPS.map((t, k) => `<button data-k="${k}"><span class="n">${ar(k + 1)}</span><span class="t">${t}</span></button>`).join('')}</nav>
+      <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
+      <div class="scrollbar" aria-hidden="true"><i id="sp"></i></div>
+    </header>
+    <main class="story">
+      <div class="steps-col">
+        <section class="step hero" data-s="-1" aria-labelledby="h0">
+          <h1 id="h0">نعرف بالمشكلة <span class="a">قبلك</span></h1>
+          <p><b>قبلك وكيل ذكي لشركات الاتصالات.</b> يقرأ بيانات الشبكة اللي عند المشغّل أصلاً، ويلقى مشكلة العميل ويحلها، ويوصله الخبر قبل ما يتصل.</p>
+          <div class="acts"><a class="btn primary" href="#room">افتح غرفة العمليات ${ic('left')}</a><button class="btn ghost" data-go="0">شوف كيف ${ic('down')}</button></div>
+          <div class="facts"><div><b>${ar(S.CELLS.length)}</b><span>برج في الرياض</span></div><div><b>٥٠٬٠٠٠</b><span>مشترك يقراهم كل دقيقة</span></div><div><b>${ar(3)}</b><span>حالات يحلها قدامك</span></div></div>
+        </section>
+
+        <section class="step sec" data-s="0" aria-labelledby="h1">
+          <h2 id="h1">الساعة ٨:٠٢، نت خالد صار <em class="r">أبطأ ١٠ مرات</em></h2>
+          <div class="meter"><span class="lab">سرعة الإنترنت عند خالد، المركز المالي</span><span class="big" id="speed">٧٢</span><span class="unit"><span>ميجا</span><b id="speed-note">طبيعية</b></span><span class="track" id="track"><i></i></span></div>
+          <div class="chat"><span class="lab"><span>الرسائل · فهد</span><span>٨:١٢</span></span><p>صوتك يقطع، اطلع وادخل!</p></div>
+          <p>البرج اللي يخدمه سليم. <b>ما اتصل، وما اشتكى.</b> وأغلب العملاء كذا: يتضايقون بصمت، ويوم ينتهي العقد يروحون.</p>
+          <p class="src">أداء الشبكة أول سبب لولاء العميل لشركته. <cite>Ericsson ConsumerLab، ٢٠١٣</cite></p>
+        </section>
+
+        <section class="step sec" data-s="1" aria-labelledby="h2">
+          <h2 id="h2">وشركته كانت تعرف. <em>البيانات عندها</em></h2>
+          <div class="ledger" id="ledger">
+            <div class="row"><span class="mono">xDR</span><span class="lab">سجلات الجلسات</span><span class="val">سرعة <span dir="ltr">••٤٤١٢</span> نزلت من ٧٢ إلى ٧ ميجا خلال ١٠ دقائق</span></div>
+            <div class="row"><span class="mono">PM</span><span class="lab">عدادات البرج</span><span class="val">البرج <span class="mono">RYD-181</span> سليم، والمشتركين عليه طبيعيين</span></div>
+            <div class="row hit"><span class="mono">CRM · PCRF</span><span class="lab">ملف الباقة</span><span class="val">تجدّدت أمس ١١:٥٠ م، والسرعة بقت على حد الباقة القديمة</span></div>
+            <div class="row"><span class="mono">NWDAF</span><span class="lab">تحليلات الشبكة</span><span class="val">نفس النزول عند كل اللي جدّدوا بنفس الساعة</span></div>
+          </div>
+          <div class="cause"><span class="lab">السبب</span><b>ملف الجودة ما تحدّث بعد التجديد: خالد على <span class="mono">AMBR-8M</span> وباقته ٣٠٠ ميجا. ومعه <span id="n-others">١٧٣</span> مشترك ثاني بنفس الخلل.</b></div>
+          <p class="src">تُستخدم بيانات العميل لتصليح خدمته هو بس، والأنماط بين العملاء مجمّعة وبدون هوية. <a href="#how">شوف عيّنة من البيانات</a></p>
+        </section>
+
+        <section class="step sec" data-s="2" aria-labelledby="h3">
+          <h2 id="h3"><em>قبلك</em> صلّحها بنفسه في ٧ دقايق</h2>
+          <div class="big-count"><b id="fixed">٠</b><span>مشترك رجعت سرعتهم، وانضاف لهم ٥ جيجا تعويض</span></div>
+          <div class="timeline"><div><span>رصد</span><b>٨:٠٢</b></div><div><span>عرف السبب</span><b>٨:٠٥</b></div><div><span>صلّح وأرسل</span><b>٨:٠٩</b></div><div><span>مكالمات الشكوى</span><b>صفر</b></div></div>
+          <p class="rule"><span class="tag auto">ينفّذ بنفسه</span><span>الإجراء قليل الخطورة ويرجع، والتعويض تحت ١٠ جيجا. أي تعديل على الشبكة نفسها يحتاج موافقة مدير.</span></p>
+          <p class="src">وهذا اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل أو يبلّغ العميل، أيهما أسبق.</p>
+        </section>
+
+        <section class="step sec" data-s="3" aria-labelledby="h4">
+          <h2 id="h4">ووصلته الرسالة <em>قبل ما يتصل</em></h2>
+          <p>وش صار، وإنه انحل، وتعويضه. خالد ما انتظر على الخط، ولا شرح مشكلته لأحد.</p>
+          <p class="src">في غرفة العمليات امسح الكود من جوالك وتصير خالد: رسائل الوكيل توصلك مباشرة، وتقدر ترد.</p>
+        </section>
+
+        <section class="step sec" data-s="4" aria-labelledby="h5">
+          <h2 id="h5">وهذا يوم كامل على شبكة الرياض</h2>
+          <div class="cases" id="cases">
+            <a href="#room" data-case="speed"><span class="k">${ic('pulse')}</span><b>سرعة عميل نزلت فجأة</b><span class="tag auto">ينفّذ بنفسه</span><p>يلقى خلل التجديد، ويكتشف ١٧٣ مشترك ثاني بنفس المشكلة، ويصلحها ويعوّضهم.</p></a>
+            <a href="#room" data-case="zone"><span class="k">${ic('users')}</span><b>الشبكة ضعيفة في مكان الدوام</b><span class="tag ask">يطلب موافقة</span><p>زحمة المركز المالي وقت الدوام. يحسب المهددين بالانتقال لمنافس، ويطلب موافقة مدير الشبكة.</p></a>
+            <a href="#room" data-case="outage"><span class="k">${ic('cut')}</span><b>انقطاع في حي</b><span class="tag auto">ينفّذ بنفسه</span><p>قطع ألياف في النرجس. يفتح بلاغ واحد بدل ثلاث إنذارات، ويبلّغ المتأثرين بالسبب والموعد.</p></a>
+          </div>
+          <div class="final"><a class="btn primary lg" href="#room">افتح غرفة العمليات ${ic('left')}</a><a class="btn ghost lg" href="#how">${ic('table')}كيف يشتغل</a></div>
+          <p class="src">في الغرفة: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> كل زر يخرّب شي في الشبكة بس، والوكيل لازم يلقاه بنفسه.</p>
+        </section>
+      </div>
+      <div class="stage" id="stage" data-s="-1">
+        ${city}
+        <div class="handset" aria-hidden="true"><div class="scr"><div class="clock num">٨:٠٩</div><div class="day">${esc(S.state.day)}</div>
+          <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
+        <div class="tip" id="tip"></div>
+        <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
+          <span class="legend"><span><i style="background:#3a404a"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
+      </div>
+    </main>
+    <footer class="colophon"><span>سما للاتصالات مشغّل افتراضي. الشبكة والمشتركين والأرقام كلها محاكاة.</span><span>قبلك</span></footer>`;
+
+    const stage = $('#stage'), world = $('#world');
+    const steps = Array.from(document.querySelectorAll('.step'));
+    const secs = steps.slice(1);
+    const pager = Array.from(document.querySelectorAll('#pager button'));
+    const dots = Array.from(document.querySelectorAll('.oth'));
+    const CAPS = { '-1': `الشبكة مباشرة · ${ar(S.CELLS.length)} برج`, 0: 'خالد · المركز المالي · ٨:٠٢ ص', 1: 'الوكيل يربط المصادر', 2: 'يصلّح ١٧٤ مشترك', 3: 'جوال خالد · ٨:٠٩ ص', 4: 'يوم كامل: ثلاث حالات' };
+    let cur = null;
+
+    // Camera: step 1 leans in on Khaled's tower; every other step shows the whole city.
+    function camera(k) {
+      const vb = [W + 3, H + 3];
+      if (k === 0) {
+        const z = 2.2, cx = vb[0] / 2 - 1.5, cy = vb[1] / 2 - 1.5;
+        world.style.transform = `translate(${(cx - z * kc.x).toFixed(2)}px, ${(cy - z * kc.y).toFixed(2)}px) scale(${z})`;
+      } else world.style.transform = 'none';
+    }
+    function setStep(k) {
+      if (k === cur) return;
+      cur = k;
+      stage.dataset.s = k;
+      camera(k);
+      $('#cap').textContent = CAPS[k];
+      if (k >= 0) sessionStorage.setItem('qablak-beat', k);
+      pager.forEach((b, j) => { b.classList.toggle('done', j < k); if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    }
+
+    // Each step's text rises once when it first comes into view.
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('on'); }), { threshold: 0.2 });
+    steps[0].classList.add('on');
+    steps.forEach((el) => io.observe(el));
+
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    function onScroll() {
+      const vh = innerHeight;
+      const docH = document.documentElement.scrollHeight - vh;
+      $('#sp').style.setProperty('--sp', docH > 0 ? (scrollY / docH).toFixed(4) : 0);
+      let active = -1;
+      steps.forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top < vh * 0.55) active = i - 1; });
+      setStep(active);
+      secs.forEach((el, k) => {
+        const r = el.getBoundingClientRect();
+        const p = reduced ? 1 : clamp((vh * 0.8 - r.top) / (r.height * 0.8));
+        if (k === 0) {
+          const v = Math.round(72 - 65 * clamp(p * 1.6 - 0.1));
+          $('#speed').textContent = ar(v);
+          $('#speed').classList.toggle('low', v < 30);
+          $('#track').classList.toggle('low', v < 30);
+          $('#track').style.setProperty('--fill', (v / 72).toFixed(3));
+          $('#speed-note').textContent = v < 30 ? 'وباقته ٣٠٠ ميجا' : v < 60 ? 'تنزل' : 'طبيعية';
+        }
+        if (k === 1) {
+          const w = clamp(p * 1.8 - 0.1);
+          $('#wires').style.setProperty('--w', w.toFixed(3));
+          document.querySelectorAll('#ledger .row').forEach((row, j) => row.classList.toggle('on', w > 0.2 + j * 0.18));
+          const n = Math.round(173 * clamp(p * 1.7 - 0.35));
+          dots.forEach((d, j) => d.classList.toggle('in', j < n));
+          $('#n-others').textContent = ar(Math.max(n, cur === 1 ? 0 : 173));
+        }
+        if (k === 2) {
+          const n = Math.round(174 * clamp(p * 1.7 - 0.2));
+          $('#fixed').textContent = ar(n);
+          dots.forEach((d, j) => d.classList.toggle('ok', j < n - 1));
+        }
+      });
+    }
+    let ticking = false;
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+
+    // The map answers the pointer: every tower names itself and its speed at 8:02.
+    const tip = $('#tip');
+    $('#cells').addEventListener('pointermove', (e) => {
+      const h = e.target.closest('.hex'); if (!h) return;
+      const c = S.CELLS[+h.dataset.id];
+      const v = Math.round(S.throughput(c.id, T0));
+      tip.innerHTML = `<span class="mono">${c.code}</span> · <b>${esc(c.district)}</b><br>${ar(v)} ميجا متوسط · ${ar(Math.round(100 * S.load(c.id, T0)))}٪ حمل`;
+      const box = stage.getBoundingClientRect();
+      tip.style.left = Math.min(box.width - 220, e.clientX - box.left + 14) + 'px';
+      tip.style.top = (e.clientY - box.top + 14) + 'px';
+      tip.classList.add('on');
     });
-    show(i);
+    $('#cells').addEventListener('pointerleave', () => tip.classList.remove('on'));
+
+    // The three cases point at their place on the map.
+    const cases = $('#cases');
+    cases.addEventListener('pointerover', (e) => { const a = e.target.closest('[data-case]'); stage.dataset.hl = a ? a.dataset.case : ''; });
+    cases.addEventListener('pointerleave', () => { stage.dataset.hl = ''; });
+
+    // A live network breathes: a few towers shift load every moment, only while the city is idle.
+    if (!reduced) {
+      const polys = Array.from(document.querySelectorAll('#cells .hex'));
+      setInterval(() => {
+        if (cur !== -1) return;
+        for (let j = 0; j < 7; j++) { const p = polys[Math.floor(Math.random() * polys.length)]; p.style.fill = Math.random() < 0.5 ? '#2d323a' : ''; }
+      }, 900);
+    }
+
+    function go(k) {
+      if (k >= secs.length) { location.hash = '#room'; return; }
+      const el = k < 0 ? steps[0] : secs[k];
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    pager.forEach((b, k) => b.addEventListener('click', () => go(k)));
+    document.querySelector('[data-go]').addEventListener('click', () => go(0));
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+      if (['ArrowUp', 'ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+      if (e.key === 'Enter' && !e.target.closest('a,button')) { e.preventDefault(); location.hash = '#room'; }
+    });
+    const back = +(sessionStorage.getItem('qablak-beat') || -1);
+    if (back > 0 && secs[back]) requestAnimationFrame(() => { secs[back].scrollIntoView({ block: 'start' }); onScroll(); });
   }
 
   // ---------------- data samples (shared by #how and the room's data sheet) ----------------
@@ -244,7 +366,7 @@
   // ---------------- how it works ----------------
   function howView() {
     document.title = 'قبلك | كيف يشتغل';
-    document.body.classList.add('room');
+    document.body.classList.add('how-page');
     const X = window.SAMPLES;
     const tabs = X.all();
     const src = [
@@ -261,23 +383,24 @@
       ['gift', 'تعويض', 'جيجا تنضاف للباقة تلقائياً'],
     ];
     app.innerHTML = `<div class="how">
-      <header class="top">
-        <div class="brand"><span>قبلك</span><span class="dot"></span></div>
-        <div class="who"><b>كيف يشتغل قبلك</b>مشغّل افتراضي · بيانات محاكاة</div>
+      <header class="formhead">
+        ${MARK}
+        <div class="who"><b>كيف يشتغل قبلك</b>ظهر النموذج · مشغّل افتراضي · بيانات محاكاة</div>
         <div class="grow"></div>
-        <a class="back" href="#">${ic('right')}القصة</a>
-        <a class="pill go" href="#room">غرفة العمليات ${ic('left')}</a>
+        <a class="navlink" href="#">${ic('right')}القصة</a>
+        <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
       </header>
+      <div class="how-body">
 
       <section class="how-intro">
-        <h1>ما يحتاج بيانات جديدة.</h1>
+        <h1>ما يحتاج بيانات جديدة</h1>
         <p>يقرأ اللي عند المشغّل أصلاً، ويتصرف بحدود واضحة.</p>
       </section>
 
       <section class="arch" aria-label="مخطط النظام">
         <div class="col">
           <h2>بيانات المشغّل</h2>
-          <div class="note group src-list">
+          <div class="group src-list">
             ${src.map(([i, n, sys, ev, tab]) => `<button class="row" data-tab="${tab}"><span class="app data">${ic(i)}</span><span><b>${n}</b><small>${ev}</small></span><span class="sys">${sys}</span></button>`).join('')}
           </div>
         </div>
@@ -285,7 +408,7 @@
         <div class="col">
           <h2>وكيل قبلك</h2>
           <div class="agent-card">
-            <div class="brand"><span>قبلك</span><span class="dot"></span></div>
+            <span class="brand"><span>قبلك</span><span class="dot"></span></span>
             <p>يقرأ كل مشترك وكل برج كل دقيقة، ويقارن كل واحد بنفسه وبجيرانه.</p>
             <ol class="loop">
               <li><span class="ph-chip ph-رصد">رصد</span>تجربة أحد نزلت عن طبيعته</li>
@@ -299,26 +422,27 @@
         <div class="link" aria-hidden="true">${ic('left')}</div>
         <div class="col">
           <h2>حدود الصلاحية</h2>
-          <div class="gate auto"><b><span class="tag auto">ينفّذ بنفسه</span></b><ul><li>إجراء قليل الخطورة ويرجع</li><li>تعويض تحت ١٠ جيجا</li><li>إبلاغ العميل ببلاغ ومعلومة مؤكدة</li></ul><small>مثل: تصليح ملف الباقة، وبلاغ الانقطاع</small></div>
-          <div class="gate ask"><b><span class="tag ask">يحتاج موافقة</span></b><ul><li>أي تعديل على الشبكة</li><li>تعويض أكبر من الحد</li><li>أي شي يمس عملاء ما تأثروا</li></ul><small>مثل: سعة إضافية للمركز المالي</small></div>
+          <div class="gate auto"><span class="stamp blue">ينفّذ بنفسه</span><ul><li>إجراء قليل الخطورة ويرجع</li><li>تعويض تحت ١٠ جيجا</li><li>إبلاغ العميل ببلاغ ومعلومة مؤكدة</li></ul><small>مثل: تصليح ملف الباقة، وبلاغ الانقطاع</small></div>
+          <div class="gate ask"><span class="stamp">يحتاج موافقة</span><ul><li>أي تعديل على الشبكة</li><li>تعويض أكبر من الحد</li><li>أي شي يمس عملاء ما تأثروا</li></ul><small>مثل: سعة إضافية للمركز المالي</small></div>
         </div>
         <div class="link" aria-hidden="true">${ic('left')}</div>
         <div class="col">
           <h2>الإجراءات</h2>
-          <div class="note group act-list">
+          <div class="group act-list">
             ${acts.map(([i, n, d]) => `<div class="row"><span class="app amber">${ic(i)}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}
           </div>
         </div>
       </section>
-      <p class="src how-law">${ic('shield')}<span>بيانات العميل تُستخدم بس لتصليح خدمته هو. والأنماط بين العملاء مجمّعة على مستوى البرج وبدون هوية، تماشياً مع نظام حماية البيانات الشخصية. والإبلاغ المبكر هو اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل.</span></p>
+      <p class="how-law">${ic('shield')}<span>بيانات العميل تُستخدم بس لتصليح خدمته هو. والأنماط بين العملاء مجمّعة على مستوى البرج وبدون هوية، تماشياً مع نظام حماية البيانات الشخصية. والإبلاغ المبكر هو اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل.</span></p>
 
       <section class="samples" aria-labelledby="h-samples">
         <div class="samples-head"><h2 id="h-samples">عيّنة من اللي يقرأه</h2><p>نفس شكل السجلات في أنظمة أي مشغّل. القيم محاكاة، والصف المعلّم هو اللي بنى عليه الوكيل قراره.</p></div>
-        <div class="panel">
+        <div class="board">
           <div class="tabs" role="tablist">${tabs.map((d, k) => `<button role="tab" data-tab="${d.id}" aria-selected="${k === 0}">${ic(d.icon)}${esc(d.title)}</button>`).join('')}</div>
           <div id="tabbody"></div>
         </div>
       </section>
+      </div>
     </div>`;
     function pick(id, scroll) {
       const d = tabs.find((x) => x.id === id) || tabs[0];
@@ -345,11 +469,11 @@
   }
   function cellColor(id, m) {
     const c = S.CELLS[id];
-    if (c.fault === 0) return '#15161b';
+    if (c.fault === 0) return '#050506';
     const sc = S.score(S.throughput(id, m));
-    if (sc >= 72) return mix('#e3e6ed', '#bcc3d1', S.load(id, m));
-    if (sc >= 50) return mix('#ffd9a0', '#ffa63d', (72 - sc) / 22);
-    return mix('#f2675c', '#d02b20', (50 - sc) / 50);
+    if (sc >= 72) return mix('#23272e', '#353b45', S.load(id, m));
+    if (sc >= 50) return mix('#9a5a37', '#c4643a', (72 - sc) / 22);
+    return mix('#e5503f', '#ff5545', (50 - sc) / 50);
   }
   const CASE_ICON = { speed: 'pulse', zone: 'users', outage: 'cut' };
 
@@ -358,13 +482,13 @@
     document.body.classList.add('room');
     const phoneLink = location.origin + location.pathname + location.search + '#phone';
     app.innerHTML = `<div class="room">
-      <header class="top">
-        <div class="brand"><span>قبلك</span><span class="dot"></span></div>
+      <header class="formhead">
+        ${MARK}
         <div class="who"><b>غرفة عمليات سما للاتصالات</b>مشغّل افتراضي · بيانات محاكاة</div>
-        <button class="back" id="back">${ic('right')}القصة</button>
-        <a class="back" href="#how">${ic('table')}كيف يشتغل</a>
+        <button class="navlink" id="back">${ic('right')}القصة</button>
+        <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
         <div class="grow"></div>
-        <div class="watch" style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <div class="watch">
           <span class="chip live"><span class="dot"></span>يراقب ${ar(S.N)} مشترك و${ar(S.CELLS.length)} برج</span>
           <span class="chip" id="ignored"></span>
           <span class="chip" id="phones" hidden></span>
@@ -373,16 +497,16 @@
       </header>
       <div class="main">
         <section class="panel mapp" aria-labelledby="h-map">
-          <div class="ph"><h2 id="h-map">الشبكة الحين</h2><small>كل خلية برج، ولونها من سرعة المشتركين عليه</small></div>
+          <div class="ph"><h2 id="h-map">الشبكة الحين <span class="mono">${ar(S.CELLS.length)} برج</span></h2><small>كل خلية برج، ولونها من سرعة المشتركين عليه</small></div>
           <div class="map" id="map"></div>
           <div class="sheet" id="sheet" hidden></div>
         </section>
         <section class="panel" aria-labelledby="h-agent">
-          <div class="ph"><h2 id="h-agent">الوكيل</h2><small>يرصد، يحلل، ويتصرف بنفسه</small></div>
+          <div class="ph"><h2 id="h-agent">أوامر العمل</h2><small>الوكيل يعبّيها بنفسه</small></div>
           <div class="feed" id="feed" aria-live="polite"></div>
         </section>
         <section class="panel side" aria-labelledby="h-phone">
-          <div class="ph"><h2 id="h-phone">جوال خالد</h2><small>يصحى لما يوصله الوكيل</small></div>
+          <div class="ph"><h2 id="h-phone">نسخة العميل</h2><small>جوال خالد</small></div>
           <div class="device"><div class="screen" id="mock"></div></div>
           <div class="qr"><div class="code" id="qr"></div><p><b>امسح وصِر خالد</b>رسائل الوكيل توصل جوالك مباشرة، وتقدر ترد.</p></div>
         </section>
@@ -390,11 +514,11 @@
       <footer class="bottom">
         <div class="results" id="kpis"></div>
         <div class="ctl" role="group" aria-label="أزرار المقدّم">
-          <button class="pill" data-k="1"><kbd>١</kbd>سرعة عميل</button>
-          <button class="pill" data-k="2"><kbd>٢</kbd>مكان دوام</button>
-          <button class="pill" data-k="3"><kbd>٣</kbd>انقطاع حي</button>
-          <button class="pill" data-k="p" id="pause"></button>
-          <button class="pill go" data-k="r"><kbd>R</kbd>من جديد</button>
+          <button class="key" data-k="1"><kbd>1</kbd>سرعة عميل</button>
+          <button class="key" data-k="2"><kbd>2</kbd>مكان دوام</button>
+          <button class="key" data-k="3"><kbd>3</kbd>انقطاع حي</button>
+          <button class="key" data-k="p" id="pause"></button>
+          <button class="key go" data-k="r"><kbd>R</kbd>من جديد</button>
         </div>
       </footer>
     </div>`;
@@ -408,7 +532,7 @@
       ${labels}
       <g class="me" id="me"><circle class="ring" r=".8"/><circle class="pin" r=".38"/><g class="tagme" transform="translate(1.05,-.55)"><rect width="2.5" height="1.3" rx=".65"/><text x="1.25" y=".93" text-anchor="middle">خالد</text></g></g>
     </svg>
-    <div class="legend"><span><i style="background:#c9cfdb"></i>سليم</span><span><i style="background:#ffb23f"></i>ضغط</span><span><i style="background:#e0352b"></i>سيئ</span><span><i style="background:#15161b"></i>متوقف</span></div>`;
+    <div class="legend"><span><i style="background:#353b45"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>سيئ</span><span><i style="background:#050506;box-shadow:inset 0 0 0 1px #ff5545"></i>متوقف</span></div>`;
     const polys = Array.from(document.querySelectorAll('#hexes polygon'));
 
     // Phone mock and QR.
@@ -417,7 +541,7 @@
       const q = window.qrcode(0, 'M'); q.addData(phoneLink); q.make();
       const n = q.getModuleCount(); let d = '';
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 1} ${r + 1}h1v1h-1z`;
-      $('#qr').innerHTML = `<a href="${esc(phoneLink)}" target="_blank" rel="noopener" aria-label="افتح جوال خالد"><svg viewBox="0 0 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#15161b"/></svg></a>`;
+      $('#qr').innerHTML = `<a href="${esc(phoneLink)}" target="_blank" rel="noopener" aria-label="افتح جوال خالد"><svg viewBox="0 0 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#0c0d0f"/></svg></a>`;
     }
     const reached = {};
     const send = B.send.bind(B);
@@ -439,13 +563,14 @@
     // Feed.
     const seenSteps = {};
     const open = {};
+    const stamped = {};
     let sheetFor = null;
     function spark() {
       const days = [0.62, 0.6, 0.64, 0.3, 0.28, 0.66, 0.63, 0.98, 1.12, 1.18, 0.34, 0.31, 1.2, 1.25];
       const w = 300, h = 34;
       const pts = days.map((v, i) => `${(i / (days.length - 1) * w).toFixed(1)},${(h - 3 - v / 1.3 * (h - 6)).toFixed(1)}`).join(' ');
       const lim = (h - 3 - 1 / 1.3 * (h - 6)).toFixed(1);
-      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#e0352b" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#15161b" stroke-width="2"/></svg>`;
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#ff5545" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#f2f2f0" stroke-width="2"/></svg>`;
     }
     function stepHtml(c, st, i) {
       const isNew = i >= (seenSteps[c.id] || 0);
@@ -458,22 +583,23 @@
     function renderFeed() {
       const feed = $('#feed');
       if (!A.cases.length) {
-        feed.innerHTML = `<div class="empty"><b>كل شي طبيعي.</b>الوكيل يقرأ تجربة كل مشترك وكل برج كل دقيقة، ويتجاهل التذبذب العادي. اضغط <kbd>١</kbd> أو <kbd>٢</kbd> أو <kbd>٣</kbd>: كل زر يخرّب شي في الشبكة بس، والوكيل لازم يلقاه بنفسه.</div>`;
+        feed.innerHTML = `<div class="empty"><b>كل شي طبيعي</b>الوكيل يقرأ تجربة كل مشترك وكل برج كل دقيقة، ويتجاهل التذبذب العادي. اضغط <kbd>١</kbd> أو <kbd>٢</kbd> أو <kbd>٣</kbd>: كل زر يخرّب شي في الشبكة بس، والوكيل لازم يلقاه بنفسه.</div>`;
         return;
       }
       feed.innerHTML = A.cases.map((c) => {
         const done = c.status === 'done';
         const cls = done ? 'done' : c.status === 'await' ? 'wait' : 'live';
         const when = clock(c.start) + (c.end != null ? ` ← ${clock(c.end)}` : '');
-        const tone = done ? 'background:var(--green);color:#fff' : c.status === 'await' ? 'background:var(--ink);color:var(--amber)' : 'background:var(--amber);color:var(--ink)';
-        const head = `<header class="ch"><h3><span class="app" style="${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where"><span>${esc(c.place)} · <span class="ref">${c.ref}</span></span><button class="data-btn${sheetFor === c.id ? ' on' : ''}" data-data="${c.id}" aria-pressed="${sheetFor === c.id}">${ic('table')}البيانات</button></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
+        const tone = done ? 'done' : c.status === 'await' ? 'wait' : 'live';
+        const head = `<header class="ch"><h3><span class="tone ${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where"><span>${esc(c.place)} · <span class="ref">${c.ref}</span></span><button class="data-btn${sheetFor === c.id ? ' on' : ''}" data-data="${c.id}" aria-pressed="${sheetFor === c.id}">${ic('table')}البيانات</button></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
         if (done && !open[c.id]) {
           seenSteps[c.id] = c.steps.length;
-          return `<article class="case done" data-open="${c.id}" title="اضغط لعرض الخطوات">${head}<div class="done-line">${esc(c.summary)}</div></article>`;
+          const land = !stamped[c.id] && !reduced ? ' landing' : ''; stamped[c.id] = 1;
+          return `<article class="case done${land}" data-open="${c.id}" title="اضغط لعرض الخطوات">${head}<div class="done-line">${esc(c.summary)}</div></article>`;
         }
         let tail = '';
-        if (c.approval) tail = `<div class="approve"><p><b>يحتاج موافقة ${esc(c.approval.who)}.</b> ${esc(c.approval.why)}</p><div class="row"><button class="btn" data-approve="${c.id}">موافقة <kbd style="font:inherit;opacity:.6">A</kbd></button><button class="btn ghost" data-approve="${c.id}" data-later="1">أراجعها بعدين</button></div></div>`;
-        if (c.waitingFix) tail = `<div class="approve field"><p>الفريق الميداني يصلّح الكيبل، والوكيل يتابع البلاغ.</p><div class="row"><button class="btn" data-fix="${c.id}">رجعت الخدمة <kbd style="font:inherit;opacity:.6">F</kbd></button></div></div>`;
+        if (c.approval) tail = `<div class="approve"><p><b>يحتاج موافقة ${esc(c.approval.who)}.</b> ${esc(c.approval.why)}</p><div class="row"><button class="btn" data-approve="${c.id}">موافقة <kbd>A</kbd></button><button class="btn ghost" data-approve="${c.id}" data-later="1">أراجعها بعدين</button></div></div>`;
+        if (c.waitingFix) tail = `<div class="approve field-fix"><p>الفريق الميداني يصلّح الكيبل، والوكيل يتابع البلاغ.</p><div class="row"><button class="btn" data-fix="${c.id}">رجعت الخدمة <kbd>F</kbd></button></div></div>`;
         if (c.summary) tail = `<div class="done-line">${esc(c.summary)}</div>`;
         const html = `<article class="case ${cls}" ${done ? `data-open="${c.id}"` : ''}>${head}<ul class="steps">${c.steps.map((st, i) => (i === 0 ? '' : stepHtml(c, st, i))).join('')}</ul>${tail}</article>`;
         seenSteps[c.id] = c.steps.length;
@@ -502,7 +628,7 @@
       if (!c) { sheetFor = null; sh.hidden = true; renderFeed(); return; }
       const tables = window.SAMPLES.byCase(c.kind, c.kind === 'speed' ? c.start : undefined);
       sh.innerHTML = `<div class="sheet-head"><div><h2>اللي قرأه الوكيل</h2><small>${esc(c.title)} · <span class="ref">${c.ref}</span> · قيم محاكاة</small></div>
-        <a class="back dark" href="#how">كيف يشتغل</a><button class="x" data-close aria-label="سكّر البيانات">${ic('close')}</button></div>
+        <a class="navlink" href="#how">كيف يشتغل</a><button class="x" data-close aria-label="سكّر البيانات">${ic('close')}</button></div>
         <div class="sheet-body">${tables.map(dataTable).join('')}</div>`;
       // On a phone the sheet covers the screen; a panel with backdrop-filter would trap a fixed child, so it moves to <body>.
       const host = matchMedia('(max-width: 820px)').matches ? document.body : $('.mapp');
@@ -518,9 +644,9 @@
       const avg = k.minutes.length ? Math.round(k.minutes.reduce((a, b) => a + b, 0) / k.minutes.length) : 0;
       if (!k.minutes.length) { $('#kpis').innerHTML = `<span class="lead">النتيجة</span><span class="wait-r">تبان هنا أول ما تنحل أول حالة.</span><span class="note-a">تقديرات بافتراضات معلنة، والشبكة والمشتركين محاكاة.</span>`; return; }
       const parts = [
-        [k.calls, 'مكالمة شكوى ما صارت', 1], [k.kept, 'عميل باقي', 1], [k.revenue, 'ريال محمي سنوياً', 0],
+        [k.calls, 'مكالمة شكوى ما صارت', 1], [k.kept, 'عميل باقي', 0], [k.revenue, 'ريال محمي سنوياً', 0],
         [avg, 'دقيقة من الرصد للحل', 0],
-      ].filter((x) => x[0] > 0).map(([v, l, a]) => `<span class="r${a ? ' amber' : ''}"><b class="num">${ar(v)}</b>${l}</span>`).join(' ');
+      ].filter((x) => x[0] > 0).map(([v, l, a]) => `<span class="r${a ? ' hot' : ''}"><b class="num">${ar(v)}</b>${l}</span>`).join(' ');
       $('#kpis').innerHTML = `<span class="lead">النتيجة</span> ${parts} `
         + `<span class="note-a">تقديرات بافتراضات معلنة: ${ar(A.CALL_RATE * 100)}٪ من المتأثرين يتصلون عادة، و${ar(A.SAVE_RATE * 100)}٪ من المهددين بالترك يبقون بعد الحل، ومتوسط إيراد المشترك ${ar(S.avgArpu())} ريال شهرياً. الشبكة والمشتركين محاكاة.</span>`;
     }
@@ -536,7 +662,7 @@
     function act(k) {
       if (k === '1' || k === '2' || k === '3') A.trigger(+k);
       if (k === 'p') { S.state.paused = !S.state.paused; renderControls(); }
-      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); B.send({ type: 'reset' }); if (sheetFor) toggleSheet(sheetFor); }
+      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); Object.keys(stamped).forEach((x) => delete stamped[x]); B.send({ type: 'reset' }); if (sheetFor) toggleSheet(sheetFor); }
       if (k === 'a') { const c = A.cases.find((x) => x.approval); if (c) A.approve(c.id); }
       if (k === 'f') { const c = A.cases.find((x) => x.waitingFix); if (c) A.restore(c.id); }
       if (k === 'd') { const c = A.cases.find((x) => x.status !== 'done') || A.cases[0]; if (sheetFor) toggleSheet(sheetFor); else if (c) toggleSheet(c.id); }
