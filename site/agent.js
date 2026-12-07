@@ -30,13 +30,15 @@
   }
   async function step(c, phase, text, extra) {
     if (c.gen !== gen) throw new Error('reset');
-    c.steps.push(Object.assign({ phase, text, at: S.state.minute }, extra || {}));
+    const x = extra || {};
+    c.steps.push(Object.assign({ phase, text, at: S.state.minute }, x));
     changed();
-    await wait(STEP);
+    await wait(x.ms || STEP);
+    if (c.gen !== gen) throw new Error('reset');
   }
   function close(c, summary) {
     c.status = 'done';
-    c.summary = summary;
+    c.summary = (c.handoff ? 'عند موظف ومعه ملخص الحالة. ' : '') + summary;
     c.end = S.state.minute;
     A.kpi.minutes.push(Math.max(1, c.end - c.start));
     changed();
@@ -45,7 +47,8 @@
   // The customer-facing message. Written by Claude when the site has an API key, otherwise the template.
   async function compose(facts, template) {
     if (!window.BUS || !BUS.ai) return template;
-    const prompt = `أنت وكيل خدمة عملاء استباقي لشركة اتصالات اسمها "${OP}". اكتب رسالة SMS واحدة للعميل باللهجة السعودية البيضاء المهذبة، أقل من 280 حرف، بدون مقدمات ولا علامات تنصيص، وتنتهي بـ "— ${OP}".
+    const prompt = `أنت وكيل خدمة عملاء استباقي لشركة اتصالات اسمها "${OP}". اكتب رسالة SMS واحدة للعميل باللهجة السعودية البيضاء المهذبة، أقل من 300 حرف، بدون مقدمات ولا علامات تنصيص ولا أي رابط، وتنتهي بـ "— ${OP}".
+إذا في الحقائق رقم بلاغ، اكتبه في الرسالة كما هو بالحروف اللاتينية بصيغة "رقم البلاغ: INC-00000".
 الحقائق (لا تضف شيئاً غيرها): ${facts}
 مثال على النبرة: ${template}`;
     try {
@@ -58,7 +61,7 @@
     } catch (e) { return template; }
   }
   async function notify(c, to, facts, template, actions) {
-    const body = await compose(facts, template);
+    const body = facts ? await compose(facts, template) : template;
     if (c.gen !== gen) throw new Error('reset');
     BUS.send({ type: 'notify', to, caseId: c.id, title: OP, body, actions: actions || [] });
     A.lastPhone = { to, caseId: c.id, body, actions: actions || [], at: S.state.minute };
@@ -78,18 +81,21 @@
     await step(c, 'تحليل', 'نفس الجهاز ونفس الشريحة، وما فيه عطل في منطقته.');
     await step(c, 'تحليل', 'تجدّدت باقته أمس ١١:٥٠ م، لكن ملف الجودة في الشبكة بقي على حد الباقة المنتهية (٨ ميجا). هذا هو السبب.', { strong: true });
     await step(c, 'تحليل', 'فحصت كل اللي جددوا أمس بين ١١ م و١ ص: ١٧٣ مشترك ثاني عندهم نفس الخلل، وما أحد منهم اشتكى للحين.', { strong: true });
-    await step(c, 'قرار', 'إعادة تطبيق ملف الباقة الصحيح على ١٧٤ مشترك، وتعويض ٥ جيجا لكل واحد. الإجراء قليل الخطورة وينعكس، والتعويض تحت حد ١٠ جيجا: ينفّذه الوكيل بنفسه.', { auto: true });
-    S.state.khaledProfile = 1;
+    c.brief = { cause: 'ملف الجودة بقي على حد الباقة المنتهية (٨ ميجا) بعد التجديد', action: 'إعادة تطبيق ملف الباقة الصحيح، على دفعتين', comp: '٥ جيجا' };
+    await step(c, 'قرار', 'إعادة تطبيق ملف الباقة الصحيح على ١٧٤ مشترك على دفعتين، وتعويض ٥ جيجا لكل واحد. الإجراء قليل الخطورة وينعكس، والتعويض تحت حد ١٠ جيجا وتحت السقف الشهري لكل مشترك: ينفّذه الوكيل بنفسه.', { auto: true });
     A.kpi.auto++;
-    await step(c, 'تنفيذ', `نُفّذ عبر نظام التفعيل. بلاغ ${c.ref} لفريق الفوترة: خلل في ربط التجديد بملف الجودة.`);
+    S.state.khaledProfile = 1;
+    await step(c, 'تنفيذ', 'الدفعة الأولى: ملف الباقة الصحيح على ١٠ مشتركين، منهم ••٤٤١٢.', { ms: 1000 });
+    const first = Math.round(S.subThroughput(i, S.state.minute));
+    await step(c, 'تحقق', `الدفعة الأولى رجعت طبيعية: ١٠ من ١٠، وسرعة ••٤٤١٢ صارت ${ar(first)} ميجا.`, { ms: 900 });
     await notify(c, 'khaled',
-      'سرعة إنترنت جوال العميل خالد نزلت من الصباح بسبب خلل عند الشركة بعد تجديد باقته، الشركة صلحته وأضافت له ٥ جيجا هدية، وما يحتاج يسوي شيء.',
-      `هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي. — ${OP}`,
-      ['شكراً 👍', 'المشكلة باقية']);
-    await step(c, 'تنفيذ', 'وصلت رسالة لكل متأثر: وش صار، وإنه انحل، والتعويض.');
-    await wait(2200);
+      `سرعة إنترنت جوال العميل خالد نزلت من الصباح بسبب خلل عند الشركة بعد تجديد باقته، الشركة صلحته وأضافت له ٥ جيجا هدية، وما يحتاج يسوي شيء. رقم البلاغ: ${c.ref}`,
+      `هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي. رقم البلاغ: ${c.ref}. — ${OP}`,
+      ['شكراً 👍', 'المشكلة باقية', 'أبي أكلم موظف']);
+    await step(c, 'تنفيذ', `الدفعة الثانية: الباقي (١٦٤) عبر نظام التفعيل، ثم ٥ جيجا ورسالة لكل متأثر فيها رقم البلاغ. وبلاغ ${c.ref} لفريق الفوترة: خلل في ربط التجديد بملف الجودة.`);
+    await wait(500);
     const back = Math.round(S.subThroughput(i, S.state.minute));
-    await step(c, 'تحقق', `سرعة ••٤٤١٢ رجعت ${ar(back)} ميجا. ١٧١ من ١٧٣ رجعوا طبيعي، و٢ أجهزتهم مطفية: يعيد فحصهم أول ما يشتغلون.`);
+    await step(c, 'تحقق', `سرعة ••٤٤١٢ ثابتة على ${ar(back)} ميجا. ١٧١ من ١٧٣ رجعوا طبيعي، و٢ أجهزتهم مطفية: يعيد فحصهم أول ما يشتغلون.`);
     A.kpi.calls += Math.round(174 * CALL_RATE);
     close(c, `انحلت لـ١٧٤ مشترك قبل ما يتصل أحد. ${ar(Math.round(174 * CALL_RATE))} مكالمة ما صارت (تقدير).`);
   }
@@ -106,6 +112,7 @@
     const arpu = S.avgArpu();
     const revenue = atRisk * arpu * 12;
     const c = openCase('zone', 'ضعف الشبكة في مكان دوام', 'المركز المالي ومحيطه');
+    c.brief = { cause: 'زحمة وقت الدوام على ٦ أبراج في المركز المالي ومحيطه', action: 'سعة إضافية مؤقتة بموافقة مدير تشغيل الشبكة', comp: 'ما فيه' };
     await step(c, 'رصد', `${ar(cells.length)} أبراج في المركز المالي ومحيطه: الزحمة ${ar(avgL)}٪ من قدرتها، والسرعة نزلت إلى ${ar(avgT)} ميجا.`, { tag: 'بيانات مجمّعة بدون هوية' });
     await step(c, 'تحليل', 'النمط يتكرر كل أيام الدوام من أسبوعين، من ٨:٣٠ ص إلى ٤ م. قبلها كانت المنطقة طبيعية.', { spark: true });
     await step(c, 'تحليل', `في المنطقة وقت الدوام حوالي ${ar(subs)} مشترك.`);
@@ -132,9 +139,9 @@
     cells.forEach((id) => (S.CELLS[id].boost = 1.8));
     await step(c, 'تنفيذ', `وافق ${who} الساعة ${clock(S.state.minute)}. تفعّلت السعة الإضافية على الأبراج.`);
     await notify(c, 'khaled',
-      'العميل خالد يداوم في المركز المالي، والشبكة كانت بطيئة هناك وقت الدوام لأسبوعين، والشركة أضافت سعة للمنطقة من اليوم. هذا إشعار خدمة وليس تسويق.',
-      `خالد، لاحظنا إن الشبكة كانت بطيئة وقت الدوام في المركز المالي الأسبوعين اللي فاتوا. أضفنا سعة للمنطقة من اليوم، وبتحس بالفرق في مكتبك. شكراً لصبرك. — ${OP}`,
-      ['شكراً 👍']);
+      `العميل خالد يداوم في المركز المالي، والشبكة كانت بطيئة هناك وقت الدوام لأسبوعين، والشركة أضافت سعة للمنطقة من اليوم. هذا إشعار خدمة وليس تسويق. رقم البلاغ: ${c.ref}`,
+      `خالد، لاحظنا إن الشبكة كانت بطيئة وقت الدوام في المركز المالي الأسبوعين اللي فاتوا. أضفنا سعة للمنطقة من اليوم، وبتحس بالفرق في مكتبك. رقم البلاغ: ${c.ref}. — ${OP}`,
+      ['شكراً 👍', 'أبي أكلم موظف']);
     await step(c, 'تنفيذ', 'إشعار خدمة (مو تسويق) للمشتركين اللي تأثروا في المنطقة.');
     await wait(1800);
     const m2 = S.state.minute;
@@ -156,6 +163,7 @@
     const startAt = clock(S.state.minute);
     const eta = clock(S.state.minute + 135);
     const c = openCase('outage', 'انقطاع في حي', 'النرجس');
+    c.brief = { cause: 'قطع في رابط الألياف اللي يغذي ٣ أبراج في النرجس', action: `بلاغ أولوية قصوى للفريق الميداني، والرجوع المتوقع ${eta}`, comp: '١ جيجا بعد رجوع الخدمة' };
     await step(c, 'رصد', `٣ أبراج في النرجس وقفت عن نقل البيانات فجأة الساعة ${startAt}.`);
     await step(c, 'تحليل', 'الكهرباء في الموقع سليمة، ورابط الألياف اللي يغذي الموقع مقطوع. السبب المرجّح: قطع أثناء حفريات.', { strong: true });
     await step(c, 'تحليل', `المتأثرين الحين: ${ar(affected)} مشترك.`);
@@ -163,8 +171,9 @@
     A.kpi.auto++;
     await step(c, 'تنفيذ', `بلاغ ${c.ref} لمركز التشغيل مع الموقع والسبب. الفريق الميداني بالطريق، والرجوع المتوقع ${eta}.`);
     await notify(c, 'khaled',
-      `انقطاع في شبكة الجوال بحي النرجس من الساعة ${startAt} بسبب قطع في كيبل ألياف، الفريق في الطريق، والرجوع المتوقع ${eta}، وبنرسل له أول ما ترجع.`,
-      `تنبيه: فيه انقطاع في الشبكة بحي النرجس من ${startAt} بسبب قطع في كيبل. فريقنا بالطريق، والرجوع المتوقع ${eta}. بنرسل لك أول ما ترجع. — ${OP}`);
+      `انقطاع في شبكة الجوال بحي النرجس من الساعة ${startAt} بسبب قطع في كيبل ألياف، الفريق في الطريق، والرجوع المتوقع ${eta}، وبنرسل له أول ما ترجع. رقم البلاغ: ${c.ref}`,
+      `تنبيه: فيه انقطاع في الشبكة بحي النرجس من ${startAt} بسبب قطع في كيبل. فريقنا بالطريق، والرجوع المتوقع ${eta}. رقم البلاغ: ${c.ref}. بنرسل لك أول ما ترجع. — ${OP}`,
+      ['أبي أكلم موظف']);
     await step(c, 'تنفيذ', `وصل تنبيه لـ${ar(affected)} مشترك قبل ما يتصلون.`);
     c.status = 'await-fix';
     c.waitingFix = true;
@@ -175,8 +184,8 @@
     cells.forEach((id) => (S.CELLS[id].fault = 1));
     await step(c, 'تحقق', `رجعت الخدمة الساعة ${clock(S.state.minute)}. الأبراج الثلاثة تنقل البيانات طبيعي.`);
     await notify(c, 'khaled',
-      'الخدمة رجعت في حي النرجس، والشركة أضافت ١ جيجا اعتذار للعميل.',
-      `رجعت الخدمة في النرجس ✅ نعتذر عن الانقطاع، وأضفنا لك ١ جيجا. — ${OP}`);
+      `الخدمة رجعت في حي النرجس، والشركة أضافت ١ جيجا اعتذار للعميل. رقم البلاغ: ${c.ref}`,
+      `رجعت الخدمة في النرجس ✅ نعتذر عن الانقطاع، وأضفنا لك ١ جيجا. رقم البلاغ: ${c.ref}. — ${OP}`);
     await step(c, 'تنفيذ', 'رسالة رجوع الخدمة و١ جيجا اعتذار لكل متأثر.');
     A.kpi.calls += Math.round(affected * CALL_RATE);
     close(c, `${ar(Math.round(affected * CALL_RATE))} مكالمة ما صارت (تقدير): المتأثرين عرفوا السبب والموعد قبل ما يسألون.`);
@@ -220,11 +229,56 @@
   };
   A.approve = function (caseId) { const c = A.cases.find((x) => x.id === caseId); if (c && c.approval && c.approval.resolve) c.approval.resolve(); };
   A.restore = function (caseId) { const c = A.cases.find((x) => x.id === caseId); if (c && c.fixed) c.fixed(); };
+  // ---------------- the customer answers back ----------------
+  // «المشكلة باقية» makes the agent read the line again; «أبي أكلم موظف», or a second «باقية», hands the case
+  // to a person with everything they need. These flows start outside run(), so they catch 'reset' themselves.
+  const STAFF = 'أبي أكلم موظف', STILL = 'المشكلة باقية';
+  function lastReading(c) {
+    const m = S.state.minute;
+    if (c.kind === 'speed') return `${ar(Math.round(S.subThroughput(S.KHALED, m)))} ميجا الساعة ${clock(m)}`;
+    if (c.kind === 'zone') { const z = zoneCells(); return `${ar(Math.round(z.reduce((a, x) => a + S.throughput(x, m), 0) / z.length))} ميجا متوسط المنطقة الساعة ${clock(m)}`; }
+    const down = outageCells().filter((x) => S.CELLS[x].fault === 0).length;
+    return down ? `${ar(down)} أبراج متوقفة الساعة ${clock(m)}` : `الأبراج الثلاثة شغّالة الساعة ${clock(m)}`;
+  }
+  async function handoff(c) {
+    c.handoff = true;
+    const b = c.brief || {};
+    await step(c, 'تنفيذ', 'تحوّلت الحالة لموظف خدمة العملاء، ومعها ملخص يشوفه قبل ما يكلّم العميل:', {
+      brief: [['رقم البلاغ', c.ref], ['السبب', b.cause || c.title], ['اللي تنفّذ', b.action || '—'], ['التعويض', b.comp || '—'], ['آخر قراءة', lastReading(c)]],
+    });
+    await notify(c, 'khaled', null,
+      `حوّلنا طلبك لموظف، ومعه كل تفاصيل حالتك وما تحتاج تشرح من جديد. رقم البلاغ: ${c.ref}. — ${OP}`);
+    await step(c, 'العميل', 'وصلت خالد رسالة التحويل. الحالة عند موظف.', { ms: 400 });
+    if (c.status === 'done' && c.summary && c.summary.indexOf('عند موظف') !== 0) c.summary = 'عند موظف ومعه ملخص الحالة. ' + c.summary;
+    changed();
+  }
+  async function recheck(c) {
+    const i = S.KHALED, m = S.state.minute;
+    const now = Math.round(S.subThroughput(i, m));
+    const usual = Math.round(S.throughput(S.servingCell(i, m), m));
+    const ok = S.state.khaledProfile >= 1 && now >= usual * 0.6;
+    await step(c, 'تحقق', `أعاد قراءة سرعة ••٤٤١٢ الحين: ${ar(now)} ميجا، ومعدّله على نفس البرج ${ar(usual)}. ${ok ? 'القراءة طبيعية.' : 'القراءة ما هي طبيعية.'}`, { strong: !ok });
+    if (!ok) return handoff(c);
+    await notify(c, 'khaled', null,
+      `فحصنا خطك الحين: السرعة ${ar(now)} ميجا وهي طبيعية. إذا لسه تحس ببطء، نحوّلك لموظف ومعه كل التفاصيل. رقم البلاغ: ${c.ref}. — ${OP}`,
+      ['تمام 👍', STAFF]);
+    await step(c, 'تنفيذ', 'رسالة ثانية لخالد فيها القراءة الفعلية ورقم البلاغ.', { ms: 400 });
+  }
   A.reply = function (msg) {
     const c = A.cases.find((x) => x.id === msg.caseId);
-    if (!c) return;
-    c.steps.push({ phase: 'العميل', text: msg.choice === 'المشكلة باقية' ? 'العميل ردّ: المشكلة باقية. الوكيل فتح فحص ثاني لجهازه.' : `العميل ردّ: «${msg.choice}»`, at: S.state.minute, reply: true });
+    if (!c || c.gen !== gen) return;
+    const still = msg.choice === STILL, staff = msg.choice === STAFF;
+    c.steps.push({ phase: 'العميل', text: still ? 'العميل ردّ إن المشكلة باقية.' : staff ? 'العميل طلب يكلّم موظف.' : `العميل ردّ: «${msg.choice}»`, at: S.state.minute, reply: true });
     changed();
+    // One follow-up at a time per case, and nothing more once a person has it (many phones can answer the same case).
+    if ((!still && !staff) || c.flow || c.handoff) return;
+    const toStaff = staff || c.stillCount >= 1 || c.kind !== 'speed';
+    if (still) c.stillCount = (c.stillCount || 0) + 1;
+    c.flow = true;
+    changed();
+    (toStaff ? handoff(c) : recheck(c))
+      .catch((e) => { if (e.message !== 'reset') console.error(e); })
+      .finally(() => { c.flow = false; changed(); });
   };
   A.busy = busy;
   A.active = () => A.cases.some((c) => c.status !== 'done');

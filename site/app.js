@@ -794,6 +794,7 @@
       const isNew = i >= (seenSteps[c.id] || 0);
       let extra = '';
       if (st.spark) extra += spark();
+      if (st.brief) extra += `<dl class="brief">${st.brief.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
       if (st.table) extra += `<table class="rank"><tr><th>المنطقة</th><th>إنذارات</th><th>مهددين</th><th>ريال/سنة</th></tr>${st.table.map((r, k) => `<tr class="${k === 0 ? 'first' : ''}"><td>${ar(k + 1)}. ${r[0]}</td><td class="num">${ar(r[1])}</td><td class="num">${ar(r[2])}</td><td class="num ${k === 0 ? 'r' : ''}">${ar(r[3])}</td></tr>`).join('')}</table>`;
       const tag = st.tag ? `<span class="tag">${st.tag}</span>` : st.auto ? '<span class="tag auto">ينفّذ بنفسه</span>' : st.approval ? '<span class="tag ask">يحتاج موافقة</span>' : '';
       return `<li class="${isNew && !reduced ? 'new' : ''}"><span class="ph-chip ph-${st.phase}">${st.phase}</span><div class="${st.strong ? 'strong' : ''}">${esc(st.text)}${tag}${extra}</div></li>`;
@@ -805,11 +806,11 @@
         return;
       }
       feed.innerHTML = A.cases.map((c) => {
-        const done = c.status === 'done';
+        const done = c.status === 'done' && !c.flow;
         const cls = done ? 'done' : c.status === 'await' ? 'wait' : 'live';
         const when = clock(c.start) + (c.end != null ? ` ← ${clock(c.end)}` : '');
         const tone = done ? 'done' : c.status === 'await' ? 'wait' : 'live';
-        const head = `<header class="ch"><h3><span class="tone ${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where"><span>${esc(c.place)} · <span class="ref">${c.ref}</span></span><button class="data-btn${sheetFor === c.id ? ' on' : ''}" data-data="${c.id}" aria-pressed="${sheetFor === c.id}">${ic('table')}البيانات</button></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
+        const head = `<header class="ch"><h3><span class="tone ${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${c.handoff ? `<span class="tag staff">${ic('users')}عند موظف</span>` : ''}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where"><span>${esc(c.place)} · <span class="ref">${c.ref}</span></span><button class="data-btn${sheetFor === c.id ? ' on' : ''}" data-data="${c.id}" aria-pressed="${sheetFor === c.id}">${ic('table')}البيانات</button></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
         if (done && !open[c.id]) {
           seenSteps[c.id] = c.steps.length;
           const land = !stamped[c.id] && !reduced ? ' landing' : ''; stamped[c.id] = 1;
@@ -819,7 +820,7 @@
         if (c.approval && !since[c.id]) since[c.id] = Date.now();
         if (c.approval) tail = `<div class="approve"><p><b>يحتاج موافقة ${esc(c.approval.who)}.</b> ${esc(c.approval.why)}</p><div class="row"><button class="btn go-approve" data-approve="${c.id}">${ic('check')}وافق <kbd>A</kbd></button><button class="btn ghost" data-approve="${c.id}" data-later="1">أراجعها بعدين</button><span class="wait-t" data-since="${c.id}"></span></div></div>`;
         if (c.waitingFix) tail = `<div class="approve field-fix"><p>الفريق الميداني يصلّح الكيبل، والوكيل يتابع البلاغ.</p><div class="row"><button class="btn" data-fix="${c.id}">رجعت الخدمة <kbd>F</kbd></button></div></div>`;
-        if (c.summary) tail = `<div class="done-line">${esc(c.summary)}</div>`;
+        if (c.summary && !c.flow) tail = `<div class="done-line">${esc(c.summary)}</div>`;
         const html = `<article class="case ${cls}" ${done ? `data-open="${c.id}"` : ''}>${head}<ul class="steps">${c.steps.map((st, i) => (i === 0 ? '' : stepHtml(c, st, i))).join('')}</ul>${tail}</article>`;
         seenSteps[c.id] = c.steps.length;
         return html;
