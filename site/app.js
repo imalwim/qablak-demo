@@ -131,6 +131,91 @@
   const STEPS = ['الشكوى', 'البيانات', 'الحل', 'الرسالة', 'الحالات'];
   const T0 = 8 * 60 + 2;
 
+  // ---------------- the ground: fibre routes behind every page ----------------
+  // Faint lines laid on hex angles (the map's own geometry), with traffic running along them: grey packets,
+  // and now and then one amber one, the agent's. Quiet enough that the map stays the brightest thing.
+  function ambient() {
+    const cv = document.createElement('canvas');
+    cv.className = 'ground';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.prepend(cv);
+    const ctx = cv.getContext('2d');
+    let routes = [], packets = [], base = null, w = 0, h = 0, dpr = 1, last = 0, nextAmber = 1200;
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    function build() {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      seed = 7; routes = [];
+      const n = Math.max(7, Math.round(h / 90));
+      const ANG = [0, Math.PI / 3, -Math.PI / 3];
+      for (let i = 0; i < n; i++) {
+        const fromRight = rnd() < 0.5;
+        let x = fromRight ? w + 20 : -20, y = (i + 0.3 + rnd() * 0.4) * (h / n);
+        const pts = [[x, y]];
+        while (fromRight ? x > -20 : x < w + 20) {
+          const a = pts.length % 2 ? ANG[Math.floor(rnd() * 3)] : 0;
+          const len = 70 + rnd() * 170;
+          x += (fromRight ? -1 : 1) * Math.cos(a) * len; y += Math.sin(a) * len;
+          y = Math.max(10, Math.min(h - 10, y));
+          pts.push([x, y]);
+        }
+        const seg = []; let L = 0;
+        for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(d); L += d; }
+        routes.push({ pts, seg, L });
+      }
+      base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
+      const b = base.getContext('2d'); b.scale(dpr, dpr);
+      b.lineWidth = 1; b.strokeStyle = 'rgba(242, 242, 240, .065)'; b.fillStyle = 'rgba(242, 242, 240, .13)';
+      routes.forEach((r) => {
+        b.beginPath(); r.pts.forEach(([x, y], k) => (k ? b.lineTo(x, y) : b.moveTo(x, y))); b.stroke();
+        r.pts.slice(1, -1).forEach(([x, y]) => { b.beginPath(); b.arc(x, y, 1.6, 0, Math.PI * 2); b.fill(); });
+      });
+      packets = routes.map((r, i) => ({ r, t: rnd() * r.L, v: 40 + rnd() * 50, amber: false, len: 46 }));
+    }
+    function at(r, t) {
+      for (let k = 0; k < r.seg.length; k++) {
+        if (t <= r.seg[k]) { const f = t / r.seg[k], a = r.pts[k], b = r.pts[k + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+        t -= r.seg[k];
+      }
+      return r.pts[r.pts.length - 1];
+    }
+    function frame(now) {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(base, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nextAmber -= dt;
+      if (nextAmber <= 0 && !packets.some((p) => p.amber)) {
+        const p = packets[Math.floor(Math.random() * packets.length)];
+        p.amber = true; p.t = 0; p.v = 150; p.len = 90; nextAmber = 4200 + Math.random() * 2600;
+      }
+      ctx.lineCap = 'round';
+      packets.forEach((p) => {
+        p.t += (p.v * dt) / 1000;
+        if (p.t > p.r.L + p.len) { p.t = -Math.random() * 300; if (p.amber) { p.amber = false; p.v = 40 + Math.random() * 50; p.len = 46; } }
+        const head = Math.max(0, Math.min(p.r.L, p.t)), tail = Math.max(0, Math.min(p.r.L, p.t - p.len));
+        if (head <= tail) return;
+        const [x1, y1] = at(p.r, tail), [x2, y2] = at(p.r, head);
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, p.amber ? 'rgba(255, 178, 63, 0)' : 'rgba(242, 242, 240, 0)');
+        g.addColorStop(1, p.amber ? 'rgba(255, 178, 63, .85)' : 'rgba(242, 242, 240, .32)');
+        ctx.strokeStyle = g; ctx.lineWidth = p.amber ? 1.6 : 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        // follow the route through its corners so a packet bends with the line
+        let t = tail;
+        for (let k = 0, acc = 0; k < p.r.seg.length; acc += p.r.seg[k], k++) { const c = acc + p.r.seg[k]; if (c > t && c < head) { const q = p.r.pts[k + 1]; ctx.lineTo(q[0], q[1]); } }
+        ctx.lineTo(x2, y2); ctx.stroke();
+      });
+      if (!reduced) requestAnimationFrame(frame);
+    }
+    build();
+    addEventListener('resize', () => { build(); if (reduced) frame(0); });
+    if (reduced) frame(0); else requestAnimationFrame(frame);
+  }
+
   function story() {
     document.title = 'قبلك | نعرف بالمشكلة قبلك';
     const s = S.HEX, W = S.W, H = S.H;
@@ -154,14 +239,20 @@
     const city = `<svg class="city" viewBox="-1.5 -1.5 ${W + 3} ${H + 3}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="شبكة الرياض: ${ar(S.CELLS.length)} برج">
       <g class="world" id="world">
         <g id="cells">${S.CELLS.map((c) => {
-          const cls = zone.has(c.id) ? ` z${zi < 2 ? ' hot' : ''}" style="--d:${(zi++) * 60}` : out.has(c.id) ? ` o" style="--d:${(oi++) * 80}` : '';
-          return `<polygon class="hex${cls}" data-id="${c.id}" points="${hexPoints(c.x, c.y, s * 0.94)}"/>`;
+          // Each tower's shade comes from its real load at 8:02, so busy districts read before anything happens.
+          // --b is its distance from Khaled: the city lights up outward from him when the page opens.
+          const cls = zone.has(c.id) ? ` z${zi < 2 ? ' hot' : ''}` : out.has(c.id) ? ' o' : '';
+          const d = zone.has(c.id) ? (zi++) * 60 : out.has(c.id) ? (oi++) * 80 : 0;
+          const f = mix('#1b1e23', '#323842', S.load(c.id, T0) * 1.15);
+          const b = Math.round(Math.hypot(c.x - kc.x, c.y - kc.y) * 34);
+          return `<polygon class="hex${cls}" data-id="${c.id}" style="--d:${d};--b:${b};--f:${f}" points="${hexPoints(c.x, c.y, s * 0.94)}"/>`;
         }).join('')}</g>
         ${labels}
         <g id="others">${others.map(([x, y], k) => `<circle class="oth" data-k="${k}" style="--d:${k * 4}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"/>`).join('')}</g>
         <g id="wires">${nodes.map(([n, x, y, hit]) => `<path class="wire${hit ? ' hit' : ''}" pathLength="1" d="${wire(x + 2.6, y + 0.6)}"/>`).join('')}</g>
         ${nodes.map(([n, x, y, hit]) => `<g class="srcnode${hit ? ' hit' : ''}" transform="translate(${x},${y})"><rect width="5.2" height="1.25" rx=".3"/><text x="2.6" y=".88" text-anchor="middle">${n}</text></g>`).join('')}
         <g class="kh" transform="translate(${kc.x.toFixed(2)},${kc.y.toFixed(2)})"><circle class="pulse"/><circle class="ring"/><circle class="pin"/><g class="tagme" transform="translate(1.05,-.6)"><rect width="2.4" height="1.25" rx=".62"/><text x="1.2" y=".9" text-anchor="middle">خالد</text></g></g>
+        <g class="agent" id="agent" aria-hidden="true"><circle class="halo"/><circle class="core"/></g>
       </g>
     </svg>`;
 
@@ -233,7 +324,7 @@
           <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
         <div class="tip" id="tip"></div>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
-          <span class="legend"><span><i style="background:#353b45"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
+          <span class="legend"><span><i style="background:#2b3038"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
       </div>
     </main>
     <footer class="colophon"><span>سما للاتصالات مشغّل افتراضي. الشبكة والمشتركين والأرقام كلها محاكاة.</span><span>قبلك</span></footer>`;
@@ -254,11 +345,53 @@
         world.style.transform = `translate(${(cx - z * kc.x).toFixed(2)}px, ${(cy - z * kc.y).toFixed(2)}px) scale(${z})`;
       } else world.style.transform = 'none';
     }
+    // The agent is the logo's amber dot, living on the map. It patrols the idle city, closes in on Khaled,
+    // stays by him while it fixes and messages, then stands over whichever case you point at.
+    const agent = $('#agent');
+    let booted = false, wanderT = null;
+    const centroid = (set) => { const a = Array.from(set).map((i) => S.CELLS[i]); return [a.reduce((v, c) => v + c.x, 0) / a.length, a.reduce((v, c) => v + c.y, 0) / a.length]; };
+    const PLACES = { speed: [kc.x - 1.25, kc.y + 1.05], zone: centroid(zone), outage: centroid(out) };
+    const placeAgent = (x, y) => { agent.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`; };
+    function agentFor(k) {
+      agent.classList.toggle('ping', k === 2);
+      if (k === -1) return;
+      if (k === 0) placeAgent(kc.x - 2.5, kc.y + 1.9);
+      else if (k === 4) { const p = PLACES[stage.dataset.hl] || PLACES.zone; placeAgent(p[0], p[1]); }
+      else placeAgent(PLACES.speed[0], PLACES.speed[1]);
+    }
+    function wander() {
+      clearTimeout(wanderT);
+      if (reduced || !booted) return;
+      wanderT = setTimeout(function hop() {
+        if (cur === -1) {
+          const c = S.CELLS[Math.floor(Math.random() * S.CELLS.length)];
+          placeAgent(c.x, c.y);
+          const poly = document.querySelector(`#cells [data-id="${c.id}"]`);
+          setTimeout(() => { poly.classList.add('seen'); setTimeout(() => poly.classList.remove('seen'), 900); }, 1300);
+        }
+        wanderT = setTimeout(hop, 2600);
+      }, 400);
+    }
+    function finishBoot() {
+      if (booted) return;
+      booted = true;
+      stage.classList.remove('boot', 'booting', 'alarm');
+      agent.classList.add('on');
+      agent.classList.remove('ping');
+      const logo = document.querySelector('.formhead .brand .dot'); if (logo) logo.style.opacity = '';
+      document.querySelectorAll('.flydot').forEach((f) => f.remove());
+      if (cur !== null) agentFor(cur);
+      wander();
+    }
+
     function setStep(k) {
       if (k === cur) return;
+      const first = cur === null;
       cur = k;
       stage.dataset.s = k;
       camera(k);
+      if (!first && !booted) finishBoot();
+      if (booted) agentFor(k);
       $('#cap').textContent = CAPS[k];
       if (k >= 0) sessionStorage.setItem('qablak-beat', k);
       pager.forEach((b, j) => { b.classList.toggle('done', j < k); if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
@@ -324,16 +457,60 @@
 
     // The three cases point at their place on the map.
     const cases = $('#cases');
-    cases.addEventListener('pointerover', (e) => { const a = e.target.closest('[data-case]'); stage.dataset.hl = a ? a.dataset.case : ''; });
-    cases.addEventListener('pointerleave', () => { stage.dataset.hl = ''; });
+    cases.addEventListener('pointerover', (e) => { const a = e.target.closest('[data-case]'); stage.dataset.hl = a ? a.dataset.case : ''; if (booted) agentFor(cur); });
+    cases.addEventListener('pointerleave', () => { stage.dataset.hl = ''; if (booted) agentFor(cur); });
 
     // A live network breathes: a few towers shift load every moment, only while the city is idle.
     if (!reduced) {
       const polys = Array.from(document.querySelectorAll('#cells .hex'));
       setInterval(() => {
-        if (cur !== -1) return;
-        for (let j = 0; j < 7; j++) { const p = polys[Math.floor(Math.random() * polys.length)]; p.style.fill = Math.random() < 0.5 ? '#2d323a' : ''; }
+        if (cur !== -1) { polys.forEach((p) => p.classList.remove('br')); return; }
+        for (let j = 0; j < 7; j++) polys[Math.floor(Math.random() * polys.length)].classList.toggle('br');
       }, 900);
+    }
+
+    // Opening: the city lights up outward from Khaled, his tower turns red, and the dot leaves the logo
+    // and lands on the map as the agent. Only on a fresh visit at the top; anything else skips straight to the end.
+    const back0 = +(sessionStorage.getItem('qablak-beat') || -1);
+    const cap = $('#cap');
+    agent.classList.add('still');
+    placeAgent(PLACES.speed[0], PLACES.speed[1]);
+    requestAnimationFrame(() => requestAnimationFrame(() => agent.classList.remove('still')));
+    if (reduced || back0 > 0 || scrollY > 40) finishBoot();
+    else {
+      stage.classList.add('boot');
+      requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove('boot'); stage.classList.add('booting'); }));
+      setTimeout(() => { if (booted) return; stage.classList.add('alarm'); cap.textContent = 'المركز المالي · سرعة عميل نزلت فجأة'; }, 1500);
+      setTimeout(() => {
+        if (booted) return;
+        const logo = document.querySelector('.formhead .brand .dot');
+        const r = logo.getBoundingClientRect(), m = world.getScreenCTM();
+        const tx = m.a * PLACES.speed[0] + m.e, ty = m.d * PLACES.speed[1] + m.f;
+        const fly = document.createElement('span');
+        fly.className = 'flydot';
+        fly.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+        document.body.appendChild(fly);
+        logo.style.opacity = '.2';
+        const dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height / 2), sc = (0.84 * m.a) / r.width;
+        fly.animate([
+          { transform: 'translate(0, 0) scale(1)' },
+          { transform: `translate(${(dx * 0.45).toFixed(1)}px, ${(dy * 0.35 - 50).toFixed(1)}px) scale(1.15)`, offset: 0.45 },
+          { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` },
+        ], { duration: 1000, easing: 'cubic-bezier(.55, 0, .2, 1)', fill: 'forwards' }).onfinish = () => {
+          fly.remove();
+          if (booted) return;
+          agent.classList.add('on', 'ping');
+          logo.style.transition = 'opacity .8s'; logo.style.opacity = '';
+          cap.textContent = 'قبلك لقاها قبل ما يتصل أحد';
+          setTimeout(() => { if (booted) return; stage.classList.remove('alarm'); agent.classList.remove('ping'); }, 1300);
+          setTimeout(() => {
+            if (booted) return;
+            finishBoot();
+            if (cur === -1) cap.textContent = CAPS['-1'];
+            wander();
+          }, 3200);
+        };
+      }, 1900);
     }
 
     function go(k) {
@@ -720,6 +897,7 @@
     renderFeed(); renderKpis(); renderControls(); draw();
   }
 
+  if (location.hash !== '#phone') ambient();
   if (location.hash === '#phone') phoneView();
   else if (location.hash === '#how') howView();
   else if (location.hash === '#room') warRoom();

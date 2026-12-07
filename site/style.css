@@ -32,7 +32,10 @@
 html { font-size: clamp(13px, 1.06vw, 22px); scroll-padding-top: var(--head); }
 html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 body { overflow-x: hidden; }
-#app { position: relative; }
+#app { position: relative; z-index: 1; }
+/* the ground: fibre routes with traffic, drawn by ambient() in app.js */
+.ground { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.flydot { position: fixed; z-index: 60; border-radius: 50%; background: var(--amber); pointer-events: none; will-change: transform; }
 button { font: inherit; cursor: pointer; color: inherit; }
 a { color: inherit; }
 ::selection { background: var(--amber); color: var(--amber-ink); }
@@ -91,8 +94,25 @@ kbd { font-family: var(--mono), var(--font); font-size: .82em; display: inline-g
 .stage { position: sticky; top: var(--head); height: calc(100vh - var(--head)); height: calc(100dvh - var(--head)); border-inline-start: 1px solid var(--line); overflow: hidden; background: radial-gradient(120% 80% at 50% 40%, var(--bg-2), var(--bg) 70%); }
 .stage svg.city { position: absolute; inset: 1.5rem 2rem 4rem; width: calc(100% - 4rem); height: calc(100% - 5.5rem); overflow: visible; }
 .world { transition: transform 1.1s var(--ease); transform-origin: 0 0; }
-.city .hex { fill: var(--cell); stroke: var(--bg); stroke-width: .12; transition: fill .9s var(--ease), opacity .6s; cursor: crosshair; }
+.city .hex { fill: var(--f, var(--cell)); stroke: var(--bg); stroke-width: .12; transition: fill .9s var(--ease), opacity .6s; cursor: crosshair; }
 .city .hex:hover { fill: #3a404a; }
+.city .hex.br { fill: #2f343c; }
+.city .hex.seen { fill: #474e5a; transition-duration: .25s; }
+/* opening: the city lights up outward from Khaled, then his tower turns red */
+.stage.boot .city .hex, .stage.boot .city .lbl, .stage.boot .kh { opacity: 0; transition: none; }
+.stage.booting .city .hex { transition: opacity .5s var(--ease) calc(var(--b, 0) * 1ms), fill .9s var(--ease); }
+.stage.booting .city .lbl, .stage.booting .kh { transition: opacity .6s var(--ease) .9s; }
+.stage.alarm .kh .ring { stroke: var(--red); stroke-width: .26; }
+.stage.alarm .kh .pin { fill: var(--red); }
+.stage.alarm .kh .pulse { animation: ping 1.4s var(--ease) infinite; }
+/* the agent: the logo's dot on the map */
+.agent { opacity: 0; transition: transform 1.4s var(--ease), opacity .4s; pointer-events: none; }
+.agent.still { transition: none; }
+.agent.on { opacity: 1; }
+.agent .core { fill: var(--amber); r: .42; }
+.agent .halo { fill: none; stroke: var(--amber); stroke-width: .08; r: .5; opacity: 0; }
+.agent.ping .halo { animation: aping 1.5s var(--ease) infinite; }
+@keyframes aping { 0% { opacity: .9; r: .5; } 100% { opacity: 0; r: 2.6; } }
 .city .hex.z, .city .hex.o { transition-delay: calc(var(--d, 0) * 1ms); }
 .stage[data-s='4'] .hex.z { fill: #c4643a; }
 .stage[data-s='4'] .hex.z.hot { fill: var(--red); }
@@ -100,8 +120,10 @@ kbd { font-family: var(--mono), var(--font); font-size: .82em; display: inline-g
 .stage[data-s='3'] .city .hex { opacity: .45; }
 .stage[data-hl='zone'] .hex:not(.z), .stage[data-hl='outage'] .hex:not(.o), .stage[data-hl='speed'] .hex { opacity: .3; }
 .stage[data-hl='speed'] .kh .ring { stroke: var(--amber); stroke-width: .3; }
-.city .lbl { font-size: 1px; font-weight: 500; fill: var(--text-3); pointer-events: none; transition: fill .4s, opacity .4s; }
-.city .lbl.on { fill: var(--text); font-weight: 700; }
+.city .lbl { font-size: 1px; font-weight: 500; fill: var(--text-3); stroke-width: .12px; pointer-events: none; transition: fill .4s, opacity .4s, font-size .9s var(--ease); }
+.city .lbl.on { fill: var(--text-2); font-weight: 600; }
+.stage[data-s='0'] .city .lbl { font-size: .42px; }
+.stage[data-s='0'] .city .lbl.on { fill: var(--text); }
 .city .home-cell { fill: #3a404a; }
 .oth { fill: var(--red); r: .26; opacity: 0; transition: fill .5s, opacity .5s; transition-delay: calc(var(--d, 0) * 1ms); }
 .stage[data-s='1'] .oth.in { opacity: .95; }
