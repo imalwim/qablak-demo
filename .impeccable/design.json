@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T10:13:34.659277+00:00",
+  "generatedAt": "2026-12-07T10:49:11.370207+00:00",
   "title": "Design System: Qablak (قبلك)",
   "extensions": {
     "colorMeta": {
@@ -267,11 +267,11 @@
       },
       "display": {
         "displayName": "Display",
-        "purpose": "Beat statement in white on the photo, key word amber; 1.7rem under 820px."
+        "purpose": "Beat statement in white on the photo, key word amber; 1.7rem under 820px. Page variant on #how: 2.4rem lh 1.4 (1.6rem mobile)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Panel titles."
+        "purpose": "Panel titles; data sheet title."
       },
       "title": {
         "displayName": "Title",
@@ -285,13 +285,33 @@
         "displayName": "Step",
         "purpose": "Agent feed steps."
       },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section heading on the photo (#how samples)."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "78% white line under a page statement on #how."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Data table cells; .92rem in the war-room sheet, .86rem under 820px."
+      },
+      "table-head": {
+        "displayName": "Table Head",
+        "purpose": "Sticky table header, ink-2 on #f4f5f8."
+      },
       "label": {
         "displayName": "Label",
         "purpose": "Meta, phase chips, tags, buttons (600-700)."
       },
       "ref": {
         "displayName": "Ref",
-        "purpose": "DM Mono, incident references only."
+        "purpose": "DM Mono, incident references; .76rem in the sheet head."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "DM Mono identifier columns in data tables and system names; .82rem in the sheet; LTR."
       }
     },
     "rootSize": {
@@ -328,6 +348,16 @@
         "name": "text-on-photo",
         "value": "0 2px 18px rgba(0,0,0,.45)",
         "purpose": "Display text over the wallpaper."
+      },
+      {
+        "name": "agent-card",
+        "value": "0 .5rem 1.6rem rgba(0,0,0,.3), inset 0 0 0 1.5px rgba(255,178,63,.55)",
+        "purpose": "Dark agent card on #how; amber ring marks the agent."
+      },
+      {
+        "name": "table-well",
+        "value": "inset 0 0 0 1px rgba(21,22,27,.1)",
+        "purpose": "Scroll well around a data table."
       }
     ],
     "materials": [
@@ -350,6 +380,16 @@
         "name": "focus-ring",
         "value": "outline: 3px solid #ffb23f; outline-offset: 3px",
         "purpose": "All focusable controls."
+      },
+      {
+        "name": "agent-glass",
+        "value": "background: rgba(11,13,20,.82); backdrop-filter: blur(24px)",
+        "purpose": "The agent card on #how."
+      },
+      {
+        "name": "evidence-sheet",
+        "value": "background: #fafafc (opaque)",
+        "purpose": "War-room data sheet; records read on an opaque surface."
       }
     ],
     "motion": [
@@ -372,6 +412,11 @@
         "name": "settle",
         "value": ".6s from translateY(.8rem), 60ms stagger",
         "purpose": "Beat content entering."
+      },
+      {
+        "name": "sheet",
+        "value": ".45s from translateX(-1.2rem), single curve",
+        "purpose": "Data sheet opening over the map."
       },
       {
         "name": "rise",
@@ -398,12 +443,12 @@
       {
         "name": "no-phone-column",
         "value": "1180px",
-        "purpose": "Room drops the phone column: 1fr 26rem."
+        "purpose": "Room drops the phone column: 1fr 26rem. #how architecture wraps to two columns."
       },
       {
         "name": "single-column",
         "value": "820px",
-        "purpose": "Everything stacks; root 15px; map 60vh."
+        "purpose": "Everything stacks; root 15px; map 60vh; architecture stacks with downward connectors; data sheet moves to <body> full-screen."
       }
     ],
     "mapRamps": {
@@ -423,7 +468,16 @@
     },
     "presenterKeys": {
       "story": "Left/Enter/Space/PageDown next; Right/PageUp back; Up unlocks the room",
-      "room": "1/2/3 (or Arabic-Indic) trigger cases; Space pause; R reset; A approve; F service restored"
+      "room": "1/2/3 (or Arabic-Indic) trigger cases; Space pause; R reset (closes sheet); A approve; F service restored; D (or ي) toggle data sheet; Esc close sheet"
+    },
+    "mapLegend": {
+      "swatch": ".8rem, radius .2rem",
+      "colors": [
+        "#c9cfdb",
+        "#ffb23f",
+        "#e0352b",
+        "#15161b"
+      ]
     }
   },
   "components": [
@@ -490,17 +544,34 @@
       "description": "Khaled's phone mock: near-black body, thin clock, sleeps under a veil and wakes when a message lands.",
       "html": "<div class=\"ds-device\"><div class=\"ds-screen\"><div class=\"ds-t\">٨:٠٩</div><div class=\"ds-veil\"></div></div></div>",
       "css": ".ds-device{width:11rem;aspect-ratio:9/19.2;border-radius:2.5rem;padding:.5rem;background:#050608;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 1.2rem 2.4rem rgba(0,0,0,.45)}.ds-screen{position:relative;height:100%;border-radius:2.05rem;overflow:hidden;background:linear-gradient(180deg,#1b2233,#3a2a18);color:#fff;font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;}.ds-t{text-align:center;font-size:3rem;font-weight:300;padding-top:1.5rem}.ds-veil{position:absolute;inset:0;background:#000;opacity:.62;transition:opacity 1.1s cubic-bezier(.16,1,.3,1)}.ds-device:hover .ds-veil{opacity:0;transition-duration:.35s}"
+    },
+    {
+      "name": "Data Table with Deciding Row",
+      "kind": "custom",
+      "refersTo": "data-table",
+      "description": "Real-shaped record table; the row the decision rests on is washed red and named in the «لقى» line.",
+      "html": "<div class=\"ds-dt\" dir=\"rtl\"><div class=\"ds-scroll\"><table><thead><tr><th>الوقت</th><th>البرج</th><th>ملف الجودة</th><th>ميجا</th></tr></thead><tbody><tr><td class=\"n\">٠٧:٤٠</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-300M</td><td class=\"n\">٦٩</td></tr><tr class=\"hit\"><td class=\"n\">٠٧:٥٥</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-8M</td><td class=\"n\">٧</td></tr><tr><td class=\"n\">٠٧:٥٨</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-8M</td><td class=\"n\">٦</td></tr></tbody></table></div><p class=\"ds-find\"><span>لقى</span><span>بعد إعادة الاتصال صارت جلساته على ملف AMBR-8M، والسرعة نزلت إلى ٧ ميجا.</span></p></div>",
+      "css": ".ds-dt{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:grid;gap:.7rem;color:#15161b;max-width:34rem;background:rgba(252,252,253,.86);padding:1rem;border-radius:1.6rem}.ds-scroll{overflow-x:auto;border-radius:.9rem;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(21,22,27,.1)}.ds-dt table{width:100%;border-collapse:collapse;font-size:.98rem}.ds-dt th{text-align:right;font-weight:600;font-size:.88rem;color:#3c3f49;padding:.55rem .8rem;background:#f4f5f8;border-bottom:1px solid rgba(21,22,27,.1)}.ds-dt td{padding:.5rem .8rem;border-bottom:1px solid rgba(21,22,27,.1);white-space:nowrap}.ds-dt tr:last-child td{border-bottom:0}.ds-dt .n{font-variant-numeric:tabular-nums}.ds-dt .c{font-family:'DM Mono',ui-monospace,monospace;font-size:.88rem;direction:ltr;text-align:right;color:#3c3f49}.ds-dt tr.hit td{background:#fde6e3;font-weight:600}.ds-dt tr.hit td.c{color:#e0352b}.ds-find{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;margin:0;font-size:1.02rem;line-height:1.7;font-weight:600}.ds-find span:first-child{font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;background:rgba(21,22,27,.07);color:#3c3f49;align-self:start}"
+    },
+    {
+      "name": "Agent Card",
+      "kind": "card",
+      "refersTo": "agent-card",
+      "description": "The agent on the #how architecture: dark glass, amber inset ring, the five-phase loop.",
+      "html": "<div style=\"background:#1d2230;padding:1rem;border-radius:1rem\"><div class=\"ds-agent\" dir=\"rtl\"><div class=\"ds-brand\">قبلك<span></span></div><p>يقرأ كل مشترك وكل برج كل دقيقة، ويقارن كل واحد بنفسه وبجيرانه.</p><ol><li><i class=\"r\">رصد</i>تجربة أحد نزلت عن طبيعته</li><li><i>تحليل</i>يربط المصادر ويلقى السبب</li><li><i class=\"k\">قرار</i>يختار الإجراء ويقيس خطورته</li><li><i class=\"a\">تنفيذ</i>ينفّذ ويبلّغ العميل</li><li><i class=\"g\">تحقق</i>يتأكد إن التجربة رجعت</li></ol></div></div>",
+      "css": ".ds-agent{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;max-width:22rem;border-radius:1.6rem;background:rgba(11,13,20,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 .5rem 1.6rem rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,178,63,.55);padding:1rem 1.1rem 1.1rem;color:#fff}.ds-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.5rem;line-height:1}.ds-brand span{width:.5rem;height:.5rem;border-radius:50%;background:#ffb23f;margin-top:-.9em}.ds-agent p{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.7;color:rgba(255,255,255,.78)}.ds-agent ol{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}.ds-agent li{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;font-size:.9rem;line-height:1.6}.ds-agent i{font-style:normal;font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;align-self:start}.ds-agent i.r{background:#fde6e3;color:#e0352b}.ds-agent i.k{background:#fff;color:#15161b}.ds-agent i.a{background:#fff1d9;color:#9a5a00}.ds-agent i.g{background:#dcf4e6;color:#1f9d5c}"
     }
   ],
   "narrative": {
     "northStar": "The Lock Screen at Stage Scale",
-    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, times inside the phone's status bar, and key caps.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.",
+    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.\n\nThe how-it-works page (`#how`) is the same wall with the architecture laid out as four notification columns (operator data, the agent, authority limits, actions) joined by thin connectors, then a tabbed sample of the records the agent reads. The data the agent read is also one key away in the war room, as an opaque sheet over the map. In both places a table proves a decision the same way: the one row it rests on is washed red and a «لقى» line under the table says what was found.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.",
     "keyCharacteristics": [
       "Full-bleed night photo wallpaper as the only background; never a flat dark fill behind content.",
       "One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).",
       "Thin 300-weight clock numerals against 700-weight Alexandria statements.",
       "Four-state semantic colour: amber / red / green / ink.",
-      "Lock-screen physics: drops, wakes and settles on one exponential ease-out."
+      "Lock-screen physics: drops, wakes and settles on one exponential ease-out.",
+      "Evidence as records: real-shaped data tables where the deciding row is washed red and named underneath."
     ],
     "rules": [
       {
@@ -514,18 +585,28 @@
         "section": "colors"
       },
       {
+        "name": "The Deciding Row Rule",
+        "body": "In a data table, red marks only the row (or rows) the agent's decision rests on: the row takes the red wash at 600 weight, its identifiers turn red, and a «لقى» line under the table (analyze chip plus a 600-weight sentence) says what that row means. No other row, column or cell is coloured. The wash and the line are the proof device; one without the other is not used.",
+        "section": "colors"
+      },
+      {
         "name": "The Thin Clock Rule",
         "body": "Time is always 300 weight at lock-screen scale; statements are always 700. The contrast between them is the world's typographic signature.",
         "section": "typography"
       },
       {
         "name": "The Mono Is Evidence Rule",
-        "body": "DM Mono appears only on machine identifiers (incident refs). Never for headings, labels or numbers.",
+        "body": "DM Mono appears only on machine identifiers (incident refs, cell codes, QoS profiles, system names). Never for headings, labels or numbers; measured values stay in Alexandria with tabular figures.",
         "section": "typography"
       },
       {
         "name": "The Glass Over Photo Rule",
         "body": "Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the wallpaper. If a surface does not sit on the photo, it does not need glass.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque Evidence Rule",
+        "body": "The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the photo. Tables elsewhere sit in a 72% white well inside glass.",
         "section": "elevation"
       },
       {
@@ -540,14 +621,16 @@
       "**Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.",
       "**Do** size in rem off the clamped root so the stage scales as one piece.",
       "**Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.",
-      "**Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it."
+      "**Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it.",
+      "**Do** show evidence as a real-shaped record table with the deciding row washed red and a «لقى» line beneath it."
     ],
     "donts": [
       "**Don't** build equal dark panels with KPI tiles; the war room is glass over the night photo.",
       "**Don't** replace the photo with a flat or gradient background.",
       "**Don't** use hard or offset shadows; depth is blur and soft ambient shadow.",
       "**Don't** use amber as text on light glass; use amber-deep on amber-wash.",
-      "**Don't** introduce a fifth state hue or a second display family."
+      "**Don't** introduce a fifth state hue or a second display family.",
+      "**Don't** colour table rows, columns or values for emphasis; red belongs only to the row the decision rests on."
     ]
   }
 }

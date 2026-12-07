@@ -26,3 +26,10 @@ FIRST VIEWPORT: Full-bleed wallpaper. Top center: date line and a giant thin clo
 FORM: Lock-screen notification world, position 1 on my ordered list (IMPECCABLE'S PICK, chosen by the user over the roll). seed:88f4ccc0b76f983f. Signature interaction: Khaled's phone in the war room sleeps dark; when the agent messages him the screen wakes (brightness and clock fade up) and the notification drops in with a spring, timed with an amber "قبل ما يتصل" mark on the case. Motion grammar: lock-screen physics, drops and wakes, exponential ease-out, reduced-motion respected.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+
+## Addition: #how and the room data sheet
+- #how stays in the same world. The architecture is grouped notification stacks plus the ink agent card with an amber ring; it is not a box-and-icon diagram. Tabbed sample tables follow.
+- Data truth: samples.js builds every value from sim.js at the case's start minute. The tower, baseline and loads match the agent feed. Profile names and alarm codes are illustrative.
+- Proof device: the row the agent relied on gets a red wash, and a «لقى» line states the finding under each table.
+- Legal line: per-customer use only to fix that customer's service, and cross-customer patterns aggregated with no identity, in line with PDPL. The CST early-repair rule is attributed.

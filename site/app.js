@@ -31,6 +31,12 @@
     users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.8a3 3 0 0 1 0 5.6M17.5 19a5.5 5.5 0 0 0-2.4-4.5"/>',
     cut: '<path d="M4 12h5M15 12h5"/><path d="M10.5 8.5 13.5 15.5"/>',
     check: '<path d="M5 12.5 10 17.5 19 7"/>',
+    table: '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M3.5 10h17M3.5 14.5h17M9.5 10v9"/>',
+    close: '<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>',
+    shield: '<path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/>',
+    send: '<path d="M4 11.5 20 4l-6.5 16-2.4-6.6z"/><path d="M11.1 13.4 20 4"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.4M12 18.1v2.4M3.5 12h2.4M18.1 12h2.4M6 6l1.7 1.7M16.3 16.3 18 18M6 18l1.7-1.7M16.3 7.7 18 6"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="1.8"/><path d="M12 9v11M4 13h16M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9"/>',
     hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v6M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5c0 4-2.5 6.5-6 6.5-2.6 0-4-1.4-5.4-3.6L4 13.8a1.5 1.5 0 0 1 2.5-1.6L8 14"/>',
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -138,7 +144,7 @@
             <div><span class="app data">${ic('chart')}</span><small>تحليلات NWDAF</small><span>تجربة الخدمة نزلت عند كل اللي جددوا بنفس الوقت <cite style="font-style:normal;color:var(--ink-3)">(3GPP TS 23.288)</cite></span></div>
           </div>
         </div>
-        <p class="src">نستخدمها لتصليح خدمة العميل نفسه. والأنماط بين العملاء تكون مجمّعة على مستوى البرج وبدون هوية.</p>`,
+        <p class="src">نستخدمها لتصليح خدمة العميل نفسه. والأنماط بين العملاء تكون مجمّعة على مستوى البرج وبدون هوية. <a class="peek" href="#how">شوف عيّنة من البيانات</a></p>`,
     },
     {
       clock: 8 * 60 + 9, compact: true, weak: false, arrive: true,
@@ -205,6 +211,108 @@
     show(i);
   }
 
+  // ---------------- data samples (shared by #how and the room's data sheet) ----------------
+  function dataTable(d) {
+    const head = d.cols.map(([h, k]) => `<th class="${k}">${esc(h)}</th>`).join('');
+    const body = d.rows.map((r, i) => `<tr class="${d.hit.includes(i) ? 'hit' : ''}">${r.map((v, j) => `<td class="${d.cols[j][1]}">${esc(v)}</td>`).join('')}</tr>`).join('');
+    return `<div class="dt">
+      <div class="dt-src"><span class="app data">${ic(d.icon)}</span><div><b>${esc(d.title)}</b><span>المصدر: ${esc(d.sys)} · ${esc(d.every)}</span></div>${d.private ? '<span class="tag">بيانات مجمّعة بدون هوية</span>' : ''}</div>
+      <div class="dt-scroll"><table class="data-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+      <p class="dt-find"><span class="ph-chip ph-تحليل">لقى</span><span>${esc(d.finding)}</span></p>
+    </div>`;
+  }
+
+  // ---------------- how it works ----------------
+  function howView() {
+    document.title = 'قبلك | كيف يشتغل';
+    document.body.classList.add('room');
+    const X = window.SAMPLES;
+    const tabs = X.all();
+    const src = [
+      ['pulse', 'جلسات البيانات', 'xDR', 'لحظي', 'xdr'],
+      ['tower', 'عدادات الأبراج', 'PM', 'كل ١٥ دقيقة', 'pm'],
+      ['plan', 'ملف المشترك والباقة', 'CRM · PCRF', 'عند كل تغيير', 'profile'],
+      ['alert', 'إنذارات الشبكة', 'OSS', 'لحظي', 'oss'],
+      ['chart', 'تحليلات الشبكة', 'NWDAF', 'يومي، مجمّع', 'agg'],
+    ];
+    const acts = [
+      ['gear', 'نظام التفعيل', 'يعيد تطبيق ملف الباقة، أو يفعّل سعة إضافية'],
+      ['alert', 'بلاغ لمركز التشغيل', 'برقم وموقع وسبب، بدل ثلاث إنذارات'],
+      ['send', 'رسالة للعميل', 'وش صار، والموعد، والتعويض. قبل ما يسأل'],
+      ['gift', 'تعويض', 'جيجا تنضاف للباقة تلقائياً'],
+    ];
+    app.innerHTML = `<div class="how">
+      <header class="top">
+        <div class="brand"><span>قبلك</span><span class="dot"></span></div>
+        <div class="who"><b>كيف يشتغل قبلك</b>مشغّل افتراضي · بيانات محاكاة</div>
+        <div class="grow"></div>
+        <a class="back" href="#">${ic('right')}القصة</a>
+        <a class="pill go" href="#room">غرفة العمليات ${ic('left')}</a>
+      </header>
+
+      <section class="how-intro">
+        <h1>ما يحتاج بيانات جديدة.</h1>
+        <p>يقرأ اللي عند المشغّل أصلاً، ويتصرف بحدود واضحة.</p>
+      </section>
+
+      <section class="arch" aria-label="مخطط النظام">
+        <div class="col">
+          <h2>بيانات المشغّل</h2>
+          <div class="note group src-list">
+            ${src.map(([i, n, sys, ev, tab]) => `<button class="row" data-tab="${tab}"><span class="app data">${ic(i)}</span><span><b>${n}</b><small>${ev}</small></span><span class="sys">${sys}</span></button>`).join('')}
+          </div>
+        </div>
+        <div class="link" aria-hidden="true">${ic('left')}</div>
+        <div class="col">
+          <h2>وكيل قبلك</h2>
+          <div class="agent-card">
+            <div class="brand"><span>قبلك</span><span class="dot"></span></div>
+            <p>يقرأ كل مشترك وكل برج كل دقيقة، ويقارن كل واحد بنفسه وبجيرانه.</p>
+            <ol class="loop">
+              <li><span class="ph-chip ph-رصد">رصد</span>تجربة أحد نزلت عن طبيعته</li>
+              <li><span class="ph-chip ph-تحليل">تحليل</span>يربط المصادر ويلقى السبب، ومين غيره متأثر</li>
+              <li><span class="ph-chip ph-قرار">قرار</span>يختار الإجراء ويقيس خطورته</li>
+              <li><span class="ph-chip ph-تنفيذ">تنفيذ</span>ينفّذ ويبلّغ العميل</li>
+              <li><span class="ph-chip ph-تحقق">تحقق</span>يتأكد إن التجربة رجعت</li>
+            </ol>
+          </div>
+        </div>
+        <div class="link" aria-hidden="true">${ic('left')}</div>
+        <div class="col">
+          <h2>حدود الصلاحية</h2>
+          <div class="gate auto"><b><span class="tag auto">ينفّذ بنفسه</span></b><ul><li>إجراء قليل الخطورة ويرجع</li><li>تعويض تحت ١٠ جيجا</li><li>إبلاغ العميل ببلاغ ومعلومة مؤكدة</li></ul><small>مثل: تصليح ملف الباقة، وبلاغ الانقطاع</small></div>
+          <div class="gate ask"><b><span class="tag ask">يحتاج موافقة</span></b><ul><li>أي تعديل على الشبكة</li><li>تعويض أكبر من الحد</li><li>أي شي يمس عملاء ما تأثروا</li></ul><small>مثل: سعة إضافية للمركز المالي</small></div>
+        </div>
+        <div class="link" aria-hidden="true">${ic('left')}</div>
+        <div class="col">
+          <h2>الإجراءات</h2>
+          <div class="note group act-list">
+            ${acts.map(([i, n, d]) => `<div class="row"><span class="app amber">${ic(i)}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}
+          </div>
+        </div>
+      </section>
+      <p class="src how-law">${ic('shield')}<span>بيانات العميل تُستخدم بس لتصليح خدمته هو. والأنماط بين العملاء مجمّعة على مستوى البرج وبدون هوية، تماشياً مع نظام حماية البيانات الشخصية. والإبلاغ المبكر هو اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل.</span></p>
+
+      <section class="samples" aria-labelledby="h-samples">
+        <div class="samples-head"><h2 id="h-samples">عيّنة من اللي يقرأه</h2><p>نفس شكل السجلات في أنظمة أي مشغّل. القيم محاكاة، والصف المعلّم هو اللي بنى عليه الوكيل قراره.</p></div>
+        <div class="panel">
+          <div class="tabs" role="tablist">${tabs.map((d, k) => `<button role="tab" data-tab="${d.id}" aria-selected="${k === 0}">${ic(d.icon)}${esc(d.title)}</button>`).join('')}</div>
+          <div id="tabbody"></div>
+        </div>
+      </section>
+      <a class="credit" href="https://commons.wikimedia.org/wiki/File:Riyadh_Traffic_at_night(107).jpg" target="_blank" rel="noopener">صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0</a>
+    </div>`;
+    function pick(id, scroll) {
+      const d = tabs.find((x) => x.id === id) || tabs[0];
+      document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === d.id)));
+      $('#tabbody').innerHTML = dataTable(d);
+      if (scroll) $('.samples').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) pick(b.dataset.tab); });
+    document.querySelector('.src-list').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) pick(b.dataset.tab, true); });
+    pick(tabs[0].id);
+  }
+
   // ---------------- the war room ----------------
   const FOCUS_LABELS = ['النرجس', 'المركز المالي', 'العليا', 'البطحاء', 'السلي', 'الملقا', 'الروضة', 'الملز', 'الشفا', 'الدرعية', 'النسيم', 'طويق'];
   function hexPoints(x, y, s) {
@@ -236,6 +344,7 @@
         <div class="brand"><span>قبلك</span><span class="dot"></span></div>
         <div class="who"><b>غرفة عمليات سما للاتصالات</b>مشغّل افتراضي · بيانات محاكاة</div>
         <button class="back" id="back">${ic('right')}القصة</button>
+        <a class="back" href="#how">${ic('table')}كيف يشتغل</a>
         <div class="grow"></div>
         <div class="watch" style="display:flex;gap:.5rem;flex-wrap:wrap">
           <span class="chip live"><span class="dot"></span>يراقب ${ar(S.N)} مشترك و${ar(S.CELLS.length)} برج</span>
@@ -245,9 +354,10 @@
         <div class="time"><div class="t num" id="clock"></div><div class="d">${esc(S.state.day)} · الرياض</div></div>
       </header>
       <div class="main">
-        <section class="panel" aria-labelledby="h-map">
+        <section class="panel mapp" aria-labelledby="h-map">
           <div class="ph"><h2 id="h-map">الشبكة الحين</h2><small>كل خلية برج، ولونها من سرعة المشتركين عليه</small></div>
           <div class="map" id="map"></div>
+          <div class="sheet" id="sheet" hidden></div>
         </section>
         <section class="panel" aria-labelledby="h-agent">
           <div class="ph"><h2 id="h-agent">الوكيل</h2><small>يرصد، يحلل، ويتصرف بنفسه</small></div>
@@ -280,7 +390,7 @@
       ${labels}
       <g class="me" id="me"><circle class="ring" r=".8"/><circle class="pin" r=".38"/><g class="tagme" transform="translate(1.05,-.55)"><rect width="2.5" height="1.3" rx=".65"/><text x="1.25" y=".93" text-anchor="middle">خالد</text></g></g>
     </svg>
-    <div class="legend"><span><i style="background:#c9cfdb"></i>سليم</span><span><i style="background:#ffb24f"></i>ضغط</span><span><i style="background:#e0352b"></i>سيئ</span><span><i style="background:#15161b"></i>متوقف</span></div>`;
+    <div class="legend"><span><i style="background:#c9cfdb"></i>سليم</span><span><i style="background:#ffb23f"></i>ضغط</span><span><i style="background:#e0352b"></i>سيئ</span><span><i style="background:#15161b"></i>متوقف</span></div>`;
     const polys = Array.from(document.querySelectorAll('#hexes polygon'));
 
     // Phone mock and QR.
@@ -311,6 +421,7 @@
     // Feed.
     const seenSteps = {};
     const open = {};
+    let sheetFor = null;
     function spark() {
       const days = [0.62, 0.6, 0.64, 0.3, 0.28, 0.66, 0.63, 0.98, 1.12, 1.18, 0.34, 0.31, 1.2, 1.25];
       const w = 300, h = 34;
@@ -337,7 +448,7 @@
         const cls = done ? 'done' : c.status === 'await' ? 'wait' : 'live';
         const when = clock(c.start) + (c.end != null ? ` ← ${clock(c.end)}` : '');
         const tone = done ? 'background:var(--green);color:#fff' : c.status === 'await' ? 'background:var(--ink);color:var(--amber)' : 'background:var(--amber);color:var(--ink)';
-        const head = `<header class="ch"><h3><span class="app" style="${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where">${esc(c.place)} · <span class="ref">${c.ref}</span></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
+        const head = `<header class="ch"><h3><span class="app" style="${tone}">${ic(done ? 'check' : c.approval ? 'hand' : CASE_ICON[c.kind] || 'alert')}</span><span>${esc(c.title)}${reached[c.id] ? `<span class="reached">${ic('check')}وصلت خالد قبل ما يتصل</span>` : ''}</span><small class="num">${when}</small></h3><div class="where"><span>${esc(c.place)} · <span class="ref">${c.ref}</span></span><button class="data-btn${sheetFor === c.id ? ' on' : ''}" data-data="${c.id}" aria-pressed="${sheetFor === c.id}">${ic('table')}البيانات</button></div>${!done && c.steps[0] ? `<p class="det"><span class="ph-chip ph-${c.steps[0].phase}">${c.steps[0].phase}</span><span>${esc(c.steps[0].text)}</span></p>` : ''}</header>`;
         if (done && !open[c.id]) {
           seenSteps[c.id] = c.steps.length;
           return `<article class="case done" data-open="${c.id}" title="اضغط لعرض الخطوات">${head}<div class="done-line">${esc(c.summary)}</div></article>`;
@@ -354,6 +465,8 @@
       if (live) { const last = live.querySelector('.approve') || live.querySelector('.steps li:last-child'); if (last) last.scrollIntoView({ block: 'end' }); }
     }
     $('#feed').addEventListener('click', (e) => {
+      const db = e.target.closest('[data-data]');
+      if (db) { e.stopPropagation(); toggleSheet(db.dataset.data); return; }
       const a = e.target.closest('[data-approve]');
       if (a) { if (!a.dataset.later) A.approve(a.dataset.approve); return; }
       const f = e.target.closest('[data-fix]');
@@ -362,6 +475,25 @@
       if (o) { open[o.dataset.open] = !open[o.dataset.open]; renderFeed(); }
     });
     A.onChange(() => { renderFeed(); renderKpis(); renderControls(); });
+
+    // Data sheet: what the agent read for one case, as the network looked when the case began.
+    function toggleSheet(id) {
+      sheetFor = sheetFor === id ? null : id;
+      const sh = $('#sheet');
+      const c = A.cases.find((x) => x.id === sheetFor);
+      if (!c) { sheetFor = null; sh.hidden = true; renderFeed(); return; }
+      const tables = window.SAMPLES.byCase(c.kind, c.kind === 'speed' ? c.start : undefined);
+      sh.innerHTML = `<div class="sheet-head"><div><h2>اللي قرأه الوكيل</h2><small>${esc(c.title)} · <span class="ref">${c.ref}</span> · قيم محاكاة</small></div>
+        <a class="back dark" href="#how">كيف يشتغل</a><button class="x" data-close aria-label="سكّر البيانات">${ic('close')}</button></div>
+        <div class="sheet-body">${tables.map(dataTable).join('')}</div>`;
+      // On a phone the sheet covers the screen; a panel with backdrop-filter would trap a fixed child, so it moves to <body>.
+      const host = matchMedia('(max-width: 820px)').matches ? document.body : $('.mapp');
+      if (sh.parentNode !== host) host.appendChild(sh);
+      sh.hidden = false;
+      sh.scrollTop = 0;
+      renderFeed();
+    }
+    $('#sheet').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) toggleSheet(sheetFor); });
 
     function renderKpis() {
       const k = A.kpi;
@@ -386,15 +518,17 @@
     function act(k) {
       if (k === '1' || k === '2' || k === '3') A.trigger(+k);
       if (k === 'p') { S.state.paused = !S.state.paused; renderControls(); }
-      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); B.send({ type: 'reset' }); }
+      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); B.send({ type: 'reset' }); if (sheetFor) toggleSheet(sheetFor); }
       if (k === 'a') { const c = A.cases.find((x) => x.approval); if (c) A.approve(c.id); }
       if (k === 'f') { const c = A.cases.find((x) => x.waitingFix); if (c) A.restore(c.id); }
+      if (k === 'd') { const c = A.cases.find((x) => x.status !== 'done') || A.cases[0]; if (sheetFor) toggleSheet(sheetFor); else if (c) toggleSheet(c.id); }
       draw();
     }
     document.querySelector('.ctl').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) act(b.dataset.k); });
     document.addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input,textarea')) return;
-      const map = { '1': '1', '2': '2', '3': '3', '١': '1', '٢': '2', '٣': '3', ' ': 'p', r: 'r', R: 'r', a: 'a', A: 'a', f: 'f', F: 'f' };
+      const map = { '1': '1', '2': '2', '3': '3', '١': '1', '٢': '2', '٣': '3', ' ': 'p', r: 'r', R: 'r', a: 'a', A: 'a', f: 'f', F: 'f', d: 'd', D: 'd', 'ي': 'd' };
+      if (e.key === 'Escape' && sheetFor) { toggleSheet(sheetFor); return; }
       if (map[e.key]) { e.preventDefault(); act(map[e.key]); }
     });
 
@@ -443,6 +577,7 @@
   }
 
   if (location.hash === '#phone') phoneView();
+  else if (location.hash === '#how') howView();
   else if (location.hash === '#room') warRoom();
   else story();
   window.addEventListener('hashchange', () => location.reload());
