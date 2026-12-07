@@ -276,7 +276,7 @@
         <section class="step hero" data-s="-1" aria-labelledby="h0">
           <h1 id="h0">نعرف بالمشكلة <span class="a">قبلك</span></h1>
           <p><b>قبلك سوفتوير لشركات الاتصالات، يتركّب داخل أنظمتها.</b> يقرأ بيانات الشبكة اللي عند المشغّل أصلاً، ويلقى مشكلة العميل ويحلها، ويوصله الخبر قبل ما يتصل.</p>
-          <div class="acts"><a class="btn primary" href="#room">افتح غرفة العمليات ${ic('left')}</a><button class="btn ghost" data-go="0">شوف كيف ${ic('down')}</button></div>
+          <div class="acts"><a class="btn primary" href="#room">افتح غرفة العمليات ${ic('left')}</a><button class="btn ghost" data-go="0">شوف كيف ${ic('down')}</button><button class="btn ghost" data-film>${ic('play')}شاهد الدقيقة</button></div>
           <div class="facts"><div><b>${ar(S.CELLS.length)}</b><span>برج في الرياض</span></div><div><b>٥٠٬٠٠٠</b><span>مشترك يقراهم كل دقيقة</span></div><div><b>${ar(3)}</b><span>حالات يحلها قدامك</span></div></div>
         </section>
 
@@ -535,6 +535,18 @@
     }
     pager.forEach((b, k) => b.addEventListener('click', () => go(k)));
     document.querySelector('[data-go]').addEventListener('click', () => go(0));
+    // «شاهد الدقيقة»: the 60-second film in a plain player over the page.
+    document.querySelector('[data-film]').addEventListener('click', () => {
+      const box = document.createElement('div');
+      box.className = 'film';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'مقطع قبلك، دقيقة');
+      box.innerHTML = `<div class="film-in"><video src="qablak-60s.mp4" poster="qablak-60s.jpg" controls autoplay playsinline></video><button class="x" aria-label="سكّر المقطع">${ic('close')}</button></div>`;
+      const shut = () => { box.remove(); document.removeEventListener('keydown', esc1); };
+      const esc1 = (e) => { if (e.key === 'Escape') shut(); };
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.x')) shut(); });
+      document.addEventListener('keydown', esc1);
+      document.body.appendChild(box);
+    });
     document.addEventListener('keydown', (e) => {
       if (['ArrowDown', 'ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
       if (['ArrowUp', 'ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }

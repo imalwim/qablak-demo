@@ -679,3 +679,10 @@ body.how-page { overflow: auto; }
 .how-op li { display: flex; gap: .7rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: var(--r-3); border: 1px solid var(--line); background: var(--surface); font-size: 1rem; line-height: 1.7; color: var(--text); }
 .how-op li .i { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .2rem; color: var(--amber-text); }
 @media (max-width: 820px) { .how-op ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* «شاهد الدقيقة»: the film over the page */
+.film { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 2rem; background: rgba(31, 27, 22, .55); }
+.film-in { position: relative; width: min(100%, 1280px); }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-3); background: var(--bg); }
+.film .x { position: absolute; top: -.9rem; left: -.9rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--surface); color: var(--text); font-size: 1.2rem; }
+@media (max-width: 820px) { .film { padding: 1rem; } .film .x { top: -1.2rem; left: 0; } }
