@@ -275,13 +275,13 @@
       <div class="steps-col">
         <section class="step hero" data-s="-1" aria-labelledby="h0">
           <h1 id="h0">نعرف بالمشكلة <span class="a">قبلك</span></h1>
-          <p><b>قبلك وكيل ذكي لشركات الاتصالات.</b> يقرأ بيانات الشبكة اللي عند المشغّل أصلاً، ويلقى مشكلة العميل ويحلها، ويوصله الخبر قبل ما يتصل.</p>
+          <p><b>قبلك سوفتوير لشركات الاتصالات، يتركّب داخل أنظمتها.</b> يقرأ بيانات الشبكة اللي عند المشغّل أصلاً، ويلقى مشكلة العميل ويحلها، ويوصله الخبر قبل ما يتصل.</p>
           <div class="acts"><a class="btn primary" href="#room">افتح غرفة العمليات ${ic('left')}</a><button class="btn ghost" data-go="0">شوف كيف ${ic('down')}</button></div>
           <div class="facts"><div><b>${ar(S.CELLS.length)}</b><span>برج في الرياض</span></div><div><b>٥٠٬٠٠٠</b><span>مشترك يقراهم كل دقيقة</span></div><div><b>${ar(3)}</b><span>حالات يحلها قدامك</span></div></div>
         </section>
 
         <section class="step sec" data-s="0" aria-labelledby="h1">
-          <h2 id="h1">الساعة ٨:٠٢، نت خالد صار <em class="r">أبطأ ١٠ مرات</em></h2>
+          <h2 id="h1">الساعة <span class="clk">٨:٠٢</span>، نت خالد صار <em class="r">أبطأ ١٠ مرات</em></h2>
           <div class="meter"><span class="lab">سرعة الإنترنت عند خالد، المركز المالي</span><span class="big" id="speed">٧٢</span><span class="unit"><span>ميجا</span><b id="speed-note">طبيعية</b></span><span class="track" id="track"><i></i></span></div>
           <div class="chat"><span class="lab"><span>الرسائل · فهد</span><span>٨:١٢</span></span><p>صوتك يقطع، اطلع وادخل!</p></div>
           <p>البرج اللي يخدمه سليم. <b>ما اتصل، وما اشتكى.</b> وأغلب العملاء كذا: يتضايقون بصمت، ويوم ينتهي العقد يروحون.</p>
@@ -303,7 +303,7 @@
         <section class="step sec" data-s="2" aria-labelledby="h3">
           <h2 id="h3"><em>قبلك</em> صلّحها بنفسه في ٧ دقايق</h2>
           <div class="big-count"><b id="fixed">٠</b><span>مشترك رجعت سرعتهم، وانضاف لهم ٥ جيجا تعويض</span></div>
-          <div class="timeline"><div><span>رصد</span><b>٨:٠٢</b></div><div><span>عرف السبب</span><b>٨:٠٥</b></div><div><span>صلّح وأرسل</span><b>٨:٠٩</b></div><div><span>مكالمات الشكوى</span><b>صفر</b></div></div>
+          <div class="timeline"><div><span>رصد</span><b class="clk">٨:٠٢</b></div><div><span>عرف السبب</span><b class="clk">٨:٠٥</b></div><div><span>صلّح وأرسل</span><b class="clk">٨:٠٩</b></div><div><span>مكالمات الشكوى</span><b>صفر</b></div></div>
           <p class="rule"><span class="tag auto">ينفّذ بنفسه</span><span>الإجراء قليل الخطورة ويرجع، والتعويض تحت ١٠ جيجا. أي تعديل على الشبكة نفسها يحتاج موافقة مدير.</span></p>
           <p class="src">وهذا اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل أو يبلّغ العميل، أيهما أسبق.</p>
         </section>
@@ -647,6 +647,15 @@
       </section>
       <p class="how-law">${ic('shield')}<span>بيانات العميل تُستخدم بس لتصليح خدمته هو. والأنماط بين العملاء مجمّعة على مستوى البرج وبدون هوية، تماشياً مع نظام حماية البيانات الشخصية. والإبلاغ المبكر هو اللي تطلبه هيئة الاتصالات: الإصلاح يبدأ من لحظة ما يكتشف المشغّل العطل.</span></p>
 
+      <section class="how-op" aria-labelledby="h-op">
+        <h2 id="h-op">للمشغّل</h2>
+        <ul>
+          <li>${ic('shield')}<span>يتركّب داخل بيئتكم، وبيانات المشتركين ما تطلع منها.</span></li>
+          <li>${ic('plan')}<span>يقرأ من أنظمتكم الحالية وينفّذ عبر واجهاتها، وما يستبدل أي نظام.</span></li>
+          <li>${ic('hand')}<span>الصلاحية تتدرج: قراءة فقط، ثم نوع إجراء واحد، ثم التوسع بقراركم.</span></li>
+        </ul>
+      </section>
+
       <section class="samples" aria-labelledby="h-samples">
         <div class="samples-head"><h2 id="h-samples">عيّنة من اللي يقرأه</h2><p>نفس شكل السجلات في أنظمة أي مشغّل. القيم محاكاة، والصف المعلّم هو اللي بنى عليه الوكيل قراره.</p></div>
         <div class="board">
@@ -749,6 +758,7 @@
             </div>
           </section>
         </div>
+        <div class="mv-mini" id="mini" aria-hidden="true"><b id="mini-c"></b><span class="num" id="mini-p"></span><span class="tag" id="mini-a"></span></div>
         <section class="mv-acc" aria-labelledby="h-acc">
           <div class="samples-head"><h2 id="h-acc">الدقة على حالات ما شافها النموذج</h2><p class="mv-limit" id="limit"></p></div>
           <div class="mv-tables">
@@ -788,6 +798,7 @@
       $('#action').textContent = r.action;
       $('#truth').textContent = truth ? 'السبب الحقيقي المزروع في هذي الحالة: ' + truth : 'قراءات معدّلة يدوياً.';
       const top = Math.max(...r.probabilities.map((p) => p.p));
+      $('#mini-c').textContent = r.cause; $('#mini-p').textContent = pct(r.confidence); $('#mini-a').textContent = r.authority; $('#mini-a').className = a.className;
       $('#bars').innerHTML = r.probabilities.map((p) => `<div class="mv-bar${p.p === top ? ' top' : ''}"><span>${esc(p.cause)}</span><div><i style="transform:scaleX(${p.p.toFixed(4)})"></i></div><b class="num">${pct(p.p)}</b></div>`).join('');
       return r;
     }
@@ -817,6 +828,8 @@
       return `<div class="dt-scroll"><table class="data-table mv-table"><thead><tr><th>الطريقة</th><th class="num">أعطال التُقطت</th><th class="num">إنذار كاذب</th><th class="num">تعويض خاطئ</th></tr></thead><tbody>${rows.map(([n, s]) => `<tr class="${/قبلك/.test(n) ? 'hit' : ''}"><td>${esc(n)}</td><td class="num">${pct(s['أعطال_التُقطت_تلقائياً'])}</td><td class="num">${pct(s['الإنذار_الكاذب'])}</td><td class="num">${pct(s['التعويض_الخاطئ'])}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
+    // On a phone the verdict sits below the sliders: a small bar at the bottom keeps it in sight while you drag.
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => $('#mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top > 0)).observe($('.mv-decision'));
     loadModel().then((QM) => {
       M = QM; D = window.QABLAK_MODEL_DATA;
       const pres = $('#presets');
