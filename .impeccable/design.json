@@ -1,464 +1,553 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T15:50:43.128459+00:00",
-  "title": "Design System: Qablak",
+  "generatedAt": "2026-12-07T10:13:34.659277+00:00",
+  "title": "Design System: Qablak (قبلك)",
   "extensions": {
     "colorMeta": {
-      "sheet-white": {
+      "night": {
         "role": "neutral",
-        "displayName": "Sheet White",
-        "canonical": "#ffffff",
+        "displayName": "Riyadh Night",
+        "canonical": "#0b0d14",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
-        ]
-      },
-      "gypsum-surface": {
-        "role": "neutral",
-        "displayName": "Gypsum Surface",
-        "canonical": "#f4f4f4",
-        "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#161a27",
+          "#282f48",
+          "#3e4970",
+          "#536297",
+          "#7583b3",
+          "#9ca6c9",
+          "#c4cade",
+          "#ebedf4"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#111111",
+        "canonical": "#15161b",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1b1c22",
+          "#31333f",
+          "#4c4f62",
+          "#676c84",
+          "#878ba1",
+          "#a9acbc",
+          "#cbcdd7",
+          "#eeeef2"
         ]
       },
-      "biro-blue": {
-        "role": "primary",
-        "displayName": "Biro Blue",
-        "canonical": "#1a4be0",
-        "tonalRamp": [
-          "#151d38",
-          "#1d316c",
-          "#1f41a8",
-          "#2051e4",
-          "#6281e0",
-          "#9cade3",
-          "#cbd3eb",
-          "#eef0f7"
-        ]
-      },
-      "biro-blue-deep": {
-        "role": "primary",
-        "displayName": "Biro Blue Deep",
-        "canonical": "#1438b0",
-        "tonalRamp": [
-          "#151d38",
-          "#1d2f6d",
-          "#1f3ea8",
-          "#204de4",
-          "#617fe0",
-          "#9cace3",
-          "#cbd3eb",
-          "#eef0f7"
-        ]
-      },
-      "biro-blue-wash": {
-        "role": "primary",
-        "displayName": "Biro Blue Wash",
-        "canonical": "#e8eefc",
-        "tonalRamp": [
-          "#151f37",
-          "#1f366b",
-          "#2149a6",
-          "#235ce1",
-          "#6388de",
-          "#9db2e2",
-          "#ccd5eb",
-          "#eef0f7"
-        ]
-      },
-      "stop-red": {
-        "role": "secondary",
-        "displayName": "Stop Red",
-        "canonical": "#d02b20",
-        "tonalRamp": [
-          "#371816",
-          "#692520",
-          "#a32c24",
-          "#dd3328",
-          "#db6e66",
-          "#e0a39f",
-          "#eacecc",
-          "#f7eeee"
-        ]
-      },
-      "stop-red-wash": {
-        "role": "secondary",
-        "displayName": "Stop Red Wash",
-        "canonical": "#fcebea",
-        "tonalRamp": [
-          "#371716",
-          "#6a241f",
-          "#a42a23",
-          "#df3025",
-          "#dc6c65",
-          "#e1a19e",
-          "#ebcecc",
-          "#f7eeee"
-        ]
-      },
-      "graphite": {
+      "ink-2": {
         "role": "neutral",
-        "displayName": "Graphite",
-        "canonical": "#444444",
+        "displayName": "Ink 2",
+        "canonical": "#3c3f49",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1c1d22",
+          "#33353e",
+          "#4e525f",
+          "#6a6f81",
+          "#898e9e",
+          "#abaeba",
+          "#cdcfd6",
+          "#eeeff1"
         ]
       },
-      "pencil-grey": {
+      "ink-3": {
         "role": "neutral",
-        "displayName": "Pencil Grey",
-        "canonical": "#6b6b6b",
+        "displayName": "Ink 3",
+        "canonical": "#5d616c",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1c1e21",
+          "#34363c",
+          "#50545d",
+          "#6d717e",
+          "#8c909c",
+          "#adb0b8",
+          "#ced0d5",
+          "#efeff1"
         ]
       },
-      "hairline": {
+      "frost": {
+        "role": "neutral",
+        "displayName": "Frost",
+        "canonical": "rgba(252, 252, 253, .86)",
+        "tonalRamp": [
+          "#181825",
+          "#2d2d43",
+          "#454568",
+          "#5e5e8d",
+          "#7e7ea9",
+          "#a3a3c2",
+          "#c8c8da",
+          "#ededf3"
+        ]
+      },
+      "frost-strong": {
+        "role": "neutral",
+        "displayName": "Frost Strong",
+        "canonical": "rgba(255, 255, 255, .95)",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#575757",
+          "#757575",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f0f0f0"
+        ]
+      },
+      "frost-dark": {
+        "role": "neutral",
+        "displayName": "Dark Frost",
+        "canonical": "rgba(20, 22, 30, .58)",
+        "tonalRamp": [
+          "#181b25",
+          "#2d3143",
+          "#454c68",
+          "#5e678d",
+          "#7e87a9",
+          "#a3a9c2",
+          "#c8ccda",
+          "#edeef3"
+        ]
+      },
+      "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#e4e4e4",
+        "canonical": "rgba(21, 22, 27, .1)",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1b1c22",
+          "#31333f",
+          "#4c4f62",
+          "#676c84",
+          "#878ba1",
+          "#a9acbc",
+          "#cbcdd7",
+          "#eeeef2"
         ]
       },
-      "hairline-soft": {
+      "on-wall": {
         "role": "neutral",
-        "displayName": "Hairline Soft",
-        "canonical": "#ededed",
+        "displayName": "On Wall",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1f1f1f",
+          "#383838",
+          "#575757",
+          "#757575",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f0f0f0"
         ]
       },
-      "code-black": {
+      "on-wall-2": {
         "role": "neutral",
-        "displayName": "Code Black",
-        "canonical": "#0f0f0f",
+        "displayName": "On Wall 2",
+        "canonical": "rgba(255, 255, 255, .78)",
         "tonalRamp": [
-          "#262626",
-          "#454545",
-          "#636363",
-          "#828282",
-          "#a1a1a1",
-          "#bfbfbf",
-          "#dbdbdb",
-          "#f2f2f2"
+          "#1f1f1f",
+          "#383838",
+          "#575757",
+          "#757575",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f0f0f0"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Sodium Amber",
+        "canonical": "#ffb23f",
+        "tonalRamp": [
+          "#3d2500",
+          "#704300",
+          "#ad6800",
+          "#eb8d00",
+          "#ffa929",
+          "#ffc266",
+          "#ffdaa3",
+          "#fff3e0"
+        ]
+      },
+      "amber-deep": {
+        "role": "primary",
+        "displayName": "Burnt Amber",
+        "canonical": "#9a5a00",
+        "tonalRamp": [
+          "#3d2400",
+          "#704200",
+          "#ad6500",
+          "#eb8900",
+          "#ffa629",
+          "#ffbf66",
+          "#ffd9a3",
+          "#fff2e0"
+        ]
+      },
+      "amber-wash": {
+        "role": "primary",
+        "displayName": "Amber Wash",
+        "canonical": "#fff1d9",
+        "tonalRamp": [
+          "#3d2500",
+          "#704300",
+          "#ad6800",
+          "#eb8d00",
+          "#ffa929",
+          "#ffc266",
+          "#ffdaa3",
+          "#fff3e0"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Fault Red",
+        "canonical": "#e0352b",
+        "tonalRamp": [
+          "#350a08",
+          "#62130e",
+          "#971d16",
+          "#cd281e",
+          "#e44d44",
+          "#eb807a",
+          "#f3b3af",
+          "#fbe6e4"
+        ]
+      },
+      "red-wash": {
+        "role": "secondary",
+        "displayName": "Red Wash",
+        "canonical": "#fde6e3",
+        "tonalRamp": [
+          "#350a08",
+          "#62130e",
+          "#971d16",
+          "#cd281e",
+          "#e44d44",
+          "#eb807a",
+          "#f3b3af",
+          "#fbe6e4"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Resolved Green",
+        "canonical": "#1f9d5c",
+        "tonalRamp": [
+          "#0a331e",
+          "#135e37",
+          "#1d9155",
+          "#27c473",
+          "#4cdc92",
+          "#7fe6b1",
+          "#b2f0d0",
+          "#e5faef"
+        ]
+      },
+      "green-wash": {
+        "role": "secondary",
+        "displayName": "Green Wash",
+        "canonical": "#dcf4e6",
+        "tonalRamp": [
+          "#0a331e",
+          "#135e37",
+          "#1d9155",
+          "#27c473",
+          "#4cdc92",
+          "#7fe6b1",
+          "#b2f0d0",
+          "#e5faef"
         ]
       }
     },
     "typographyMeta": {
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "Lock-screen time, 300 weight; compact min(11vh, 6.4rem); room 2.6rem; phone 4.2em."
+      },
       "display": {
-        "displayName": "Close Word",
-        "purpose": "The brand name at the end of the home page only, Alexandria 800, followed by a blue dot."
+        "displayName": "Display",
+        "purpose": "Beat statement in white on the photo, key word amber; 1.7rem under 820px."
       },
       "headline": {
-        "displayName": "Hero Headline",
-        "purpose": "The hero h1; 1.04 line-height in English."
+        "displayName": "Headline",
+        "purpose": "Panel titles."
       },
       "title": {
-        "displayName": "Section Title",
-        "purpose": "Section h2s, balanced wrap; English tracked -0.03em at 1.08."
-      },
-      "numeral": {
-        "displayName": "Numeral",
-        "purpose": "Day, port and debt figures, 40 to 72px, tabular."
+        "displayName": "Title",
+        "purpose": "Case titles and notification lead lines."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text; 1.55 line-height in English."
+        "purpose": "Notification text; hero note 1.22rem."
       },
-      "lead": {
-        "displayName": "Lead",
-        "purpose": "The sentence under a section heading, graphite, max 60ch."
+      "step": {
+        "displayName": "Step",
+        "purpose": "Agent feed steps."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Pills, field labels, actor chips; sentence case, never tracked."
+        "purpose": "Meta, phase chips, tags, buttons (600-700)."
       },
-      "code": {
-        "displayName": "Code",
-        "purpose": "The release rule shown as real code, LTR."
+      "ref": {
+        "displayName": "Ref",
+        "purpose": "DM Mono, incident references only."
       }
+    },
+    "rootSize": {
+      "value": "clamp(13px, 1.06vw, 22px)",
+      "below820": "15px"
     },
     "shadows": [
       {
-        "name": "piece-float",
-        "value": "0 24px 40px -28px rgba(0, 0, 0, .35)",
-        "purpose": "Product pieces floating in the hero collage."
+        "name": "notification",
+        "value": "0 .5rem 1.6rem rgba(0,0,0,.22)",
+        "purpose": "Story notes."
       },
       {
-        "name": "tag-float",
-        "value": "0 12px 24px -16px rgba(0, 0, 0, .3)",
-        "purpose": "Annotation tags on the building scene."
+        "name": "panel",
+        "value": "0 .6rem 2rem rgba(0,0,0,.25)",
+        "purpose": "War-room panels."
       },
       {
-        "name": "drawer",
-        "value": "0 40px 80px -30px rgba(0, 0, 0, .45), 0 0 0 1px #e4e4e4",
-        "purpose": "Presenter-tools drawer over the stage."
+        "name": "case-rest",
+        "value": "0 .2rem .8rem rgba(0,0,0,.06)",
+        "purpose": "Closed cases."
       },
       {
-        "name": "mega-drop",
-        "value": "0 30px 50px -30px rgba(0, 0, 0, .3)",
-        "purpose": "The mega menu panel."
+        "name": "case-open-ring",
+        "value": "0 0 0 2px #15161b, 0 .4rem 1.2rem rgba(0,0,0,.12)",
+        "purpose": "Case live or awaiting approval."
       },
       {
-        "name": "blue-lift",
-        "value": "0 10px 22px -12px rgba(26, 75, 224, .7)",
-        "purpose": "Solid button hover, with the blue fill."
+        "name": "device",
+        "value": "0 0 0 1.5px rgba(255,255,255,.16), 0 1.2rem 2.4rem rgba(0,0,0,.45)",
+        "purpose": "Phone body."
       },
       {
-        "name": "toast",
-        "value": "0 16px 30px -14px rgba(0, 0, 0, .45)",
-        "purpose": "Ink toast pills."
+        "name": "text-on-photo",
+        "value": "0 2px 18px rgba(0,0,0,.45)",
+        "purpose": "Display text over the wallpaper."
+      }
+    ],
+    "materials": [
+      {
+        "name": "frost-glass",
+        "value": "background: rgba(252,252,253,.86); backdrop-filter: blur(24px) saturate(1.6)",
+        "purpose": "Notes; panels use blur(28px) saturate(1.5)."
+      },
+      {
+        "name": "dark-frost",
+        "value": "background: rgba(20,22,30,.58); backdrop-filter: blur(16-18px)",
+        "purpose": "Chrome directly on the wallpaper."
+      },
+      {
+        "name": "wallpaper-scrim",
+        "value": "linear-gradient(180deg, rgba(6,8,14,.66) 0%, rgba(6,8,14,.34) 40%, rgba(6,8,14,.62) 100%)",
+        "purpose": "Dims the Riyadh night photo; room adds blur(3px) brightness(.72) saturate(1.1)."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid #ffb23f; outline-offset: 3px",
+        "purpose": "All focusable controls."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "The one easing for every transition and entrance."
+        "purpose": "The single curve for drops, wakes, settles and hovers."
       },
       {
-        "name": "press",
-        "value": "transform .18s",
-        "purpose": "Button and tile hover lift (-1 to -2px) and press (+1px, scale .98)."
+        "name": "hero-drop",
+        "value": "drop .9s ease both, 650ms delay; from translateY(-2.4rem) scale(.96) blur(6px)",
+        "purpose": "Signature: the notification arriving first (beat 3)."
       },
       {
-        "name": "enter",
-        "value": "opacity + translateY(14px), .9s, staggered .08s",
-        "purpose": "Hero triptych entrance."
+        "name": "phone-wake",
+        "value": "sleep veil opacity .62 -> 0 in .35s (sleeps back over 1.1s); note drop .8s",
+        "purpose": "Signature: Khaled's phone waking when the agent messages him; sleeps after 16s (30s on #phone)."
+      },
+      {
+        "name": "settle",
+        "value": ".6s from translateY(.8rem), 60ms stagger",
+        "purpose": "Beat content entering."
       },
       {
         "name": "rise",
-        "value": "opacity + translateY(8px), .3 to .45s",
-        "purpose": "Tags, toasts, opened chapter bodies."
+        "value": ".5s from translateY(.4rem)",
+        "purpose": "New agent steps."
       },
       {
-        "name": "fiber-flow",
-        "value": "stroke-dasharray 10 12, dashoffset -44 over 1.1s linear",
-        "purpose": "The fiber path while the request is in progress; settles to a solid line when live."
+        "name": "unlock",
+        "value": "translateY(-100vh) .52s cubic-bezier(.7,0,.84,0)",
+        "purpose": "Story to war room."
       },
       {
-        "name": "city-zoom",
-        "value": "scene scale .42 out, city scale 1.12 in, .7 to .9s",
-        "purpose": "Zoom from the building to the city grid."
+        "name": "live-pulse",
+        "value": "opacity 1 -> .3, 1.8s infinite",
+        "purpose": "Live status dot."
       },
       {
-        "name": "line-carries-colour",
-        "value": "1px accent hairline wipes a covering ground from foot to top",
-        "purpose": "The once-per-page moment on the dark band; absent under reduced motion, on phones, or without script."
+        "name": "reduced-motion",
+        "value": "animation: none !important; transition: none !important",
+        "purpose": "prefers-reduced-motion removes all motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "xs",
-        "value": "400px"
+        "name": "no-phone-column",
+        "value": "1180px",
+        "purpose": "Room drops the phone column: 1fr 26rem."
       },
       {
-        "name": "sm",
-        "value": "560px"
-      },
-      {
-        "name": "md",
-        "value": "720px"
-      },
-      {
-        "name": "tablet",
-        "value": "900px"
-      },
-      {
-        "name": "lg",
-        "value": "1100px"
+        "name": "single-column",
+        "value": "820px",
+        "purpose": "Everything stacks; root 15px; map 60vh."
       }
-    ]
+    ],
+    "mapRamps": {
+      "healthy": [
+        "#e3e6ed",
+        "#bcc3d1"
+      ],
+      "stress": [
+        "#ffd9a0",
+        "#ffa63d"
+      ],
+      "bad": [
+        "#f2675c",
+        "#d02b20"
+      ],
+      "down": "#15161b"
+    },
+    "presenterKeys": {
+      "story": "Left/Enter/Space/PageDown next; Right/PageUp back; Up unlocks the room",
+      "room": "1/2/3 (or Arabic-Indic) trigger cases; Space pause; R reset; A approve; F service restored"
+    }
   },
   "components": [
     {
-      "name": "Solid Button",
-      "kind": "button",
-      "refersTo": "button-solid",
-      "description": "The one action style: ink pill that turns biro blue on hover.",
-      "html": "<button class=\"ds-btn-solid\">ابدأ العرض <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg></button>",
-      "css": ".ds-btn-solid{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid transparent;background:#111111;color:#fff;font:600 15px/1 'Funnel Sans','Alexandria',system-ui,sans-serif;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),background-color .18s,box-shadow .18s}.ds-btn-solid svg{transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-btn-solid:hover{background:#1a4be0;transform:translateY(-1px);box-shadow:0 10px 22px -12px rgba(26,75,224,.7)}.ds-btn-solid:hover svg{transform:translateX(-3px)}.ds-btn-solid:active{transform:translateY(1px) scale(.98)}.ds-btn-solid:focus-visible{outline:2.5px solid #1a4be0;outline-offset:3px}"
-    },
-    {
-      "name": "Ghost Button",
-      "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "The second action: transparent pill with a grey outline that darkens to ink.",
-      "html": "<button class=\"ds-btn-ghost\">شاهد كيف يعمل</button>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid #cfcfcf;background:transparent;color:#111111;font:600 15px/1 'Funnel Sans','Alexandria',system-ui,sans-serif;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s}.ds-btn-ghost:hover{border-color:#111111;transform:translateY(-1px)}.ds-btn-ghost:focus-visible{outline:2.5px solid #1a4be0;outline-offset:3px}"
-    },
-    {
-      "name": "Light Button",
-      "kind": "button",
-      "refersTo": "button-light",
-      "description": "White pill used on the ink band and footer; fills blue on hover.",
-      "html": "<div class=\"ds-dark\"><button class=\"ds-btn-light\">افتح المسرح</button></div>",
-      "css": ".ds-dark{background:#111111;padding:24px;border-radius:18px}.ds-btn-light{min-height:50px;padding:0 20px;border-radius:999px;border:0;background:#fff;color:#111111;font:600 15px/1 'Funnel Sans','Alexandria',system-ui,sans-serif;cursor:pointer;transition:background-color .18s,color .18s,transform .18s cubic-bezier(.16,1,.3,1)}.ds-btn-light:hover{background:#1a4be0;color:#fff;transform:translateY(-1px)}.ds-btn-light:focus-visible{outline:2.5px solid #fff;outline-offset:3px}"
-    },
-    {
-      "name": "Field",
-      "kind": "input",
-      "refersTo": "field-input",
-      "description": "Labelled select or input: white, 1.5px grey stroke, 12px corners.",
-      "html": "<label class=\"ds-field\"><span>الشقة</span><input value=\"شقة 6\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Funnel Sans','Alexandria',system-ui,sans-serif;max-width:280px}.ds-field span{font-size:13px;font-weight:600;color:#444}.ds-field input{min-height:46px;border:1.5px solid #d4d4d4;border-radius:12px;padding:0 12px;background:#fff;font:15px 'Funnel Sans','Alexandria',system-ui,sans-serif;color:#111;caret-color:#1a4be0}.ds-field input:focus-visible{outline:2.5px solid #1a4be0;outline-offset:3px}"
-    },
-    {
-      "name": "Status Pills",
-      "kind": "chip",
-      "refersTo": "pill-status",
-      "description": "Small state pills: neutral gypsum, blue wash for ok, red wash for stop, ink for pending.",
-      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ok\">معتمد</span><span class=\"ds-pill stop\">مرفوض</span><span class=\"ds-pill ink\">بانتظار المالك</span><span class=\"ds-pill\">محاكاة</span></div>",
-      "css": ".ds-pills{display:flex;gap:8px;flex-wrap:wrap;font-family:'Funnel Sans','Alexandria',system-ui,sans-serif}.ds-pill{display:inline-flex;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#f4f4f4;color:#111}.ds-pill.ok{background:#e8eefc;color:#1438b0}.ds-pill.stop{background:#fcebea;color:#d02b20}.ds-pill.ink{background:#111;color:#fff}"
-    },
-    {
-      "name": "Mega Nav",
-      "kind": "nav",
-      "refersTo": "nav-bar",
-      "description": "Sticky blurred white bar with the stacked-strand mark and a mega menu of gypsum tiles.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 40 40\" width=\"32\" height=\"32\"><rect width=\"40\" height=\"40\" rx=\"10\" fill=\"#111111\"/><path d=\"M10 13h20M10 20h14\" stroke=\"#fff\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M10 27h10\" stroke=\"#1A4BE0\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"27.5\" cy=\"27\" r=\"3.6\" fill=\"#1A4BE0\"/></svg><span>قبلك</span></a><div class=\"ds-links\"><a href=\"#\">المشكلة</a><a href=\"#\">الفكرة</a><button class=\"ds-mega\">جرّب العرض</button></div></nav>",
-      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:28px;height:64px;padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #e4e4e4;font-family:'Funnel Sans','Alexandria',system-ui,sans-serif}.ds-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#111}.ds-brand span{font:700 22px/1 'Alexandria',sans-serif}.ds-links{display:flex;gap:4px}.ds-links a,.ds-mega{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:0;background:transparent;font-size:14.5px;font-weight:500;color:#333;text-decoration:none;cursor:pointer;transition:background-color .15s}.ds-links a:hover,.ds-mega:hover{background:#f4f4f4;color:#111}.ds-links a:focus-visible,.ds-mega:focus-visible{outline:2.5px solid #1a4be0;outline-offset:3px}"
-    },
-    {
-      "name": "Product Piece",
+      "name": "Notification Card",
       "kind": "card",
-      "refersTo": "product-piece",
-      "description": "A floating piece of real product UI, as pictured in the hero collage.",
-      "html": "<div class=\"ds-pc\"><div class=\"ds-pc-h\"><b>عقد إيجار نشط</b><span>شقة 6</span></div><div class=\"ds-pc-row\"><span>المنفذ</span><b>محجوز لك</b></div><div class=\"ds-pc-btns\"><span class=\"b1\">موافقة</span><span class=\"b2\">لاحقًا</span></div></div>",
-      "css": ".ds-pc{max-width:300px;background:#fff;border:1px solid #e4e4e4;border-radius:16px;padding:16px 18px;box-shadow:0 24px 40px -28px rgba(0,0,0,.35);font:14px/1.6 'Funnel Sans','Alexandria',system-ui,sans-serif;color:#111;display:flex;flex-direction:column;gap:8px}.ds-pc-h{display:flex;justify-content:space-between;align-items:baseline}.ds-pc-h b{font-size:15px;font-weight:600}.ds-pc-h span{font-size:12px;color:#6b6b6b}.ds-pc-row{display:flex;justify-content:space-between;font-size:13px;color:#444}.ds-pc-row b{color:#1a4be0;font-weight:600}.ds-pc-btns{display:grid;grid-template-columns:2fr 1fr;gap:8px}.ds-pc-btns span{text-align:center;border-radius:999px;padding:9px 0;font-weight:600}.ds-pc-btns .b1{background:#111;color:#fff}.ds-pc-btns .b2{box-shadow:inset 0 0 0 1.5px #cfcfcf}"
+      "refersTo": "note",
+      "description": "The world's one material: frosted glass over the wallpaper with an app-icon squircle, meta line, bold title and body.",
+      "html": "<div class=\"ds-note\" dir=\"rtl\"><span class=\"ds-app ds-app-op\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"><path d=\"M5 12.5a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0\"/><circle cx=\"12\" cy=\"18.5\" r=\"1\"/></svg></span><div class=\"ds-meta\"><b>سما للاتصالات</b><span>الحين</span></div><div class=\"ds-txt\"><b>هلا خالد</b>لاحظنا إن سرعة الإنترنت عندك نزلت، وصلّحناها.</div><div class=\"ds-acts\"><button>شكراً</button></div></div>",
+      "css": ".ds-note{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .85rem;padding:.95rem 1.1rem 1.05rem;border-radius:1.6rem;background:rgba(252,252,253,.86);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 .5rem 1.6rem rgba(0,0,0,.22);color:#15161b;text-align:right;max-width:30rem}.ds-app{grid-row:span 2;width:2.6rem;height:2.6rem;border-radius:.78rem;display:grid;place-items:center}.ds-app-op{background:#0b0d14;color:#ffb23f}.ds-meta{display:flex;justify-content:space-between;font-size:.82rem;color:#5d616c}.ds-meta b{font-weight:600;color:#3c3f49}.ds-txt{font-size:1.02rem;line-height:1.65}.ds-txt b{display:block;font-weight:700}.ds-acts{grid-column:2;display:flex;gap:.45rem}.ds-acts button{font:inherit;border:0;background:rgba(21,22,27,.08);border-radius:999px;padding:.4rem .95rem;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s}.ds-acts button:hover{background:#15161b;color:#fff}.ds-acts button:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}"
     },
     {
-      "name": "Chapter Rail",
-      "kind": "custom",
-      "refersTo": "chapter-marker-now",
-      "description": "The stage's story steps: done in blue, now in ink with a gap ring, upcoming as a hairline ring.",
-      "html": "<ol class=\"ds-chs\"><li class=\"done\"><i>1</i><b>إيجار يؤكد العقد</b></li><li class=\"now\"><i>2</i><b>المالك يوافق</b></li><li><i>3</i><b>الفني يركّب</b></li></ol>",
-      "css": ".ds-chs{list-style:none;margin:0;padding:0;font-family:'Funnel Sans','Alexandria',system-ui,sans-serif}.ds-chs li{position:relative;display:grid;grid-template-columns:30px 1fr;gap:14px;padding:12px 0;align-items:center}.ds-chs li:not(:last-child)::before{content:'';position:absolute;inset-inline-start:14px;top:44px;bottom:-10px;width:2px;background:#e4e4e4}.ds-chs li.done::before{background:#1a4be0}.ds-chs i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px 'Funnel Display',sans-serif;font-style:normal;background:#fff;color:#6b6b6b;box-shadow:inset 0 0 0 1.5px #d2d2d2;position:relative;z-index:1}.ds-chs .done i{background:#1a4be0;color:#fff;box-shadow:none}.ds-chs .now i{background:#111;color:#fff;box-shadow:0 0 0 5px #fff,0 0 0 6.5px #111}.ds-chs b{font-size:15px;font-weight:500;color:#6b6b6b}.ds-chs .done b{color:#111}.ds-chs .now b{font:600 21px/1.35 'Funnel Display','Alexandria',sans-serif;color:#111}"
+      "name": "Primary Pill",
+      "kind": "button",
+      "refersTo": "pill-go",
+      "description": "Lock-screen primary action; white pill that turns amber on hover.",
+      "html": "<button class=\"ds-pill-go\" dir=\"rtl\">افتح غرفة العمليات</button>",
+      "css": ".ds-pill-go{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:inline-flex;align-items:center;gap:.55rem;height:3.1rem;padding:0 1.5rem;border:0;border-radius:999px;font-weight:600;font-size:1.05rem;background:#fff;color:#15161b;cursor:pointer;transition:background .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-pill-go:hover{background:#ffb23f}.ds-pill-go:active{transform:scale(.97)}.ds-pill-go:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}"
     },
     {
-      "name": "City Block",
+      "name": "Glass Pill",
+      "kind": "button",
+      "refersTo": "pill",
+      "description": "Secondary chrome on the wallpaper: dark frost pill; presenter controls carry a key cap.",
+      "html": "<div style=\"background:#1d2230;padding:1rem;border-radius:1rem\"><button class=\"ds-pill\" dir=\"rtl\"><kbd>١</kbd>سرعة عميل</button></div>",
+      "css": ".ds-pill{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:inline-flex;align-items:center;gap:.55rem;height:2.7rem;padding:0 .95rem;border:0;border-radius:999px;font-weight:600;font-size:.9rem;background:rgba(20,22,30,.58);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:pointer;transition:background .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-pill:hover{background:rgba(20,22,30,.78)}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}.ds-pill kbd{font:inherit;font-weight:700;display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:.4rem;background:rgba(255,255,255,.18);font-size:.8rem}"
+    },
+    {
+      "name": "Phase Chips",
+      "kind": "chip",
+      "refersTo": "ph-chip-detect",
+      "description": "Agent step phases: detect, analyze, decide, execute, customer, verify.",
+      "html": "<div class=\"ds-chips\" dir=\"rtl\"><span class=\"ds-ph ds-red\">رصد</span><span class=\"ds-ph\">تحليل</span><span class=\"ds-ph ds-ink\">قرار</span><span class=\"ds-ph ds-amb\">تنفيذ</span><span class=\"ds-ph ds-cus\">العميل</span><span class=\"ds-ph ds-grn\">تحقق</span></div>",
+      "css": ".ds-chips{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:flex;gap:.5rem;flex-wrap:wrap}.ds-ph{width:3.6rem;font-size:.82rem;font-weight:700;padding:.1rem 0;text-align:center;border-radius:999px;background:rgba(21,22,27,.07);color:#3c3f49}.ds-red{background:#fde6e3;color:#e0352b}.ds-ink{background:#15161b;color:#fff}.ds-amb{background:#fff1d9;color:#9a5a00}.ds-cus{background:#fff;box-shadow:inset 0 0 0 1.5px #15161b;color:#15161b}.ds-grn{background:#dcf4e6;color:#1f9d5c}"
+    },
+    {
+      "name": "Case Card (live)",
+      "kind": "card",
+      "refersTo": "case",
+      "description": "Agent feed case while being worked: ink ring, amber icon, red-wash finding, reached mark.",
+      "html": "<article class=\"ds-case\" dir=\"rtl\"><h3><span class=\"ds-ci\">!</span><span>سرعة مشترك نزلت فجأة <span class=\"ds-reached\">وصلت خالد قبل ما يتصل</span></span><small>٨:٠٣</small></h3><div class=\"ds-where\">المركز المالي · <span class=\"ds-ref\">INC-48217</span></div><p class=\"ds-det\"><span class=\"ds-ph2\">رصد</span><span>سرعة المشترك نزلت من ٤٣ إلى ٦ ميجا.</span></p></article>",
+      "css": ".ds-case{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;border-radius:1.15rem;background:rgba(255,255,255,.95);padding:.85rem .95rem .7rem;box-shadow:0 0 0 2px #15161b,0 .4rem 1.2rem rgba(0,0,0,.12);color:#15161b;max-width:28rem}.ds-case h3{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:center;font-size:1.05rem;font-weight:700;line-height:1.35}.ds-ci{width:2.1rem;height:2.1rem;border-radius:.62rem;display:grid;place-items:center;background:#ffb23f;color:#15161b}.ds-case small{font-weight:500;color:#5d616c;font-size:.78rem}.ds-reached{display:flex;width:fit-content;margin-top:.3rem;padding:.25rem .75rem;border-radius:999px;background:#ffb23f;font-size:.95rem;font-weight:700}.ds-where{font-size:.9rem;color:#5d616c;margin:.15rem 2.75rem .4rem 0}.ds-ref{font-family:'DM Mono',ui-monospace,monospace;font-size:.74rem}.ds-det{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;margin:0;padding:.5rem .6rem;border-radius:.8rem;background:#fde6e3;font-size:.95rem;line-height:1.6;font-weight:600}.ds-ph2{font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;color:#e0352b;align-self:start}"
+    },
+    {
+      "name": "Approval Block",
       "kind": "custom",
-      "refersTo": "city-block",
-      "description": "One building on the city grid: port dots coloured by state; own building ringed blue, ghost building ringed red.",
-      "html": "<div class=\"ds-city\"><div class=\"ds-cb me\"><b>مبنى النخيل</b><div class=\"ds-dots\"><i></i><i class=\"free\"></i><i class=\"res\"></i><i></i><i></i><i class=\"free\"></i><i></i></div></div><div class=\"ds-cb gh\"><b>مبنى الورود</b><div class=\"ds-dots\"><i></i><i class=\"eligible\"></i><i></i><i class=\"free\"></i><i class=\"eligible\"></i><i></i><i></i></div><em>2</em></div></div>",
-      "css": ".ds-city{display:grid;grid-template-columns:repeat(2,140px);gap:10px;font-family:'Funnel Sans','Alexandria',system-ui,sans-serif}.ds-cb{position:relative;background:#fff;border-radius:12px;padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px;box-shadow:inset 0 0 0 1px #e4e4e4}.ds-cb b{font-size:11.5px;font-weight:500;color:#444}.ds-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.ds-dots i{aspect-ratio:1;border-radius:50%;background:#cfcfcf}.ds-dots i.free{background:#fff;box-shadow:inset 0 0 0 1.5px #c4c4c4}.ds-dots i.res{background:#1a4be0}.ds-dots i.eligible{background:#d02b20}.ds-cb.me{box-shadow:inset 0 0 0 2px #1a4be0}.ds-cb.gh{box-shadow:inset 0 0 0 1.5px #d02b20}.ds-cb em{position:absolute;top:7px;inset-inline-end:8px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#d02b20;border-radius:999px;padding:0 7px;line-height:18px}"
+      "refersTo": "approve",
+      "description": "Ink block where the agent asks a named person to approve; white pill turns amber, ghost pill alongside.",
+      "html": "<div class=\"ds-approve\" dir=\"rtl\"><p><b>يحتاج موافقة مدير الشبكة.</b> نقل السعة يمس أبراج ثانية.</p><div class=\"ds-row\"><button class=\"ds-btn\">موافقة</button><button class=\"ds-btn ds-ghost\">أراجعها بعدين</button></div></div>",
+      "css": ".ds-approve{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;padding:.8rem .9rem;border-radius:.95rem;background:#15161b;color:#fff;max-width:26rem}.ds-approve p{margin:0 0 .6rem;font-size:.88rem;line-height:1.7}.ds-approve b{color:#ffb23f}.ds-row{display:flex;gap:.5rem}.ds-btn{font:inherit;height:2.5rem;padding:0 1.1rem;border-radius:999px;border:0;background:#fff;color:#15161b;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .2s}.ds-btn:hover{background:#ffb23f}.ds-btn:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}.ds-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.ds-ghost:hover{background:rgba(255,255,255,.12)}"
+    },
+    {
+      "name": "Done Line",
+      "kind": "custom",
+      "refersTo": "done-line",
+      "description": "Resolved summary inside a closed case.",
+      "html": "<div class=\"ds-done\" dir=\"rtl\">انحلت خلال ٧ دقائق، ١٧٤ مشترك تعوّضوا، صفر مكالمات شكوى.</div>",
+      "css": ".ds-done{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;padding:.6rem .8rem;border-radius:.8rem;background:#dcf4e6;color:#12603a;font-size:.88rem;font-weight:600;line-height:1.65;max-width:26rem}"
+    },
+    {
+      "name": "Phone Device",
+      "kind": "custom",
+      "refersTo": "device",
+      "description": "Khaled's phone mock: near-black body, thin clock, sleeps under a veil and wakes when a message lands.",
+      "html": "<div class=\"ds-device\"><div class=\"ds-screen\"><div class=\"ds-t\">٨:٠٩</div><div class=\"ds-veil\"></div></div></div>",
+      "css": ".ds-device{width:11rem;aspect-ratio:9/19.2;border-radius:2.5rem;padding:.5rem;background:#050608;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 1.2rem 2.4rem rgba(0,0,0,.45)}.ds-screen{position:relative;height:100%;border-radius:2.05rem;overflow:hidden;background:linear-gradient(180deg,#1b2233,#3a2a18);color:#fff;font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;}.ds-t{text-align:center;font-size:3rem;font-weight:300;padding-top:1.5rem}.ds-veil{position:absolute;inset:0;background:#000;opacity:.62;transition:opacity 1.1s cubic-bezier(.16,1,.3,1)}.ds-device:hover .ds-veil{opacity:0;transition-duration:.35s}"
     }
   ],
   "narrative": {
-    "northStar": "The Cross-Section on a White Sheet",
-    "overview": "**Creative North Star: \"The Cross-Section on a White Sheet\"**\n\nQablak is drawn, not decorated. The page is a white sheet; ink does the talking; one biro blue marks the only thing that moves through the system, the fiber line from the telecom room to the flat. The product's own centrepiece is a building drawn as a precise architectural cross-section (floors, riser, telecom room, ports), and the request plays out on it step by step until it zooms out to a city grid of thirty-six buildings. Everything else on the page is quiet enough to let that drawing carry the story.\n\nDensity is calm and confident: one idea per full-height section, generous gutters, a 12-column hero triptych (headline, product collage, single action). Sections alternate the white sheet and the pale gypsum surface, and one ink band frames the stage; the footer closes in ink. Surfaces are soft-cornered, flat at rest, and lift only where a product piece is pictured floating on its ground. The page ends on one word, the brand name set enormous in Alexandria with a blue full stop.\n\nThe system is Arabic first and right-to-left. Funnel Display and Funnel Sans set Latin; Alexandria carries every Arabic glyph through the fallback stack, so both scripts share one geometric, slightly warm voice.",
+    "northStar": "The Lock Screen at Stage Scale",
+    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, times inside the phone's status bar, and key caps.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.",
     "keyCharacteristics": [
-      "White sheet, ink, one blue accent; red only for a held port or a refusal.",
-      "The building cross-section and the city grid are the imagery; real product UI pieces float beside them.",
-      "Solid pill buttons in ink that turn blue on hover.",
-      "One dark band per page (the stage) plus a dark footer; everything else alternates white and gypsum.",
-      "Ink hairlines close text columns; grey hairlines divide chrome.",
-      "Motion is short, eased out (`cubic-bezier(.16, 1, .3, 1)`), and off under reduced motion."
+      "Full-bleed night photo wallpaper as the only background; never a flat dark fill behind content.",
+      "One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).",
+      "Thin 300-weight clock numerals against 700-weight Alexandria statements.",
+      "Four-state semantic colour: amber / red / green / ink.",
+      "Lock-screen physics: drops, wakes and settles on one exponential ease-out."
     ],
     "rules": [
       {
-        "name": "The Ink-Then-Blue Rule",
-        "body": "Actions rest in ink and turn blue only on hover or focus. Blue at rest means \"the line is live here\", never \"click me\".",
+        "name": "The Four Meanings Rule",
+        "body": "Amber = acted before asked, red = the problem, green = resolved, ink = needs a person or a decision. A new state maps onto one of these; no fifth hue.",
         "section": "colors"
       },
       {
-        "name": "The Red Means Held Rule",
-        "body": "Stop red marks exactly one thing: something blocked by an old account or a refused request. If it is not held, refused, or owed, it is not red.",
+        "name": "The Wash Pairing Rule",
+        "body": "State colours on light glass always appear as deep text on their own wash (red on red-wash, amber-deep on amber-wash, green on green-wash). Raw amber is a fill, never a text colour on frost.",
         "section": "colors"
       },
       {
-        "name": "The One Biro Rule",
-        "body": "There is one accent hue. No second brand color, no gradients between colors; the only gradient is the hero's faint blue-white wash (`#eef2ff` fading to white) behind the triptych.",
-        "section": "colors"
-      },
-      {
-        "name": "The Alexandria Carries Arabic Rule",
-        "body": "Funnel has no Arabic. Every family stack lists Alexandria second so Arabic falls through to it; the wordmark, flow-diagram labels and close word name Alexandria first.",
+        "name": "The Thin Clock Rule",
+        "body": "Time is always 300 weight at lock-screen scale; statements are always 700. The contrast between them is the world's typographic signature.",
         "section": "typography"
       },
       {
-        "name": "The Plain Label Rule",
-        "body": "Labels are sentence-case 600 weight at small sizes. No uppercase tracking, no kicker line above headings.",
+        "name": "The Mono Is Evidence Rule",
+        "body": "DM Mono appears only on machine identifiers (incident refs). Never for headings, labels or numbers.",
         "section": "typography"
       },
       {
-        "name": "The Float-Means-Product Rule",
-        "body": "Only pictured product objects (pieces, tags, devices, drawers) cast shadows. Sections, tiles and inset rows never do; they separate by tone.",
+        "name": "The Glass Over Photo Rule",
+        "body": "Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the wallpaper. If a surface does not sit on the photo, it does not need glass.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Stacked Notification Rule",
+        "body": "A resolved case collapses into a grouped stack: two fading cards peek out underneath (55% then 32% white), exactly as iOS groups notifications.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep actions in ink at rest and let biro blue (`#1a4be0`) arrive on hover, focus, and on whatever the fiber line has reached.",
-      "**Do** separate sections and surfaces by tone (white `#ffffff`, gypsum `#f4f4f4`, ink `#111111`) and keep one ink band per page plus the ink footer.",
-      "**Do** use pill corners for every control and step container corners up with size (12, 16, 18, 26px).",
-      "**Do** set numbers in Funnel Display with tabular figures, weight 500.",
-      "**Do** list Alexandria second in every family stack so Arabic always has a face.",
-      "**Do** close a text column with a 1px ink rule rather than a box.",
-      "**Do** ease motion with `cubic-bezier(.16, 1, .3, 1)` and remove the moment and the hero entrance under reduced motion."
+      "**Do** put every new surface on the wallpaper as frosted notification glass (frost with 24–28px blur, 1.6rem radius) or dark frost for chrome.",
+      "**Do** map every state onto amber / red / green / ink, with state text on its own wash.",
+      "**Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.",
+      "**Do** size in rem off the clamped root so the stage scales as one piece.",
+      "**Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.",
+      "**Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it."
     ],
     "donts": [
-      "**Don't** use stop red (`#d02b20`) for anything that is not held, refused, blocked or owed.",
-      "**Don't** add a second accent hue or a color-to-color gradient.",
-      "**Don't** put shadows on sections, tiles or inset rows; shadows belong to pictured product objects.",
-      "**Don't** set labels in uppercase with wide tracking or put a kicker above a heading.",
-      "**Don't** use weights above 700 in Funnel; it ships 400 to 700 only.",
-      "**Don't** treat the landlord app's teal header as a house color; it imitates a third-party look."
+      "**Don't** build equal dark panels with KPI tiles; the war room is glass over the night photo.",
+      "**Don't** replace the photo with a flat or gradient background.",
+      "**Don't** use hard or offset shadows; depth is blur and soft ambient shadow.",
+      "**Don't** use amber as text on light glass; use amber-deep on amber-wash.",
+      "**Don't** introduce a fifth state hue or a second display family."
     ]
   }
 }

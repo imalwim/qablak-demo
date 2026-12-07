@@ -1,330 +1,335 @@
 ---
-name: Qablak
-description: Fiber follows the lease. A white sheet, ink, and one biro blue; the building drawn as a precise cross-section is the stage.
+name: Qablak (قبلك)
+description: A lock screen at stage scale. A real Riyadh road at night is the wallpaper, every surface is notification material over it, and amber marks the agent acting before anyone asked.
 colors:
-  sheet-white: "#ffffff"
-  gypsum-surface: "#f4f4f4"
-  ink: "#111111"
-  biro-blue: "#1a4be0"
-  biro-blue-deep: "#1438b0"
-  biro-blue-wash: "#e8eefc"
-  stop-red: "#d02b20"
-  stop-red-wash: "#fcebea"
-  graphite: "#444444"
-  pencil-grey: "#6b6b6b"
-  hairline: "#e4e4e4"
-  hairline-soft: "#ededed"
-  code-black: "#0f0f0f"
+  night: "#0b0d14"
+  ink: "#15161b"
+  ink-2: "#3c3f49"
+  ink-3: "#5d616c"
+  frost: "rgba(252, 252, 253, .86)"
+  frost-strong: "rgba(255, 255, 255, .95)"
+  frost-dark: "rgba(20, 22, 30, .58)"
+  line: "rgba(21, 22, 27, .1)"
+  on-wall: "#ffffff"
+  on-wall-2: "rgba(255, 255, 255, .78)"
+  amber: "#ffb23f"
+  amber-deep: "#9a5a00"
+  amber-wash: "#fff1d9"
+  red: "#e0352b"
+  red-wash: "#fde6e3"
+  green: "#1f9d5c"
+  green-wash: "#dcf4e6"
 typography:
-  display:
-    fontFamily: "Alexandria, 'Funnel Display', system-ui, sans-serif"
-    fontSize: "clamp(130px, 22vw, 330px)"
-    fontWeight: 800
-    lineHeight: 1.3
-    letterSpacing: "0"
-  headline:
-    fontFamily: "'Funnel Display', Alexandria, system-ui, sans-serif"
-    fontSize: "clamp(34px, 3.4vw, 52px)"
-    fontWeight: 600
-    lineHeight: 1.28
-  title:
-    fontFamily: "'Funnel Display', Alexandria, system-ui, sans-serif"
-    fontSize: "clamp(28px, 2.9vw, 44px)"
-    fontWeight: 500
-    lineHeight: 1.3
-  numeral:
-    fontFamily: "'Funnel Display', Alexandria, system-ui, sans-serif"
-    fontSize: "40px"
-    fontWeight: 500
+  clock:
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "min(16vh, 11rem)"
+    fontWeight: 300
     lineHeight: 1
-    fontFeature: "tnum"
+    letterSpacing: "-0.02em"
+  display:
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "2.6rem"
+    fontWeight: 700
+    lineHeight: 1.35
+  headline:
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.2rem"
+    fontWeight: 700
+    lineHeight: 1.35
+  title:
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.05rem"
+    fontWeight: 700
+    lineHeight: 1.35
   body:
-    fontFamily: "'Funnel Sans', Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "16px"
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1.02rem"
     fontWeight: 400
-    lineHeight: 1.7
-  lead:
-    fontFamily: "'Funnel Sans', Alexandria, system-ui, sans-serif"
-    fontSize: "19px"
+    lineHeight: 1.65
+  step:
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: ".95rem"
     fontWeight: 400
     lineHeight: 1.7
   label:
-    fontFamily: "'Funnel Sans', Alexandria, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
+    fontFamily: "Alexandria, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: ".82rem"
+    fontWeight: 700
     lineHeight: 1.4
-  code:
-    fontFamily: "'DM Mono', ui-monospace, Menlo, monospace"
-    fontSize: "14px"
+  ref:
+    fontFamily: "'DM Mono', ui-monospace, monospace"
+    fontSize: ".74rem"
     fontWeight: 400
-    lineHeight: 1.75
 rounded:
-  sm: "10px"
-  md: "12px"
-  piece: "16px"
-  lg: "18px"
-  xl: "26px"
   pill: "999px"
+  note: "1.6rem"
+  case: "1.15rem"
+  inset: ".8rem"
+  app-icon: ".78rem"
+  app-icon-sm: ".62rem"
+  device: "2.5rem"
+  device-screen: "2.05rem"
 spacing:
-  xs: "6px"
-  sm: "12px"
-  md: "18px"
-  lg: "24px"
-  xl: "32px"
-  section: "96px"
-  nav: "64px"
-  wrap: "1280px"
-  gutter: "max(4vw, 20px)"
+  hair: ".35rem"
+  tight: ".6rem"
+  gap: ".9rem"
+  pad: "1.2rem"
 components:
-  button-solid:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet-white}"
+  note:
+    backgroundColor: "{colors.frost}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.note}"
+    padding: ".95rem 1.1rem 1.05rem"
+  app-icon-operator:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.amber}"
+    rounded: "{rounded.app-icon}"
+    size: "2.6rem"
+  app-icon-agent:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.app-icon}"
+    size: "2.6rem"
+  panel:
+    backgroundColor: "{colors.frost}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.note}"
+  panel-phone:
+    backgroundColor: "{colors.frost-dark}"
+    textColor: "{colors.on-wall}"
+    rounded: "{rounded.note}"
+  case:
+    backgroundColor: "{colors.frost-strong}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.case}"
+    padding: ".85rem .95rem .7rem"
+  case-done:
+    backgroundColor: "rgba(255, 255, 255, .78)"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.case}"
+  ph-chip-detect:
+    backgroundColor: "{colors.red-wash}"
+    textColor: "{colors.red}"
+    rounded: "{rounded.pill}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "0 20px"
-    height: "50px"
-  button-solid-hover:
-    backgroundColor: "{colors.biro-blue}"
-    textColor: "{colors.sheet-white}"
-  button-light:
-    backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "0 20px"
-    height: "50px"
-  button-light-hover:
-    backgroundColor: "{colors.biro-blue}"
-    textColor: "{colors.sheet-white}"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "0 20px"
-    height: "50px"
-  button-small:
+  ph-chip-decide:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet-white}"
+    textColor: "#ffffff"
     rounded: "{rounded.pill}"
-    padding: "0 14px"
-    height: "38px"
-  pill-status:
-    backgroundColor: "{colors.gypsum-surface}"
+    typography: "{typography.label}"
+  ph-chip-execute:
+    backgroundColor: "{colors.amber-wash}"
+    textColor: "{colors.amber-deep}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  ph-chip-verify:
+    backgroundColor: "{colors.green-wash}"
+    textColor: "{colors.green}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  ph-chip-analyze:
+    backgroundColor: "rgba(21, 22, 27, .07)"
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.pill}"
+    typography: "{typography.label}"
+  reached-mark:
+    backgroundColor: "{colors.amber}"
     textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    padding: "3px 10px"
-  pill-status-ok:
-    backgroundColor: "{colors.biro-blue-wash}"
-    textColor: "{colors.biro-blue-deep}"
-  pill-status-stop:
-    backgroundColor: "{colors.stop-red-wash}"
-    textColor: "{colors.stop-red}"
-  field-input:
-    backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "0 12px"
-    height: "46px"
-  product-piece:
-    backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.piece}"
-    padding: "16px 18px"
-  mega-tile:
-    backgroundColor: "{colors.gypsum-surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "18px"
-  mega-tile-active:
-    backgroundColor: "{colors.biro-blue-wash}"
-  nav-bar:
-    backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.ink}"
-    height: "{spacing.nav}"
-  chapter-marker-now:
+    padding: ".25rem .75rem"
+  approve:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.sheet-white}"
+    textColor: "#ffffff"
+    rounded: ".95rem"
+    padding: ".8rem .9rem"
+  btn:
+    backgroundColor: "#ffffff"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    size: "30px"
-  chapter-marker-done:
-    backgroundColor: "{colors.biro-blue}"
-    textColor: "{colors.sheet-white}"
+    height: "2.5rem"
+    padding: "0 1.1rem"
+  btn-hover:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.ink}"
+  pill:
+    backgroundColor: "{colors.frost-dark}"
+    textColor: "{colors.on-wall}"
     rounded: "{rounded.pill}"
-    size: "30px"
-  code-block:
-    backgroundColor: "{colors.code-black}"
-    textColor: "#e8e8e8"
-    typography: "{typography.code}"
-    rounded: "{rounded.xl}"
-    padding: "28px 30px"
+    height: "3.1rem"
+    padding: "0 1.5rem"
+  pill-go:
+    backgroundColor: "#ffffff"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "3.1rem"
+  pill-go-hover:
+    backgroundColor: "{colors.amber}"
+  done-line:
+    backgroundColor: "{colors.green-wash}"
+    textColor: "#12603a"
+    rounded: "{rounded.inset}"
+    padding: ".6rem .8rem"
+  device:
+    backgroundColor: "#050608"
+    rounded: "{rounded.device}"
+    padding: ".5rem"
 ---
 
-# Design System: Qablak
+# Design System: Qablak (قبلك)
 
 ## Overview
 
-**Creative North Star: "The Cross-Section on a White Sheet"**
+**Creative North Star: "The Lock Screen at Stage Scale"**
 
-Qablak is drawn, not decorated. The page is a white sheet; ink does the talking; one biro blue marks the only thing that moves through the system, the fiber line from the telecom room to the flat. The product's own centrepiece is a building drawn as a precise architectural cross-section (floors, riser, telecom room, ports), and the request plays out on it step by step until it zooms out to a city grid of thirty-six buildings. Everything else on the page is quiet enough to let that drawing carry the story.
+The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.
 
-Density is calm and confident: one idea per full-height section, generous gutters, a 12-column hero triptych (headline, product collage, single action). Sections alternate the white sheet and the pale gypsum surface, and one ink band frames the stage; the footer closes in ink. Surfaces are soft-cornered, flat at rest, and lift only where a product piece is pictured floating on its ground. The page ends on one word, the brand name set enormous in Alexandria with a blue full stop.
+The war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, times inside the phone's status bar, and key caps.
 
-The system is Arabic first and right-to-left. Funnel Display and Funnel Sans set Latin; Alexandria carries every Arabic glyph through the fallback stack, so both scripts share one geometric, slightly warm voice.
+Colour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.
 
 **Key Characteristics:**
-- White sheet, ink, one blue accent; red only for a held port or a refusal.
-- The building cross-section and the city grid are the imagery; real product UI pieces float beside them.
-- Solid pill buttons in ink that turn blue on hover.
-- One dark band per page (the stage) plus a dark footer; everything else alternates white and gypsum.
-- Ink hairlines close text columns; grey hairlines divide chrome.
-- Motion is short, eased out (`cubic-bezier(.16, 1, .3, 1)`), and off under reduced motion.
+- Full-bleed night photo wallpaper as the only background; never a flat dark fill behind content.
+- One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).
+- Thin 300-weight clock numerals against 700-weight Alexandria statements.
+- Four-state semantic colour: amber / red / green / ink.
+- Lock-screen physics: drops, wakes and settles on one exponential ease-out.
 
 ## Colors
 
-A monochrome sheet with one biro blue doing all the signalling, and one red held in reserve.
+A blue-black night with pale frost on top and one warm signal colour; red and green appear only as states.
 
 ### Primary
-- **Biro Blue** (biro-blue): the fiber line itself. The live fiber path in the scene, the reserved and released port, the lit chapter steps, the done ticks, the "ours" bar in the timeline, the city's own building outline, the focus ring, text selection, the motion hairline, the full stop after the close word. On buttons it appears only as the hover state.
-- **Biro Blue Deep** (biro-blue-deep): text on the blue wash (status pills, the current chapter's actor chip).
-- **Biro Blue Wash** (biro-blue-wash): quiet confirmation grounds: approved/online pills, the active mega-menu tile, the live floor fill in the scene.
+- **Sodium Amber** (amber): the agent acting on its own. The beat headline's emphasised word, the operator icon glyph, the "reached Khaled before he called" mark, the results lead, primary hover state, focus ring, text selection. It is a signal, not decoration.
+- **Burnt Amber** (amber-deep) on **Amber Wash** (amber-wash): the readable text pairing for amber on light surfaces (execute phase chip, "acts by itself" tag).
 
 ### Secondary
-- **Stop Red** (stop-red): a port held by an ended lease, a refusal, a blocked step, the old-debt figure, ghost-port counts on the city grid. Never decorative.
-- **Stop Red Wash** (stop-red-wash): warning panels and declined/needs-review pills.
+- **Fault Red** (red) on **Red Wash** (red-wash): the detected problem. Detect phase chip, the case's first-finding strip, the hot map label, Khaled's pin ring when his service is slow, the spark-line limit.
+- **Resolved Green** (green) on **Green Wash** (green-wash): resolved. Verify chip, done-case icon, sent confirmation, the healthy pin ring. The done-line text uses a deeper green (#12603a) for contrast on the wash.
 
 ### Neutral
-- **Sheet White** (sheet-white): the page, cards, rail, nav (at 94% with blur).
-- **Gypsum Surface** (gypsum-surface): alternating section ground, the stage behind the scene, tiles, inset rows, disabled buttons.
-- **Ink** (ink): headings, body ink, solid buttons, the dark band, the footer, the "now" chapter marker, column-closing hairlines.
-- **Graphite** (graphite): secondary text, leads, field labels.
-- **Pencil Grey** (pencil-grey): tertiary text, timestamps, inactive chapter titles (5.3:1 on white, the floor for readable grey).
-- **Hairline** (hairline) and **Hairline Soft** (hairline-soft): nav border, rail divider, card strokes, city-block outlines.
-- **Code Black** (code-black): the code block, a shade under ink so it reads as a separate object inside a gypsum section.
-
-The scene's drawing greys (strokes and fills between `#b5b5b5` and `#fafafa`) are illustration values local to the cross-section and city grid, not UI colors.
+- **Riyadh Night** (night): page background under the photo, operator app-icon fill, theme colour.
+- **Ink** (ink): all text on frost, the decision chip and approval block, the ring on an open case, the down-tower hex fill.
+- **Ink 2 / Ink 3** (ink-2, ink-3): secondary text and meta lines on frost.
+- **Frost** (frost), **Frost Strong** (frost-strong): notification and panel glass; case cards.
+- **Dark Frost** (frost-dark): chrome sitting directly on the wallpaper (pills, timeline chips, source captions, the phone panel).
+- **On Wall** (on-wall, on-wall-2): white and 78% white text set directly on the photo.
+- **Hairline** (line): row dividers inside cards and tables.
 
 ### Named Rules
-**The Ink-Then-Blue Rule.** Actions rest in ink and turn blue only on hover or focus. Blue at rest means "the line is live here", never "click me".
+**The Four Meanings Rule.** Amber = acted before asked, red = the problem, green = resolved, ink = needs a person or a decision. A new state maps onto one of these; no fifth hue.
 
-**The Red Means Held Rule.** Stop red marks exactly one thing: something blocked by an old account or a refused request. If it is not held, refused, or owed, it is not red.
-
-**The One Biro Rule.** There is one accent hue. No second brand color, no gradients between colors; the only gradient is the hero's faint blue-white wash (`#eef2ff` fading to white) behind the triptych.
+**The Wash Pairing Rule.** State colours on light glass always appear as deep text on their own wash (red on red-wash, amber-deep on amber-wash, green on green-wash). Raw amber is a fill, never a text colour on frost.
 
 ## Typography
 
-**Display Font:** Alexandria (the close word and the wordmark)
-**Headline Font:** Funnel Display (with Alexandria for Arabic, then system-ui)
-**Body Font:** Funnel Sans (with Alexandria for Arabic, then system-ui)
-**Mono Font:** DM Mono (code only)
+**Display Font:** Alexandria (variable 300–800, self-hosted, Arabic and Latin subsets; fallback system-ui, Segoe UI)
+**Body Font:** Alexandria
+**Label/Mono Font:** DM Mono 400, for incident refs only (INC-48217)
 
-**Character:** A geometric display face with soft terminals over a clean humanist sans; Alexandria matches both in Arabic, so a bilingual line never changes temperature. Weights stay in the middle (400 to 600); only the close word and the wordmark reach 700 to 800.
+**Character:** One geometric Arabic family carries everything, swinging from hairline-thin clock numerals to heavy statements; the mono is a small evidence stamp.
+
+The root size scales with the stage: `html { font-size: clamp(13px, 1.06vw, 22px) }`, dropping to a fixed 15px below 820px. All sizes are rem so the whole composition scales as one piece on any projector.
 
 ### Hierarchy
-- **Display** (800, clamp(130px, 22vw, 330px), 1.3): the close word only, followed by a blue dot.
-- **Headline** (600, clamp(34px, 3.4vw, 52px), 1.28 in Arabic, 1.04 in English): the hero h1.
-- **Title** (500, clamp(28px, 2.9vw, 44px), 1.3; English h1/h2 tracked -0.03em at 1.08): section headings, balanced wrap.
-- **Numeral** (500, 40 to 72px, line-height 1, tabular): day counts, port counts, the won-days figure. Funnel Display with `font-variant-numeric: tabular-nums`.
-- **Body** (400, 16px, 1.7 Arabic / 1.55 English): running text; section copy at 17px.
-- **Lead** (400, 19px, graphite, max 60ch): the sentence under a section heading.
-- **Label** (600, 12.5 to 14px): pills, field labels, chapter actor chips, nav links (500, 14.5px). Never uppercase, never tracked out.
-- **Code** (400, 14px/1.75 DM Mono, LTR): the release rule as real code.
+- **Clock** (300, min(16vh, 11rem), lh 1, -0.02em): the lock-screen time; compacts to min(11vh, 6.4rem) once beats carry more content. War-room time 2.6rem 300; phone clock 4.2em 300.
+- **Display** (700, 2.6rem, lh 1.35, balanced): the beat statement in white on the photo, with a soft text shadow; the key word in amber. 1.7rem on mobile.
+- **Headline** (700, 1.2rem): panel titles.
+- **Title** (700, 1.05rem, lh 1.35): case titles; bold first line of a notification.
+- **Body** (400, 1.02rem, lh 1.65): notification text (1.22rem in the hero note). Agent steps at .95rem lh 1.7.
+- **Label** (600–700, .78–.9rem): meta lines, phase chips, tags, buttons.
+- **Ref** (DM Mono 400, .74rem): incident references.
+- **Numerals**: tabular figures (`.num`) for every clock and result; Arabic-Indic digits in copy.
 
 ### Named Rules
-**The Alexandria Carries Arabic Rule.** Funnel has no Arabic. Every family stack lists Alexandria second so Arabic falls through to it; the wordmark, flow-diagram labels and close word name Alexandria first.
+**The Thin Clock Rule.** Time is always 300 weight at lock-screen scale; statements are always 700. The contrast between them is the world's typographic signature.
 
-**The Plain Label Rule.** Labels are sentence-case 600 weight at small sizes. No uppercase tracking, no kicker line above headings.
+**The Mono Is Evidence Rule.** DM Mono appears only on machine identifiers (incident refs). Never for headings, labels or numbers.
 
 ## Layout
 
-A centred wrap of 1280px with a fluid gutter of max(4vw, 20px). Home sections are each at least one viewport tall minus the 64px sticky nav, vertically centred, with 96px block padding: one idea per screen.
-
-The hero is a 12-column triptych at 24px gap: headline column (4), product collage (5), action column (3, end-aligned). At 1100px it becomes 5 + 7 with the action row below; under 720px everything stacks, the collage becomes a static column of product pieces, and the button goes full width at 56px tall. Two-column sections split 7:5, 5:7 or 4:8 with clamp(28px, 5vw, 80px) gaps and collapse to one column at 900px.
-
-Section rhythm: white hero, white problem, gypsum how, ink band (the stage), white ports, gypsum rule, white close, ink footer. The stage view itself is a fixed-height split: a 360 to 430px white rail of chapters against a gypsum stage that holds the scene, with a presenter-tools drawer sliding over the stage edge.
-
-Spacing steps observed in reuse: 6, 12, 18, 24, 32px inside components; 96px between section edges; 10px gaps in grids of small blocks (city, lanes, mega tiles at 12px).
+- **Story (`/`):** a centred lock-screen column: status bar, clock block, the beat stack (max 52rem), home area with nav pills, page dots and key hint. Rows `auto auto 1fr auto` over 100dvh.
+- **War room (`#room`):** a full-viewport grid, `top / main / bottom`, padding .9rem 1.2rem, gap .9rem. Main is three columns `minmax(0,1fr) 30rem 20rem`: map, agent feed, phone. Bottom pairs the results line with presenter controls.
+- **Phone (`#phone`):** fixed full-screen phone lock screen for a judge's device, larger base size (17px).
+- **Breakpoints:** at 1180px the phone column drops (`1fr 26rem`). At 820px everything stacks into one column, the room scrolls, the map gets 60vh, the root fixes at 15px, clock and display shrink.
+- **Rhythm:** stack gaps of .6–.9rem; card padding around .9–1.1rem; rows divided by hairlines, not gaps.
 
 ## Elevation & Depth
 
-Flat by default, with tonal layering doing most of the work: white on gypsum, gypsum on white, white on ink. Shadows exist only where an object is pictured floating above its ground, and they are long, soft and negative-spread so they read as distance, not as a border.
+Depth comes from glass over a photograph: backdrop blur plus saturation lifts every surface off the wall, with soft ambient shadows underneath. No hard or offset shadows anywhere.
 
 ### Shadow Vocabulary
-- **Piece float** (`box-shadow: 0 24px 40px -28px rgba(0, 0, 0, .35)`): product pieces in the hero collage. Removed when the same piece sits inside the rail.
-- **Tag float** (`box-shadow: 0 12px 24px -16px rgba(0, 0, 0, .3)`): annotation tags on the scene.
-- **Drawer** (`box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .45), 0 0 0 1px #e4e4e4`): presenter-tools drawer.
-- **Mega drop** (`box-shadow: 0 30px 50px -30px rgba(0, 0, 0, .3)`): the mega menu panel.
-- **Blue lift** (`box-shadow: 0 10px 22px -12px rgba(26, 75, 224, .7)`): a solid button's hover, paired with the blue fill.
-- **Toast** (`box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .45)`).
+- **Notification** (`0 .5rem 1.6rem rgba(0,0,0,.22)`): story notes.
+- **Panel** (`0 .6rem 2rem rgba(0,0,0,.25)`): war-room panels.
+- **Case rest** (`0 .2rem .8rem rgba(0,0,0,.06)`): closed cases in the feed.
+- **Open case ring** (`0 0 0 2px var(--ink), 0 .4rem 1.2rem rgba(0,0,0,.12)`): the case currently being worked or awaiting approval.
+- **Device** (`0 0 0 1.5px rgba(255,255,255,.16), 0 1.2rem 2.4rem rgba(0,0,0,.45)`): the phone body.
+- **Text on photo** (`0 2px 18px rgba(0,0,0,.45)` on display; `0 1px 8–10px rgba(0,0,0,.4–.5)` on chips and results).
 
 ### Named Rules
-**The Float-Means-Product Rule.** Only pictured product objects (pieces, tags, devices, drawers) cast shadows. Sections, tiles and inset rows never do; they separate by tone.
+**The Glass Over Photo Rule.** Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the wallpaper. If a surface does not sit on the photo, it does not need glass.
+
+**The Stacked Notification Rule.** A resolved case collapses into a grouped stack: two fading cards peek out underneath (55% then 32% white), exactly as iOS groups notifications.
 
 ## Shapes
 
-Soft and consistent. Interactive controls are full pills (999px): buttons, status pills, segmented toggles, chips, the tools button, toasts. Containers step up with size: 10px for inset rows, 12px for fields, warnings and small tiles, 16px for product pieces, 18px for tiles, tags and list cards, 26px for the big framed objects (hero collage, flow diagram, code block, app frame, tools drawer). Markers are circles: chapter numbers, port dots, sub-step ticks, icon buttons.
-
-Borders are 1px hairlines for chrome and 1.5px strokes for interactive outlines (ghost buttons, fields, chips, tags). A 1px ink rule closes a text column (under the hero headline, above the close line, above each lane).
-
-The brand mark is a 40px rounded square (10px corners) holding three stacked strands: two in the ground's inverse, the last one short and blue, ending in a blue dot at the flat. It inverts to white on ink.
+Round, soft, phone-native. Big containers at 1.6rem (notes, panels), cases at 1.15rem, inset strips at .8rem, app-icon squircles at .78rem (.62rem small), every interactive control and chip a full pill (999px). The device frame is 2.5rem with a 2.05rem screen. Hex map cells are the only angular geometry, and they live inside a rounded panel.
 
 ## Components
 
-### Buttons
-Solid, quiet, and the same everywhere.
-- **Shape:** full pill (999px), 50px tall, 20px inline padding; 600 weight at 15px; icon 18px trailing with a 10px gap.
-- **Solid:** ink fill, white text. **Hover:** fills biro blue with the blue lift shadow and rises 1px; the trailing arrow nudges 3px forward. **Active:** sinks 1px and scales to .98.
-- **Light (on dark):** white fill, ink text; hover fills blue with white text.
-- **Ghost:** transparent with a 1.5px `#cfcfcf` outline; hover darkens the outline to ink. The second action only.
-- **Sizes:** small 38px / 14px inline; xl 28px inline; wide is full width. **Disabled:** gypsum fill, `#9b9b9b` text, no motion. **Busy:** label hidden, white spinner.
-- **Focus:** 2.5px biro blue outline at 3px offset (white on the dark band).
+### Notification card
+Frosted glass, 1.6rem radius, app-icon squircle spanning two rows at the leading edge, meta line (app name, time), bold title plus body. Optional action pills (ink on hover) and a green "sent" line. Variants: **slot** (a dashed, translucent dark placeholder for a message that never arrived), **group** (stacked rows with hairlines), **hero** (larger text, drops in).
 
-### Status pills
-- **Style:** pill, 12.5px 600, gypsum ground and ink text by default.
-- **State:** online/approved/scheduled take the blue wash with deep-blue text; declined/needs-review take the red wash; pending is solid ink.
+### App-icon squircle
+2.6rem (2.1rem in rows and cases) rounded square with a stroked SVG glyph. Operator: night fill, amber glyph. Agent / acting case: amber fill, ink glyph. Awaiting approval: ink fill, amber glyph. Done: green fill, white check. Messages app green, calendar white with red glyph.
 
-### Segmented toggle
-A pill track with a 1.5px `#d4d4d4` outline and 2px inner padding; the selected segment fills ink with white text. Used for language and view switching.
+### Case card (agent feed)
+Strong frost, 1.15rem radius, sticky header with icon, title, time range, place and DM Mono ref, then a red-wash first-finding strip.
+- **live / wait:** 2px ink ring plus lift; header stays pinned while steps scroll. The icon colour separates them (amber = acting, ink = waiting on a person).
+- **done:** lighter frost, collapsed to the green done-line, grouped-stack tails underneath, click to reopen.
+- New steps rise in (.5s).
 
-### Cards / Containers
-- **Product piece:** white, 1px hairline, 16px corners, 16 to 18px padding, piece-float shadow in the collage; flat and gypsum when inside the rail.
-- **Tiles and list cards:** gypsum (on white) or white (on gypsum), 18px corners, no border, no shadow.
-- **Big frames:** 26px corners for the collage (gypsum with a 22px dot grid), the flow diagram, the code block, and the dark app frame on the band.
+### Phase chips
+Fixed-width pill in a 3.6rem column beside each step: detect (red on red-wash), analyze (ink-2 on 7% ink), decide (white on ink), execute (amber-deep on amber-wash), customer (white with 1.5px ink inset ring), verify (green on green-wash). Tags inside step text use the same pairing: auto (amber), ask (ink).
 
-### Inputs / Fields
-- **Style:** white, 1.5px `#d4d4d4` stroke, 12px corners, 46px tall, 15px text; label above in 13px 600 graphite.
-- **Focus:** the shared 2.5px blue outline; caret and native controls in biro blue.
+### Reached mark
+Amber pill with a check, "reached Khaled before he called", appended to the case title the moment the phone receives the message. The single loudest amber on the room.
 
-### Navigation
-- **Style:** sticky 64px bar, white at 94% with a saturate-and-blur backdrop and a hairline bottom border. Mark and Alexandria wordmark at the start, links in the middle, actions at the end.
-- **Links:** 14.5px 500 in `#333`, 40px pill hit area; hover and open states fill gypsum.
-- **Mega menu:** a full-width white panel dropping 6px into place, four gypsum tiles per row (each a 40px white icon square, a 16px 600 title, a 14px graphite line); the current view's tile takes the blue wash. Two columns at 900px, one compact row-tile column at 560px, where the nav's button also hides.
+### Approval block
+Ink block, .95rem radius, white text with the approver in amber; buttons are white pills turning amber on hover, plus a ghost pill (1.5px currentColor inset). Field variant: 7% ink fill, ink buttons.
 
-### Chapter rail (signature)
-The stage's story, one chapter open at a time. Each chapter is a 30px circular marker joined to the next by a 2px rail that turns blue once the chapter is done. Markers: hairline ring (upcoming), solid blue with a tick (done), solid ink with a white gap ring (now), solid red (stopped). The open chapter's title grows to 21px Funnel Display 600; closed ones sit at 15px Funnel Sans in pencil grey.
+### Results line
+Sits on the photo in white with a soft text shadow: figures in 1.7rem 600 tabular, the leading figures in amber, a small 78% white assumptions note below.
 
-### Building cross-section (signature)
-The scene: a 720:600 drawing of a building with floors, slabs, a riser, the telecom room and its ports. Floors are near-white with grey strokes; the target floor takes a 2.2px ink stroke and, when live, the blue wash with a blue stroke. Ports are circles: grey (active), ring (free), red (held), blue ring then solid blue (reserved, live). The fiber path animates as a moving blue dash and settles into a solid 5px blue line. Annotation tags are white with a 1.5px ink, red or blue outline and 12px corners; the live tag becomes a solid blue pill.
+### Pills and presenter controls
+Dark-frost pills (3.1rem, 2.7rem in the room); the primary is white and turns amber on hover; press scales to .97. Room controls carry key caps. **Presenter keys:** story: Left / Enter / Space / PageDown next, Right / PageUp back, Up unlocks into the room. Room: 1/2/3 (also ١/٢/٣) trigger cases, Space pauses time, R resets, A approves, F marks service restored.
 
-### City grid (signature)
-Thirty-six buildings in a six-column grid, each a white 12px-corner block with a hairline inset ring and a seven-column field of port dots: grey, ring (free), red (ghost, eligible), blue (released or ours), ink (needs review). The user's building carries a 2px blue inset ring; ghost buildings a red one with a red count badge. The stage zooms out from the scene to this grid (scale .42 out, 1.12 in, .7 to .9s).
+### Device (phone)
+Near-black body, 2.5rem radius, 9:19.2 aspect, inner screen showing the same wallpaper, status bar, thin clock and a notification list. It sleeps under a 62% black veil; on a message it wakes (veil fades in .35s) and the notification drops in. Falls back asleep after 16s (30s on the real phone).
 
-### The line carries colour (motion moment)
-Once per page, on the dark band: a stage inset by one even gutter with 18px corners is covered by the previous section's ground, and a 1px biro-blue hairline wipes it away from the foot to the top, revealing the band. It is created by script only; with no script, on a phone, or under reduced motion it does not exist and nothing is hidden.
+### Hex map
+Hex cells coloured by subscriber experience on a cool grey ramp (healthy), an amber ramp (stress), a red ramp (bad), solid ink (down), separated by white strokes; focused cells take an ink stroke. District labels in 700 ink with a white halo; the affected district turns red. **Khaled pin:** ink dot in a green ring with an ink name tag; when his service degrades, ring and tag turn red.
+
+### Motion
+One curve: `cubic-bezier(.16, 1, .3, 1)`.
+- **Hero drop** (signature): .9s, from -2.4rem, scale .96, blur 6px to rest, after a 650ms pause.
+- **Phone wake** (signature): sleep veil 1.1s down, .35s on wake; notification drops in .8s.
+- **Settle:** beat children .6s from .8rem, staggered 60ms. Steps rise .5s. Unlock lifts the lock screen away (.52s ease-in).
+- **Live dot:** 1.8s opacity pulse.
+- **Reduced motion:** every animation and transition is removed; the hero note appears without its drop.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep actions in ink at rest and let biro blue (`#1a4be0`) arrive on hover, focus, and on whatever the fiber line has reached.
-- **Do** separate sections and surfaces by tone (white `#ffffff`, gypsum `#f4f4f4`, ink `#111111`) and keep one ink band per page plus the ink footer.
-- **Do** use pill corners for every control and step container corners up with size (12, 16, 18, 26px).
-- **Do** set numbers in Funnel Display with tabular figures, weight 500.
-- **Do** list Alexandria second in every family stack so Arabic always has a face.
-- **Do** close a text column with a 1px ink rule rather than a box.
-- **Do** ease motion with `cubic-bezier(.16, 1, .3, 1)` and remove the moment and the hero entrance under reduced motion.
+- **Do** put every new surface on the wallpaper as frosted notification glass (frost with 24–28px blur, 1.6rem radius) or dark frost for chrome.
+- **Do** map every state onto amber / red / green / ink, with state text on its own wash.
+- **Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.
+- **Do** size in rem off the clamped root so the stage scales as one piece.
+- **Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.
+- **Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it.
 
 ### Don't:
-- **Don't** use stop red (`#d02b20`) for anything that is not held, refused, blocked or owed.
-- **Don't** add a second accent hue or a color-to-color gradient.
-- **Don't** put shadows on sections, tiles or inset rows; shadows belong to pictured product objects.
-- **Don't** set labels in uppercase with wide tracking or put a kicker above a heading.
-- **Don't** use weights above 700 in Funnel; it ships 400 to 700 only.
-- **Don't** treat the landlord app's teal header as a house color; it imitates a third-party look.
+- **Don't** build equal dark panels with KPI tiles; the war room is glass over the night photo.
+- **Don't** replace the photo with a flat or gradient background.
+- **Don't** use hard or offset shadows; depth is blur and soft ambient shadow.
+- **Don't** use amber as text on light glass; use amber-deep on amber-wash.
+- **Don't** introduce a fifth state hue or a second display family.
