@@ -22,6 +22,8 @@
     tower: '<circle cx="12" cy="9.5" r="1.6"/><path d="M12 11.5V21M8.5 21h7M8.6 6.1a4.8 4.8 0 0 0 0 6.8M15.4 6.1a4.8 4.8 0 0 1 0 6.8M5.8 3.4a8.6 8.6 0 0 0 0 12.2M18.2 3.4a8.6 8.6 0 0 1 0 12.2"/>',
     plan: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M10 12.5h5M10 16h5"/>',
     chart: '<path d="M4 20.5h16M7 17v-5M12 17V6.5M17 17v-8"/>',
+    torch: '<path d="M8 3.5h8v3.2l-2 3V20.5h-4V9.7l-2-3z"/><path d="M8 6.7h8M12 13v2"/>',
+    cam: '<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v11H4z"/><circle cx="12" cy="13.5" r="3.3"/>',
     lock: '<rect x="6" y="11" width="12" height="9" rx="2.2"/><path d="M8.6 11V8.2a3.4 3.4 0 0 1 6.8 0V11"/>',
     up: '<path d="M6.5 14.5 12 9l5.5 5.5"/>',
     down: '<path d="M6.5 9.5 12 15l5.5-5.5"/>',
@@ -44,6 +46,7 @@
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
   const statusRight = (weak) => `<span class="r"><span>5G</span><span class="bars${weak ? ' weak' : ''}"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span>`;
+  const QUICK = `<div class="quick" aria-hidden="true"><span>${ic('cam')}</span><span>${ic('torch')}</span></div>`;
   const OPICON = `<span class="app op">${ic('signal')}</span>`;
 
   function note({ icon, app: appName, time, title, body, cls, actions }) {
@@ -64,6 +67,7 @@
       <div class="bar"><span class="num" data-t></span>${statusRight(false)}</div>
       <div class="who"><div class="d">${solo ? 'جوالك الحين جوال خالد' : esc(S.state.day)}</div><div class="t num" data-big></div></div>
       <div class="list" aria-live="polite"></div>
+      ${QUICK}
       <div class="home-ind"></div>
       <div class="sleep"></div>
     </div>`;
@@ -323,8 +327,8 @@
       </div>
       <div class="stage" id="stage" data-s="-1">
         ${city}
-        <div class="handset" aria-hidden="true"><div class="scr"><div class="clock num">٨:٠٩</div><div class="day">${esc(S.state.day)}</div>
-          <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
+        <div class="handset" aria-hidden="true"><span class="island"></span><div class="scr"><div class="sbar"><span>8:09</span>${statusRight(false)}</div><div class="clock num">٨:٠٩</div><div class="day">${esc(S.state.day)}</div>
+          <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div>${QUICK}<div class="home-line"></div></div></div>
         <div class="tip" id="tip"></div>
         <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
@@ -442,7 +446,14 @@
     }
     let ticking = false;
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
-    window.addEventListener('resize', onScroll);
+    // The handset is drawn at one true size and scaled as a whole, so the message never reflows into a squashed phone.
+    const handset = $('.handset', stage);
+    function fitPhone() {
+      const k = Math.min(1, (stage.clientHeight * 0.9) / handset.offsetHeight, (stage.clientWidth * 0.86) / handset.offsetWidth);
+      handset.style.setProperty('--k', k.toFixed(3));
+    }
+    window.addEventListener('resize', () => { fitPhone(); onScroll(); });
+    fitPhone();
     onScroll();
 
     // The map answers the pointer: every tower names itself and its speed at 8:02.
@@ -691,7 +702,7 @@
         </section>
         <section class="panel side" aria-labelledby="h-phone">
           <div class="ph"><h2 id="h-phone">نسخة العميل</h2><small>جوال خالد</small></div>
-          <div class="device"><div class="screen" id="mock"></div></div>
+          <div class="device"><div class="screen" id="mock"></div><span class="island"></span></div>
           <div class="qr"><div class="code" id="qr"></div><p><b>امسح وصِر خالد</b>رسائل الوكيل توصل جوالك مباشرة، وتقدر ترد.</p></div>
         </section>
       </div>

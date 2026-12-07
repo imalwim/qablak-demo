@@ -180,8 +180,8 @@ kbd { font-family: var(--mono), var(--font); font-size: .82em; display: inline-g
 .handset, .device, .phone { --bg: #0c0d0f; --text: #f2f2f0; --text-2: #a9aaa6; --text-3: #80817d; --line-2: rgba(242, 242, 240, .15); color: var(--text); }
 
 /* the phone that the stage brings in at step 4 */
-.stage .handset { position: absolute; top: 50%; left: 50%; width: min(17rem, 42%); aspect-ratio: 9 / 18.5; border-radius: 2.2rem; padding: .45rem; background: #050506; box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px rgba(60, 46, 26, .35); transform: translate(-50%, -40%) scale(.96); opacity: 0; transition: transform .8s var(--ease), opacity .5s; pointer-events: none; }
-.stage[data-s='3'] .handset { opacity: 1; transform: translate(-50%, -50%); }
+.stage .handset { position: absolute; top: 50%; left: 50%; width: 17rem; aspect-ratio: 9 / 18.5; border-radius: 2.2rem; padding: .45rem; background: #050506; box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px rgba(60, 46, 26, .35); transform: translate(-50%, -40%) scale(calc(var(--k, 1) * .96)); opacity: 0; transition: transform .8s var(--ease), opacity .5s; pointer-events: none; }
+.stage[data-s='3'] .handset { opacity: 1; transform: translate(-50%, -50%) scale(var(--k, 1)); }
 .handset .scr { height: 100%; border-radius: 1.8rem; overflow: hidden; background: linear-gradient(180deg, #1a1d22, #0e0f12); display: grid; grid-template-rows: auto auto 1fr; padding: 1rem .8rem; }
 .handset .clock { text-align: center; font-weight: 300; font-size: 3.2rem; line-height: 1; margin-top: .8rem; }
 .handset .day { text-align: center; font-size: .75rem; color: var(--text-2); margin-top: .35rem; }
@@ -389,6 +389,27 @@ body.room { overflow: hidden; }
 @keyframes drop { from { opacity: 0; transform: translateY(-1.4em) scale(.97); } to { opacity: 1; transform: none; } }
 .phone .edge { height: .6em; margin: -.45em 1.1em 0; border-radius: 0 0 1em 1em; background: rgba(242, 242, 240, .5); }
 .phone .more { text-align: center; font-size: .8em; color: var(--text-2); }
+.quick { display: flex; justify-content: space-between; padding: 0 2.2em .5em; }
+.quick span { width: 3.2em; height: 3.2em; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); color: rgba(255, 255, 255, .92); }
+.quick svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.handset .scr { position: relative; }
+.handset .quick { position: absolute; inset: auto 0 1rem; padding: 0 1rem; font-size: .7rem; }
+/* iPhone hardware: titanium band, black bezel, side keys, Dynamic Island, home line */
+.stage .handset, .device { border: 2px solid #46464a; box-shadow: inset 0 0 0 1px #1b1b1d, 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 80px rgba(60, 46, 26, .35); background: #000; }
+.device { position: relative; border-radius: 2.6rem; padding: .42rem; }
+.stage .handset { border-radius: 2.5rem; padding: .42rem; }
+.handset .scr, .device .screen { border-radius: 2.1rem; }
+.handset::before, .handset::after, .device::before, .device::after { content: ''; position: absolute; width: 3px; background: #3a3a3e; }
+.handset::before, .device::before { left: -5px; top: 17%; height: 4%; border-radius: 2px 0 0 2px; box-shadow: 0 2.6rem 0 0 #3a3a3e, 0 5rem 0 0 #3a3a3e; }
+.handset::after, .device::after { right: -5px; top: 26%; height: 11%; border-radius: 0 2px 2px 0; }
+.island { position: absolute; top: calc(.42rem + 2.2%); left: 50%; transform: translateX(-50%); width: 31%; height: 3.4%; min-height: 18px; border-radius: 999px; background: #000; z-index: 5; }
+.handset .scr { grid-template-rows: auto auto auto 1fr; padding-top: .55rem; }
+.handset .sbar { display: flex; justify-content: space-between; align-items: center; direction: ltr; padding: 0 .55rem; font-size: .64rem; font-weight: 600; height: 1.3rem; }
+.handset .sbar .r { display: flex; gap: .3em; align-items: center; }
+.handset .clock { margin-top: .9rem; }
+.home-line { position: absolute; bottom: .4rem; left: 50%; transform: translateX(-50%); width: 36%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .85); }
+.device .phone .bar { font-size: .74em; padding: 1.15em 1.5em .3em; }
+.device .island { width: 28%; }
 .phone .home-ind { height: 1.6em; display: grid; place-items: center; }
 .phone .home-ind::before { content: ''; width: 34%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .8); }
 .batt { width: 1.6em; height: .8em; border: 1.4px solid currentColor; border-radius: .25em; position: relative; padding: 1.5px; }
@@ -520,7 +541,6 @@ body.how-page { overflow: auto; }
   .stage svg.city { inset: .6rem .6rem 2.2rem; width: calc(100% - 1.2rem); height: calc(100% - 2.8rem); }
   .stage-cap { bottom: .5rem; inset-inline: 1rem; font-size: .76rem; }
   .stage-cap .legend { display: none; }
-  .stage .handset { width: 9.5rem; }
   .steps-col { padding: 0 1.1rem; }
   .step { min-height: 62vh; padding: 2rem 0; align-content: start; }
   .step h1 { font-size: 2.3rem; }
