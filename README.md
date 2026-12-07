@@ -84,9 +84,7 @@ site/bus.js       messages between the war room and phones
 site/riyadh.js    Riyadh street map
 api/pulse.js      Vercel: message box between devices in Upstash Redis
 api/ai.js         Vercel: Claude via the Anthropic API
-api/sync.js       Vercel: state sync for the old fibre demo only
-site/fiber/       earlier fibre-activation demo (v5), built from archive/web
-archive/          everything from earlier versions: v5 docs and source, v2 server, old design system and brand
+archive/          earlier versions: v2 server and pages, old design system and brand
 DESIGN.md         the v6 look
 PRODUCT.md        who it's for, what it does, product principles
 docs/demo-v6.md   how to run the demo on stage (Arabic)
@@ -100,7 +98,7 @@ Edit in `site/` and push to `main`; Vercel deploys automatically, with no build 
 
 ## Earlier idea
 
-Before v6, Qablak linked home-fibre activation to the Ejar lease. Its docs are in [`archive/`](archive/) and its demo is still at [`/fiber/`](https://qablak-demo.vercel.app/fiber/).
+Before v6, Qablak linked home-fibre activation to the Ejar lease. That demo and its docs were removed; they are in the git history before this version.
 
 ---
 
@@ -110,4 +108,4 @@ Before v6, Qablak linked home-fibre activation to the Ejar lease. Its docs are i
 
 - **الموقع:** https://qablak-demo.vercel.app
 - **للفريق:** كل التفاصيل في [QABLAK-TEAM-README.md](QABLAK-TEAM-README.md).
-- **الفكرة القديمة (الألياف وإيجار):** في مجلد [`archive/`](archive/).
+- **الفكرة القديمة (الألياف وإيجار):** انشالت، وموجودة في سجل git.

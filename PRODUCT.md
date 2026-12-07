@@ -33,7 +33,6 @@ Limits are part of the product: low-risk actions that can be undone and compensa
 - Views: story (`/`), war room (`/#room`), how it works (`/#how`), Khalid's phone (`/#phone`).
 - Presenter keys: `1` `2` `3` break something in the network, `a` approve, `f` cable repaired, `d` data, Space pause, `r` reset. The keys only break the network; the agent finds the problem on its own.
 - The results strip (calls avoided, customers kept, SAR protected, minutes to fix) is an estimate with stated assumptions: 20% of affected customers would call, 50% of at-risk customers stay after the fix.
-- The old fibre-activation demo stays at `/fiber/`; its source is in `archive/web`.
 
 ## Brand Commitments
 - Name: قبلك / Qablak. Tagline: «نعرف بالمشكلة قبلك».

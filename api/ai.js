@@ -1,7 +1,5 @@
-// Qablak on Vercel: Claude through the Anthropic API.
-// v6 (site/agent.js) uses it to write the customer messages; the old fiber demo (site/fiber/) uses it for the
-// tenant chat and the plan-photo reader. Set ANTHROPIC_API_KEY in Vercel; ANTHROPIC_MODEL is optional.
-// Without a key, v6 sends its template messages and the fiber chat uses its scripted agent.
+// Qablak on Vercel: Claude through the Anthropic API. site/agent.js uses it to write the customer messages.
+// Set ANTHROPIC_API_KEY in Vercel; ANTHROPIC_MODEL is optional. Without a key the agent sends its template messages.
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
 function readBody(req) {

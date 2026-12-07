@@ -3,9 +3,6 @@
   "version": "0.6.0",
   "private": true,
   "description": "Qablak: an AI agent for telecom operators that finds a customer's problem, fixes it and tells them before they call. Telethon 2026 demo.",
-  "scripts": {
-    "build:fiber": "python3 archive/web/build.py --site"
-  },
   "engines": {
     "node": ">=18"
   }
