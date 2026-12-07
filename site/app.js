@@ -259,7 +259,7 @@
         <g id="wires">${nodes.map(([n, x, y, hit]) => `<path class="wire${hit ? ' hit' : ''}" pathLength="1" d="${wire(x + 2.6, y + 0.6)}"/>`).join('')}</g>
         ${nodes.map(([n, x, y, hit]) => `<g class="srcnode${hit ? ' hit' : ''}" transform="translate(${x},${y})"><rect width="5.2" height="1.25" rx=".3"/><text x="2.6" y=".88" text-anchor="middle">${n}</text></g>`).join('')}
         <g class="kh" transform="translate(${kc.x.toFixed(2)},${kc.y.toFixed(2)})"><circle class="pulse"/><circle class="ring"/><circle class="pin"/><g class="tagme" transform="translate(1.05,-.6)"><rect width="2.4" height="1.25" rx=".62"/><text x="1.2" y=".9" text-anchor="middle">خالد</text></g></g>
-        <g class="agent" id="agent" aria-hidden="true"><circle class="halo"/><circle class="core"/></g>
+        <g class="agent" id="agent" aria-hidden="true"><circle class="glow"/><circle class="halo"/><circle class="core"/></g>
       </g>
     </svg>`;
 
@@ -529,7 +529,7 @@
     }
 
     function go(k) {
-      if (k >= secs.length) { location.hash = '#room'; return; }
+      if (k >= secs.length) { toRoom(); return; }
       const el = k < 0 ? steps[0] : secs[k];
       el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
@@ -538,8 +538,27 @@
     document.addEventListener('keydown', (e) => {
       if (['ArrowDown', 'ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
       if (['ArrowUp', 'ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
-      if (e.key === 'Enter' && !e.target.closest('a,button')) { e.preventDefault(); location.hash = '#room'; }
+      if (e.key === 'Enter' && !e.target.closest('a,button')) { e.preventDefault(); toRoom(); }
     });
+    // Leaving for the room is a real navigation so the browser can run a cross-document view transition:
+    // the story's map and the room's map share a name, and the browser morphs one into the other on the GPU.
+    function toRoom(e) {
+      if (e) e.preventDefault();
+      if (stage.classList.contains('leaving')) return;
+      sessionStorage.setItem('qablak-arrive', '1');
+      stage.style.viewTransitionName = 'map';
+      const q = new URLSearchParams(location.search); q.set('enter', Date.now().toString(36));
+      const go = () => location.assign(location.pathname + '?' + q + '#room');
+      // First pull the camera back to the whole city, the same framing the room opens on, so the
+      // morph only moves the map into its seat instead of jumping between two different zooms.
+      const zoomed = world.style.transform && world.style.transform !== 'none';
+      stage.classList.add('leaving');
+      if (reduced || !zoomed) { go(); return; }
+      world.style.transition = 'transform .55s cubic-bezier(.2, .8, .2, 1)';
+      world.style.transform = 'none';
+      setTimeout(go, 560);
+    }
+    document.querySelectorAll('a[href="#room"]').forEach((a) => a.addEventListener('click', toRoom));
     const back = +(sessionStorage.getItem('qablak-beat') || -1);
     if (back > 0 && secs[back]) requestAnimationFrame(() => { secs[back].scrollIntoView({ block: 'start' }); onScroll(); });
   }
@@ -688,6 +707,7 @@
           <span class="chip" id="ignored"></span>
           <span class="chip" id="phones" hidden></span>
         </div>
+        <div class="saved" aria-live="polite"><b class="num" id="saved">٠</b><span>مكالمة شكوى<br>انمنعت اليوم</span></div>
         <div class="time"><div class="t num" id="clock"></div><div class="d">${esc(S.state.day)} · الرياض</div></div>
       </header>
       <div class="main">
@@ -761,6 +781,7 @@
     const seenSteps = {};
     const open = {};
     const stamped = {};
+    const since = {};
     let sheetFor = null;
     function spark() {
       const days = [0.62, 0.6, 0.64, 0.3, 0.28, 0.66, 0.63, 0.98, 1.12, 1.18, 0.34, 0.31, 1.2, 1.25];
@@ -795,7 +816,8 @@
           return `<article class="case done${land}" data-open="${c.id}" title="اضغط لعرض الخطوات">${head}<div class="done-line">${esc(c.summary)}</div></article>`;
         }
         let tail = '';
-        if (c.approval) tail = `<div class="approve"><p><b>يحتاج موافقة ${esc(c.approval.who)}.</b> ${esc(c.approval.why)}</p><div class="row"><button class="btn" data-approve="${c.id}">موافقة <kbd>A</kbd></button><button class="btn ghost" data-approve="${c.id}" data-later="1">أراجعها بعدين</button></div></div>`;
+        if (c.approval && !since[c.id]) since[c.id] = Date.now();
+        if (c.approval) tail = `<div class="approve"><p><b>يحتاج موافقة ${esc(c.approval.who)}.</b> ${esc(c.approval.why)}</p><div class="row"><button class="btn go-approve" data-approve="${c.id}">${ic('check')}وافق <kbd>A</kbd></button><button class="btn ghost" data-approve="${c.id}" data-later="1">أراجعها بعدين</button><span class="wait-t" data-since="${c.id}"></span></div></div>`;
         if (c.waitingFix) tail = `<div class="approve field-fix"><p>الفريق الميداني يصلّح الكيبل، والوكيل يتابع البلاغ.</p><div class="row"><button class="btn" data-fix="${c.id}">رجعت الخدمة <kbd>F</kbd></button></div></div>`;
         if (c.summary) tail = `<div class="done-line">${esc(c.summary)}</div>`;
         const html = `<article class="case ${cls}" ${done ? `data-open="${c.id}"` : ''}>${head}<ul class="steps">${c.steps.map((st, i) => (i === 0 ? '' : stepHtml(c, st, i))).join('')}</ul>${tail}</article>`;
@@ -803,6 +825,7 @@
         return html;
       }).join('');
       const live = feed.querySelector('.case.live, .case.wait');
+      feed.classList.toggle('has-live', !!live);
       if (live) { const last = live.querySelector('.approve') || live.querySelector('.steps li:last-child'); if (last) last.scrollIntoView({ block: 'end' }); }
     }
     $('#feed').addEventListener('click', (e) => {
@@ -836,8 +859,21 @@
     }
     $('#sheet').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) toggleSheet(sheetFor); });
 
+    let shownCalls = 0, callAnim = 0;
+    function setSaved(v) {
+      const el = $('#saved'), box = $('.saved');
+      if (v === shownCalls) { el.textContent = ar(v); return; }
+      const from = shownCalls; shownCalls = v;
+      cancelAnimationFrame(callAnim);
+      box.classList.remove('bump'); void box.offsetWidth; if (v > from) box.classList.add('bump');
+      if (reduced) { el.textContent = ar(v); return; }
+      const t0 = performance.now();
+      const f = (t) => { const p = Math.min(1, (t - t0) / 1200), e = 1 - Math.pow(1 - p, 3); el.textContent = ar(Math.round(from + (v - from) * e)); if (p < 1) callAnim = requestAnimationFrame(f); };
+      callAnim = requestAnimationFrame(f);
+    }
     function renderKpis() {
       const k = A.kpi;
+      setSaved(k.calls || 0);
       const avg = k.minutes.length ? Math.round(k.minutes.reduce((a, b) => a + b, 0) / k.minutes.length) : 0;
       if (!k.minutes.length) { $('#kpis').innerHTML = `<span class="lead">النتيجة</span><span class="wait-r">تبان هنا أول ما تنحل أول حالة.</span><span class="note-a">تقديرات بافتراضات معلنة، والشبكة والمشتركين محاكاة.</span>`; return; }
       const parts = [
@@ -859,7 +895,7 @@
     function act(k) {
       if (k === '1' || k === '2' || k === '3') A.trigger(+k);
       if (k === 'p') { S.state.paused = !S.state.paused; renderControls(); }
-      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); Object.keys(stamped).forEach((x) => delete stamped[x]); B.send({ type: 'reset' }); if (sheetFor) toggleSheet(sheetFor); }
+      if (k === 'r') { S.reset(); A.reset(); mock.clear(); Object.keys(reached).forEach((x) => delete reached[x]); Object.keys(stamped).forEach((x) => delete stamped[x]); Object.keys(since).forEach((x) => delete since[x]); held.clear(); prevFocus = new Set(); B.send({ type: 'reset' }); if (sheetFor) toggleSheet(sheetFor); }
       if (k === 'a') { const c = A.cases.find((x) => x.approval); if (c) A.approve(c.id); }
       if (k === 'f') { const c = A.cases.find((x) => x.waitingFix); if (c) A.restore(c.id); }
       if (k === 'd') { const c = A.cases.find((x) => x.status !== 'done') || A.cases[0]; if (sheetFor) toggleSheet(sheetFor); else if (c) toggleSheet(c.id); }
@@ -883,10 +919,32 @@
       });
       return set;
     }
+    // When a case closes, its cells don't all snap back at once: they heal one by one, outward from the middle.
+    const held = new Map();
+    let prevFocus = new Set();
+    const toArabic = (t) => String(t).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     function draw() {
-      const m = S.state.minute;
+      const m = S.state.minute, now = performance.now();
       const focus = focusCells();
-      polys.forEach((p, i) => { p.setAttribute('fill', cellColor(i, m)); p.classList.toggle('focus', focus.has(i)); p.classList.toggle('down', S.CELLS[i].fault === 0); });
+      const freed = [...prevFocus].filter((i) => !focus.has(i) && !held.has(i));
+      if (freed.length && !reduced) {
+        const cx = freed.reduce((a, i) => a + S.CELLS[i].x, 0) / freed.length, cy = freed.reduce((a, i) => a + S.CELLS[i].y, 0) / freed.length;
+        freed.sort((a, b) => Math.hypot(S.CELLS[a].x - cx, S.CELLS[a].y - cy) - Math.hypot(S.CELLS[b].x - cx, S.CELLS[b].y - cy));
+        const step = Math.min(170, 2400 / freed.length);
+        freed.forEach((i, k) => held.set(i, { fill: polys[i].getAttribute('fill'), down: polys[i].classList.contains('down'), until: now + 300 + k * step }));
+      }
+      prevFocus = focus;
+      polys.forEach((p, i) => {
+        const h = held.get(i);
+        if (h && now < h.until) { p.setAttribute('fill', h.fill); p.classList.add('focus'); p.classList.toggle('down', h.down); return; }
+        if (h) { held.delete(i); p.classList.add('healed'); setTimeout(() => p.classList.remove('healed'), 1100); }
+        p.setAttribute('fill', cellColor(i, m)); p.classList.toggle('focus', focus.has(i)); p.classList.toggle('down', S.CELLS[i].fault === 0);
+      });
+      $('#map').classList.toggle('focusing', focus.size > 0 || held.size > 0);
+      document.querySelectorAll('.wait-t').forEach((el) => {
+        const t = Math.floor((Date.now() - (since[el.dataset.since] || Date.now())) / 1000);
+        el.textContent = `بانتظار موافقتك من ${toArabic(Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'))}`;
+      });
       const kc = S.CELLS[S.servingCell(S.KHALED, m)];
       $('#me').setAttribute('transform', `translate(${kc.x.toFixed(2)},${kc.y.toFixed(2)})`);
       $('#me').classList.toggle('slow', S.state.khaledProfile < 1 || kc.fault < 1 || S.CELLS[S.home[S.KHALED]].fault < 1);
@@ -917,6 +975,13 @@
       draw();
     }, 200);
     renderFeed(); renderKpis(); renderControls(); draw();
+    if (sessionStorage.getItem('qablak-arrive')) {
+      sessionStorage.removeItem('qablak-arrive');
+      $('#map').style.viewTransitionName = 'map';
+      setTimeout(() => { $('#map').style.viewTransitionName = ''; }, 1200);
+      const q = new URLSearchParams(location.search); q.delete('enter');
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#room');
+    }
   }
 
   if (location.hash !== '#phone') ambient();
