@@ -233,7 +233,7 @@
           <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
         <div class="tip" id="tip"></div>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
-          <span class="legend"><span><i style="background:#3a404a"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
+          <span class="legend"><span><i style="background:#353b45"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
       </div>
     </main>
     <footer class="colophon"><span>سما للاتصالات مشغّل افتراضي. الشبكة والمشتركين والأرقام كلها محاكاة.</span><span>قبلك</span></footer>`;
@@ -422,7 +422,7 @@
         <div class="link" aria-hidden="true">${ic('left')}</div>
         <div class="col">
           <h2>حدود الصلاحية</h2>
-          <div class="gate auto"><span class="stamp blue">ينفّذ بنفسه</span><ul><li>إجراء قليل الخطورة ويرجع</li><li>تعويض تحت ١٠ جيجا</li><li>إبلاغ العميل ببلاغ ومعلومة مؤكدة</li></ul><small>مثل: تصليح ملف الباقة، وبلاغ الانقطاع</small></div>
+          <div class="gate auto"><span class="stamp amber">ينفّذ بنفسه</span><ul><li>إجراء قليل الخطورة ويرجع</li><li>تعويض تحت ١٠ جيجا</li><li>إبلاغ العميل ببلاغ ومعلومة مؤكدة</li></ul><small>مثل: تصليح ملف الباقة، وبلاغ الانقطاع</small></div>
           <div class="gate ask"><span class="stamp">يحتاج موافقة</span><ul><li>أي تعديل على الشبكة</li><li>تعويض أكبر من الحد</li><li>أي شي يمس عملاء ما تأثروا</li></ul><small>مثل: سعة إضافية للمركز المالي</small></div>
         </div>
         <div class="link" aria-hidden="true">${ic('left')}</div>

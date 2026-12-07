@@ -1,641 +1,572 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T10:49:11.370207+00:00",
+  "generatedAt": "2026-12-07T11:43:53.649414+00:00",
   "title": "Design System: Qablak (قبلك)",
   "extensions": {
     "colorMeta": {
-      "night": {
+      "graphite": {
         "role": "neutral",
-        "displayName": "Riyadh Night",
-        "canonical": "#0b0d14",
+        "displayName": "Graphite",
+        "canonical": "#0c0d0f",
         "tonalRamp": [
-          "#161a27",
-          "#282f48",
-          "#3e4970",
-          "#536297",
-          "#7583b3",
-          "#9ca6c9",
-          "#c4cade",
-          "#ebedf4"
+          "#131416",
+          "#2b2d31",
+          "#464a53",
+          "#606876",
+          "#808898",
+          "#a6abb5",
+          "#c8cbd0",
+          "#e9eaec"
         ]
       },
-      "ink": {
+      "graphite-2": {
         "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#15161b",
+        "displayName": "Graphite Lit",
+        "canonical": "#101114",
         "tonalRamp": [
-          "#1b1c22",
-          "#31333f",
-          "#4c4f62",
-          "#676c84",
-          "#878ba1",
-          "#a9acbc",
-          "#cbcdd7",
-          "#eeeef2"
+          "#131416",
+          "#2b2c31",
+          "#464953",
+          "#606676",
+          "#808698",
+          "#a6aab5",
+          "#c8cad0",
+          "#e9eaec"
         ]
       },
-      "ink-2": {
+      "surface": {
         "role": "neutral",
-        "displayName": "Ink 2",
-        "canonical": "#3c3f49",
+        "displayName": "Surface",
+        "canonical": "#16181c",
         "tonalRamp": [
-          "#1c1d22",
-          "#33353e",
-          "#4e525f",
-          "#6a6f81",
-          "#898e9e",
-          "#abaeba",
-          "#cdcfd6",
-          "#eeeff1"
+          "#131416",
+          "#2b2d31",
+          "#464a53",
+          "#5f6777",
+          "#7f8899",
+          "#a6abb5",
+          "#c8cbd0",
+          "#e9eaec"
         ]
       },
-      "ink-3": {
+      "surface-2": {
         "role": "neutral",
-        "displayName": "Ink 3",
-        "canonical": "#5d616c",
+        "displayName": "Surface Raised",
+        "canonical": "#1d2025",
         "tonalRamp": [
-          "#1c1e21",
-          "#34363c",
-          "#50545d",
-          "#6d717e",
-          "#8c909c",
-          "#adb0b8",
-          "#ced0d5",
-          "#efeff1"
+          "#131416",
+          "#2a2d31",
+          "#454b54",
+          "#5f6877",
+          "#7f8999",
+          "#a6abb5",
+          "#c8cbd0",
+          "#e9eaec"
         ]
       },
-      "frost": {
+      "surface-3": {
         "role": "neutral",
-        "displayName": "Frost",
-        "canonical": "rgba(252, 252, 253, .86)",
+        "displayName": "Surface Pressed",
+        "canonical": "#252930",
         "tonalRamp": [
-          "#181825",
-          "#2d2d43",
-          "#454568",
-          "#5e5e8d",
-          "#7e7ea9",
-          "#a3a3c2",
-          "#c8c8da",
-          "#ededf3"
-        ]
-      },
-      "frost-strong": {
-        "role": "neutral",
-        "displayName": "Frost Strong",
-        "canonical": "rgba(255, 255, 255, .95)",
-        "tonalRamp": [
-          "#1f1f1f",
-          "#383838",
-          "#575757",
-          "#757575",
-          "#949494",
-          "#b2b2b2",
-          "#d1d1d1",
-          "#f0f0f0"
-        ]
-      },
-      "frost-dark": {
-        "role": "neutral",
-        "displayName": "Dark Frost",
-        "canonical": "rgba(20, 22, 30, .58)",
-        "tonalRamp": [
-          "#181b25",
-          "#2d3143",
-          "#454c68",
-          "#5e678d",
-          "#7e87a9",
-          "#a3a9c2",
-          "#c8ccda",
-          "#edeef3"
+          "#131416",
+          "#2a2d32",
+          "#454a54",
+          "#5f6878",
+          "#7e889a",
+          "#a5abb6",
+          "#c8cbd0",
+          "#e9eaec"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "rgba(21, 22, 27, .1)",
+        "canonical": "rgba(242, 242, 240, .08)",
         "tonalRamp": [
-          "#1b1c22",
-          "#31333f",
-          "#4c4f62",
-          "#676c84",
-          "#878ba1",
-          "#a9acbc",
-          "#cbcdd7",
-          "#eeeef2"
+          "#151514",
+          "#30302c",
+          "#515148",
+          "#727264",
+          "#949485",
+          "#b2b2a9",
+          "#cececa",
+          "#ebebea"
         ]
       },
-      "on-wall": {
+      "line-2": {
         "role": "neutral",
-        "displayName": "On Wall",
-        "canonical": "#ffffff",
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(242, 242, 240, .15)",
         "tonalRamp": [
-          "#1f1f1f",
-          "#383838",
-          "#575757",
-          "#757575",
-          "#949494",
-          "#b2b2b2",
-          "#d1d1d1",
-          "#f0f0f0"
+          "#151514",
+          "#30302c",
+          "#515148",
+          "#727264",
+          "#949485",
+          "#b2b2a9",
+          "#cececa",
+          "#ebebea"
         ]
       },
-      "on-wall-2": {
+      "text": {
         "role": "neutral",
-        "displayName": "On Wall 2",
-        "canonical": "rgba(255, 255, 255, .78)",
+        "displayName": "Ink",
+        "canonical": "#f2f2f0",
         "tonalRamp": [
-          "#1f1f1f",
-          "#383838",
-          "#575757",
-          "#757575",
-          "#949494",
-          "#b2b2b2",
-          "#d1d1d1",
-          "#f0f0f0"
+          "#151514",
+          "#30302c",
+          "#515148",
+          "#727264",
+          "#949485",
+          "#b2b2a9",
+          "#cececa",
+          "#ebebea"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#a9aaa6",
+        "tonalRamp": [
+          "#151514",
+          "#2e2f2d",
+          "#4d4e4b",
+          "#6c6d69",
+          "#8d8f8a",
+          "#aeafac",
+          "#cccdcb",
+          "#ebebea"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#80817d",
+        "tonalRamp": [
+          "#141514",
+          "#2e2e2d",
+          "#4d4d4c",
+          "#6c6d6a",
+          "#8d8e8b",
+          "#aeaeac",
+          "#cccdcb",
+          "#ebebea"
         ]
       },
       "amber": {
         "role": "primary",
-        "displayName": "Sodium Amber",
+        "displayName": "Signal Amber",
         "canonical": "#ffb23f",
         "tonalRamp": [
-          "#3d2500",
-          "#704300",
-          "#ad6800",
-          "#eb8d00",
-          "#ffa929",
-          "#ffc266",
-          "#ffdaa3",
-          "#fff3e0"
+          "#1f160a",
+          "#4a3312",
+          "#875812",
+          "#cc7e0a",
+          "#f8a220",
+          "#edba6d",
+          "#edd2ab",
+          "#f5ede0"
         ]
       },
-      "amber-deep": {
+      "amber-hover": {
         "role": "primary",
-        "displayName": "Burnt Amber",
-        "canonical": "#9a5a00",
+        "displayName": "Amber Hover",
+        "canonical": "#ffc266",
         "tonalRamp": [
-          "#3d2400",
-          "#704200",
-          "#ad6500",
-          "#eb8900",
-          "#ffa629",
-          "#ffbf66",
-          "#ffd9a3",
-          "#fff2e0"
+          "#1f160a",
+          "#4a3412",
+          "#875812",
+          "#cc7f0a",
+          "#f8a220",
+          "#edba6d",
+          "#edd3ab",
+          "#f5ede0"
+        ]
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink",
+        "canonical": "#1d1404",
+        "tonalRamp": [
+          "#1c170d",
+          "#433418",
+          "#795920",
+          "#b48022",
+          "#dea33b",
+          "#debb7d",
+          "#e5d3b3",
+          "#f2ede3"
         ]
       },
       "amber-wash": {
         "role": "primary",
         "displayName": "Amber Wash",
-        "canonical": "#fff1d9",
+        "canonical": "rgba(255, 178, 63, .12)",
         "tonalRamp": [
-          "#3d2500",
-          "#704300",
-          "#ad6800",
-          "#eb8d00",
-          "#ffa929",
-          "#ffc266",
-          "#ffdaa3",
-          "#fff3e0"
+          "#1f160a",
+          "#4a3312",
+          "#875812",
+          "#cc7e0a",
+          "#f8a220",
+          "#edba6d",
+          "#edd2ab",
+          "#f5ede0"
         ]
       },
       "red": {
         "role": "secondary",
         "displayName": "Fault Red",
-        "canonical": "#e0352b",
+        "canonical": "#ff5545",
         "tonalRamp": [
-          "#350a08",
-          "#62130e",
-          "#971d16",
-          "#cd281e",
-          "#e44d44",
-          "#eb807a",
-          "#f3b3af",
-          "#fbe6e4"
+          "#1f0c0a",
+          "#4a1612",
+          "#871c12",
+          "#cc1b0a",
+          "#f83320",
+          "#ed786d",
+          "#edb1ab",
+          "#f5e2e0"
         ]
       },
       "red-wash": {
         "role": "secondary",
         "displayName": "Red Wash",
-        "canonical": "#fde6e3",
+        "canonical": "rgba(255, 85, 69, .13)",
         "tonalRamp": [
-          "#350a08",
-          "#62130e",
-          "#971d16",
-          "#cd281e",
-          "#e44d44",
-          "#eb807a",
-          "#f3b3af",
-          "#fbe6e4"
+          "#1f0c0a",
+          "#4a1612",
+          "#871c12",
+          "#cc1b0a",
+          "#f83320",
+          "#ed786d",
+          "#edb1ab",
+          "#f5e2e0"
         ]
       },
-      "green": {
+      "pressure": {
         "role": "secondary",
-        "displayName": "Resolved Green",
-        "canonical": "#1f9d5c",
+        "displayName": "Pressure",
+        "canonical": "#c4643a",
         "tonalRamp": [
-          "#0a331e",
-          "#135e37",
-          "#1d9155",
-          "#27c473",
-          "#4cdc92",
-          "#7fe6b1",
-          "#b2f0d0",
-          "#e5faef"
+          "#1a120f",
+          "#3d281f",
+          "#6c402d",
+          "#a05736",
+          "#c77552",
+          "#d0a08b",
+          "#dec5ba",
+          "#f0e8e5"
         ]
       },
-      "green-wash": {
-        "role": "secondary",
-        "displayName": "Green Wash",
-        "canonical": "#dcf4e6",
+      "cell": {
+        "role": "neutral",
+        "displayName": "Cell",
+        "canonical": "#23272e",
         "tonalRamp": [
-          "#0a331e",
-          "#135e37",
-          "#1d9155",
-          "#27c473",
-          "#4cdc92",
-          "#7fe6b1",
-          "#b2f0d0",
-          "#e5faef"
+          "#131416",
+          "#2a2d32",
+          "#454a54",
+          "#5e6878",
+          "#7e889b",
+          "#a5abb6",
+          "#c8cbd0",
+          "#e9eaec"
+        ]
+      },
+      "cell-lit": {
+        "role": "neutral",
+        "displayName": "Cell Lit",
+        "canonical": "#3a404a",
+        "tonalRamp": [
+          "#131416",
+          "#2a2d31",
+          "#454b54",
+          "#5f6877",
+          "#7f8999",
+          "#a6abb5",
+          "#c8cbd0",
+          "#e9eaec"
+        ]
+      },
+      "void": {
+        "role": "neutral",
+        "displayName": "Void",
+        "canonical": "#050506",
+        "tonalRamp": [
+          "#131315",
+          "#2b2b30",
+          "#474752",
+          "#626274",
+          "#828296",
+          "#a8a8b3",
+          "#c9c9cf",
+          "#eaeaec"
+        ]
+      },
+      "notification": {
+        "role": "neutral",
+        "displayName": "Notification",
+        "canonical": "rgba(242, 242, 240, .94)",
+        "tonalRamp": [
+          "#151514",
+          "#30302c",
+          "#515148",
+          "#727264",
+          "#949485",
+          "#b2b2a9",
+          "#cececa",
+          "#ebebea"
+        ]
+      },
+      "notification-ink": {
+        "role": "neutral",
+        "displayName": "Notification Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#141414",
+          "#2e2e2e",
+          "#4c4c4c",
+          "#6b6b6b",
+          "#8c8c8c",
+          "#adadad",
+          "#cccccc",
+          "#ebebeb"
         ]
       }
     },
     "typographyMeta": {
-      "clock": {
-        "displayName": "Clock",
-        "purpose": "Lock-screen time, 300 weight; compact min(11vh, 6.4rem); room 2.6rem; phone 4.2em."
-      },
       "display": {
         "displayName": "Display",
-        "purpose": "Beat statement in white on the wall, key word amber; 1.7rem under 820px. Page variant on #how: 2.4rem lh 1.4 (1.6rem mobile)."
+        "purpose": "The story's opening statement only; brand word in amber."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Panel titles; data sheet title."
+        "purpose": "One per story step; key phrase amber for the agent, red for the fault."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Live speed meter and the fixed-subscriber count."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Clock time: room header and both phone clocks, always 300."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Case titles and notification lead lines."
+        "purpose": "Panel heads, case titles, sheet heads, list names."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Notification text; hero note 1.22rem."
+        "purpose": "Story paragraphs in Ink 2, max 34rem."
       },
-      "step": {
-        "displayName": "Step",
-        "purpose": "Agent feed steps."
-      },
-      "section": {
-        "displayName": "Section",
-        "purpose": "Section heading on the wall (#how samples)."
-      },
-      "lede": {
-        "displayName": "Lede",
-        "purpose": "78% white line under a page statement on #how."
-      },
-      "table": {
-        "displayName": "Table",
-        "purpose": "Data table cells; .92rem in the war-room sheet, .86rem under 820px."
-      },
-      "table-head": {
-        "displayName": "Table Head",
-        "purpose": "Sticky table header, ink-2 on #f4f5f8."
+      "body-dense": {
+        "displayName": "Body Dense",
+        "purpose": "Room steps, approval text, how-it-works rows."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Meta, phase chips, tags, buttons (600-700)."
-      },
-      "ref": {
-        "displayName": "Ref",
-        "purpose": "DM Mono, incident references; .76rem in the sheet head."
+        "purpose": "Field labels, meta, legends, table heads in Ink 3."
       },
       "code": {
         "displayName": "Code",
-        "purpose": "DM Mono identifier columns in data tables and system names; .82rem in the sheet; LTR."
+        "purpose": "DM Mono for machine identifiers only, LTR and isolated."
       }
-    },
-    "rootSize": {
-      "value": "clamp(13px, 1.06vw, 22px)",
-      "below820": "15px"
     },
     "shadows": [
       {
-        "name": "notification",
-        "value": "0 .5rem 1.6rem rgba(0,0,0,.22)",
-        "purpose": "Story notes."
-      },
-      {
-        "name": "panel",
-        "value": "0 .6rem 2rem rgba(0,0,0,.25)",
-        "purpose": "War-room panels."
-      },
-      {
-        "name": "case-rest",
-        "value": "0 .2rem .8rem rgba(0,0,0,.06)",
-        "purpose": "Closed cases."
-      },
-      {
-        "name": "case-open-ring",
-        "value": "0 0 0 2px #15161b, 0 .4rem 1.2rem rgba(0,0,0,.12)",
-        "purpose": "Case live or awaiting approval."
-      },
-      {
         "name": "device",
-        "value": "0 0 0 1.5px rgba(255,255,255,.16), 0 1.2rem 2.4rem rgba(0,0,0,.45)",
-        "purpose": "Phone body."
+        "value": "0 0 0 1px rgba(242,242,240,.15), 0 24px 60px rgba(0,0,0,.55)",
+        "purpose": "Phone bezels in the room; story handset uses 0 30px 80px rgba(0,0,0,.6)."
       },
       {
-        "name": "text-on-wall",
-        "value": "0 2px 18px rgba(0,0,0,.45)",
-        "purpose": "Display text over the network wall."
-      },
-      {
-        "name": "agent-card",
-        "value": "0 .5rem 1.6rem rgba(0,0,0,.3), inset 0 0 0 1.5px rgba(255,178,63,.55)",
-        "purpose": "Dark agent card on #how; amber ring marks the agent."
-      },
-      {
-        "name": "table-well",
-        "value": "inset 0 0 0 1px rgba(21,22,27,.1)",
-        "purpose": "Scroll well around a data table."
-      }
-    ],
-    "materials": [
-      {
-        "name": "frost-glass",
-        "value": "background: rgba(252,252,253,.86); backdrop-filter: blur(24px) saturate(1.6)",
-        "purpose": "Notes; panels use blur(28px) saturate(1.5)."
-      },
-      {
-        "name": "dark-frost",
-        "value": "background: rgba(20,22,30,.58); backdrop-filter: blur(16-18px)",
-        "purpose": "Chrome directly on the wallpaper."
-      },
-      {
-        "name": "network-wall",
-        "value": "radial-gradient(60% 55% at 62% 28%, rgba(255,178,63,.16), rgba(255,178,63,.04) 50%, transparent 75%), radial-gradient(55% 60% at 12% 95%, rgba(61,91,217,.2), transparent 70%), linear-gradient(180deg, #131a2c, #0b0d14 55%, #07080c); plus inline SVG hex grid (cells fill rgba(255,255,255,.018), stroke rgba(255,255,255,.11) .05; home/work cells fill rgba(255,178,63,.09), stroke rgba(255,178,63,.45)), preserveAspectRatio meet, 92vh, centred",
-        "purpose": "The fixed ground: the tower grid the agent watches, made in code (wallpaper() in app.js); no image, no attribution. Phones reuse the SVG as a --wp data URL over an amber glow and the same gradient."
-      },
-      {
-        "name": "wallpaper-scrim",
-        "value": "linear-gradient(180deg, rgba(6,8,14,.25) 0%, rgba(6,8,14,0) 40%, rgba(6,8,14,.3) 100%)",
-        "purpose": "Light scrim over the network wall (.wall::after); in the room the grid SVG drops to opacity .8, no blur. Phone screens use .45 / .1 / .45."
-      },
-      {
-        "name": "focus-ring",
-        "value": "outline: 3px solid #ffb23f; outline-offset: 3px",
-        "purpose": "All focusable controls."
-      },
-      {
-        "name": "agent-glass",
-        "value": "background: rgba(11,13,20,.82); backdrop-filter: blur(24px)",
-        "purpose": "The agent card on #how."
-      },
-      {
-        "name": "evidence-sheet",
-        "value": "background: #fafafc (opaque)",
-        "purpose": "War-room data sheet; records read on an opaque surface."
+        "name": "tooltip",
+        "value": "0 8px 24px rgba(0,0,0,.4)",
+        "purpose": "Map hover tip only."
       }
     ],
     "motion": [
       {
         "name": "ease",
-        "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "The single curve for drops, wakes, settles and hovers."
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "The only easing curve."
       },
       {
-        "name": "hero-drop",
-        "value": "drop .9s ease both, 650ms delay; from translateY(-2.4rem) scale(.96) blur(6px)",
-        "purpose": "Signature: the notification arriving first (beat 3)."
+        "name": "step-rise",
+        "value": "opacity/transform .6s, translateY(14px), stagger 70-190ms",
+        "purpose": "Story step entrance."
       },
       {
-        "name": "phone-wake",
-        "value": "sleep veil opacity .62 -> 0 in .35s (sleeps back over 1.1s); note drop .8s",
-        "purpose": "Signature: Khaled's phone waking when the agent messages him; sleeps after 16s (30s on #phone)."
+        "name": "agent-step",
+        "value": "rise .45s, translateY(6px)",
+        "purpose": "New agent step in a case."
       },
       {
-        "name": "settle",
-        "value": ".6s from translateY(.8rem), 60ms stagger",
-        "purpose": "Beat content entering."
+        "name": "stage",
+        "value": "transform 1.1s; cell fill .6-.9s with per-cell delay",
+        "purpose": "Map state changes."
       },
       {
-        "name": "sheet",
-        "value": ".45s from translateX(-1.2rem), single curve",
-        "purpose": "Data sheet opening over the map."
+        "name": "control",
+        "value": ".1-.15s; press scale .97",
+        "purpose": "Buttons, keys, rows."
       },
       {
-        "name": "rise",
-        "value": ".5s from translateY(.4rem)",
-        "purpose": "New agent steps."
+        "name": "live-beat",
+        "value": "opacity 1 to .3, 1.8s infinite",
+        "purpose": "Live dot only while the network is watched."
       },
       {
-        "name": "unlock",
-        "value": "translateY(-100vh) .52s cubic-bezier(.7,0,.84,0)",
-        "purpose": "Story to war room."
-      },
-      {
-        "name": "live-pulse",
-        "value": "opacity 1 -> .3, 1.8s infinite",
-        "purpose": "Live status dot."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "animation: none !important; transition: none !important",
-        "purpose": "prefers-reduced-motion removes all motion."
+        "name": "reduced",
+        "value": "all animation and transition removed",
+        "purpose": "prefers-reduced-motion shows final state."
       }
     ],
     "breakpoints": [
       {
-        "name": "no-phone-column",
-        "value": "1180px",
-        "purpose": "Room drops the phone column: 1fr 26rem. #how architecture wraps to two columns."
+        "name": "compact-room",
+        "value": "1180px"
       },
       {
-        "name": "single-column",
-        "value": "820px",
-        "purpose": "Everything stacks; root 15px; map 60vh; architecture stacks with downward connectors; data sheet moves to <body> full-screen."
+        "name": "stacked",
+        "value": "820px"
       }
-    ],
-    "mapRamps": {
-      "healthy": [
-        "#e3e6ed",
-        "#bcc3d1"
-      ],
-      "stress": [
-        "#ffd9a0",
-        "#ffa63d"
-      ],
-      "bad": [
-        "#f2675c",
-        "#d02b20"
-      ],
-      "down": "#15161b"
-    },
-    "presenterKeys": {
-      "story": "Left/Enter/Space/PageDown next; Right/PageUp back; Up unlocks the room",
-      "room": "1/2/3 (or Arabic-Indic) trigger cases; Space pause; R reset (closes sheet); A approve; F service restored; D (or ي) toggle data sheet; Esc close sheet"
-    },
-    "mapLegend": {
-      "swatch": ".8rem, radius .2rem",
-      "colors": [
-        "#c9cfdb",
-        "#ffb23f",
-        "#e0352b",
-        "#15161b"
-      ]
-    }
+    ]
   },
   "components": [
     {
-      "name": "Notification Card",
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one forward action: into the war room.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\" dir=\"rtl\">افتح غرفة العمليات <svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg></a>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ds-btn{display:inline-flex;align-items:center;gap:.55rem;height:3rem;padding:0 1.3rem;border-radius:12px;border:1px solid transparent;font-family:var(--font);font-weight:600;font-size:1rem;text-decoration:none;transition:background .15s,color .15s,border-color .15s,transform .1s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.ds-btn-primary{background:var(--amber);color:var(--amber-ink)}.ds-btn-primary:hover{background:#ffc266}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions beside the primary.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\" dir=\"rtl\">شوف كيف</button>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-btn{display:inline-flex;align-items:center;gap:.55rem;height:3rem;padding:0 1.3rem;border-radius:12px;border:1px solid transparent;font-family:var(--font);font-weight:600;font-size:1rem;cursor:pointer;transition:background .15s,transform .1s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.ds-btn-ghost{background:transparent;color:var(--text);border-color:var(--line-2)}.ds-btn-ghost:hover{background:var(--surface-2)}"
+    },
+    {
+      "name": "Approval Box",
       "kind": "card",
-      "refersTo": "note",
-      "description": "The world's one material: frosted glass over the wallpaper with an app-icon squircle, meta line, bold title and body.",
-      "html": "<div class=\"ds-note\" dir=\"rtl\"><span class=\"ds-app ds-app-op\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"><path d=\"M5 12.5a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0\"/><circle cx=\"12\" cy=\"18.5\" r=\"1\"/></svg></span><div class=\"ds-meta\"><b>سما للاتصالات</b><span>الحين</span></div><div class=\"ds-txt\"><b>هلا خالد</b>لاحظنا إن سرعة الإنترنت عندك نزلت، وصلّحناها.</div><div class=\"ds-acts\"><button>شكراً</button></div></div>",
-      "css": ".ds-note{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .85rem;padding:.95rem 1.1rem 1.05rem;border-radius:1.6rem;background:rgba(252,252,253,.86);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 .5rem 1.6rem rgba(0,0,0,.22);color:#15161b;text-align:right;max-width:30rem}.ds-app{grid-row:span 2;width:2.6rem;height:2.6rem;border-radius:.78rem;display:grid;place-items:center}.ds-app-op{background:#0b0d14;color:#ffb23f}.ds-meta{display:flex;justify-content:space-between;font-size:.82rem;color:#5d616c}.ds-meta b{font-weight:600;color:#3c3f49}.ds-txt{font-size:1.02rem;line-height:1.65}.ds-txt b{display:block;font-weight:700}.ds-acts{grid-column:2;display:flex;gap:.45rem}.ds-acts button{font:inherit;border:0;background:rgba(21,22,27,.08);border-radius:999px;padding:.4rem .95rem;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s}.ds-acts button:hover{background:#15161b;color:#fff}.ds-acts button:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}"
+      "refersTo": "button-decide",
+      "description": "The human gate: red-washed box with inverted ink decision buttons.",
+      "html": "<div class=\"ds-approve\" dir=\"rtl\"><p>يحتاج <b>موافقة مدير الشبكة</b>: سعة إضافية للمركز المالي.</p><div class=\"ds-row\"><button class=\"ds-decide\">وافق</button><button class=\"ds-decide ds-ghost\">ارفض</button></div></div>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-approve{font-family:var(--font);padding:.85rem .95rem;border-radius:12px;background:var(--red-wash);border:1px solid rgba(255,85,69,.35)}.ds-approve p{margin:0 0 .65rem;font-size:.9rem;line-height:1.7;color:var(--text-2)}.ds-approve b{color:var(--red)}.ds-row{display:flex;gap:.5rem}.ds-decide{height:2.5rem;padding:0 1rem;border-radius:10px;border:1px solid transparent;background:var(--text);color:var(--bg);font:600 .9rem var(--font);cursor:pointer;transition:background .15s}.ds-decide:hover{background:#fff}.ds-decide:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.ds-decide.ds-ghost{background:transparent;color:var(--text);border-color:var(--line-2)}.ds-decide.ds-ghost:hover{background:var(--surface-3)}"
     },
     {
-      "name": "Primary Pill",
+      "name": "Presenter Key",
       "kind": "button",
-      "refersTo": "pill-go",
-      "description": "Lock-screen primary action; white pill that turns amber on hover.",
-      "html": "<button class=\"ds-pill-go\" dir=\"rtl\">افتح غرفة العمليات</button>",
-      "css": ".ds-pill-go{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:inline-flex;align-items:center;gap:.55rem;height:3.1rem;padding:0 1.5rem;border:0;border-radius:999px;font-weight:600;font-size:1.05rem;background:#fff;color:#15161b;cursor:pointer;transition:background .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-pill-go:hover{background:#ffb23f}.ds-pill-go:active{transform:scale(.97)}.ds-pill-go:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}"
+      "refersTo": "key",
+      "description": "Room bottom-bar controls with key caps; the go key is amber.",
+      "html": "<div dir=\"rtl\" style=\"display:flex;gap:.45rem\"><button class=\"ds-key\">سرعة <kbd>1</kbd></button><button class=\"ds-key ds-go\">وافق <kbd>A</kbd></button></div>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-key{display:inline-flex;align-items:center;gap:.5rem;height:2.6rem;padding:0 .9rem;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:500 .9rem var(--font);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}.ds-key:hover{background:var(--surface-2);border-color:rgba(242,242,240,.25)}.ds-key:active{transform:scale(.97)}.ds-key:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.ds-key kbd{font-family:var(--mono);font-size:.82em;min-width:1.5em;height:1.5em;display:inline-grid;place-items:center;padding:0 .35em;border-radius:5px;border:1px solid var(--line-2);border-bottom-width:2px;color:var(--text-2);background:var(--surface)}.ds-go{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}.ds-go:hover{background:#ffc266;border-color:#ffc266}.ds-go kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.6}"
     },
     {
-      "name": "Glass Pill",
-      "kind": "button",
-      "refersTo": "pill",
-      "description": "Secondary chrome on the wallpaper: dark frost pill; presenter controls carry a key cap.",
-      "html": "<div style=\"background:#1d2230;padding:1rem;border-radius:1rem\"><button class=\"ds-pill\" dir=\"rtl\"><kbd>١</kbd>سرعة عميل</button></div>",
-      "css": ".ds-pill{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:inline-flex;align-items:center;gap:.55rem;height:2.7rem;padding:0 .95rem;border:0;border-radius:999px;font-weight:600;font-size:.9rem;background:rgba(20,22,30,.58);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:pointer;transition:background .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-pill:hover{background:rgba(20,22,30,.78)}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}.ds-pill kbd{font:inherit;font-weight:700;display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:.4rem;background:rgba(255,255,255,.18);font-size:.8rem}"
-    },
-    {
-      "name": "Phase Chips",
+      "name": "Tags",
       "kind": "chip",
-      "refersTo": "ph-chip-detect",
-      "description": "Agent step phases: detect, analyze, decide, execute, customer, verify.",
-      "html": "<div class=\"ds-chips\" dir=\"rtl\"><span class=\"ds-ph ds-red\">رصد</span><span class=\"ds-ph\">تحليل</span><span class=\"ds-ph ds-ink\">قرار</span><span class=\"ds-ph ds-amb\">تنفيذ</span><span class=\"ds-ph ds-cus\">العميل</span><span class=\"ds-ph ds-grn\">تحقق</span></div>",
-      "css": ".ds-chips{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:flex;gap:.5rem;flex-wrap:wrap}.ds-ph{width:3.6rem;font-size:.82rem;font-weight:700;padding:.1rem 0;text-align:center;border-radius:999px;background:rgba(21,22,27,.07);color:#3c3f49}.ds-red{background:#fde6e3;color:#e0352b}.ds-ink{background:#15161b;color:#fff}.ds-amb{background:#fff1d9;color:#9a5a00}.ds-cus{background:#fff;box-shadow:inset 0 0 0 1.5px #15161b;color:#15161b}.ds-grn{background:#dcf4e6;color:#1f9d5c}"
+      "refersTo": "tag-auto",
+      "description": "Authority tags: auto (amber) and ask (red), plus phase chips.",
+      "html": "<div dir=\"rtl\" style=\"display:flex;gap:.5rem;align-items:center\"><span class=\"ds-tag ds-auto\">ينفّذ بنفسه</span><span class=\"ds-tag ds-ask\">يطلب موافقة</span><span class=\"ds-tag\">تحليل</span><span class=\"ds-tag ds-verify\">تحقق</span></div>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-tag{display:inline-flex;align-items:center;font:600 .8rem var(--font);padding:.05rem .5rem;border-radius:6px;background:var(--surface-3);color:var(--text-2);white-space:nowrap}.ds-auto{background:var(--amber-wash);color:var(--amber)}.ds-ask{background:var(--red-wash);color:var(--red)}.ds-verify{background:var(--amber);color:var(--amber-ink)}"
     },
     {
-      "name": "Case Card (live)",
+      "name": "Evidence Ledger",
       "kind": "card",
-      "refersTo": "case",
-      "description": "Agent feed case while being worked: ink ring, amber icon, red-wash finding, reached mark.",
-      "html": "<article class=\"ds-case\" dir=\"rtl\"><h3><span class=\"ds-ci\">!</span><span>سرعة مشترك نزلت فجأة <span class=\"ds-reached\">وصلت خالد قبل ما يتصل</span></span><small>٨:٠٣</small></h3><div class=\"ds-where\">المركز المالي · <span class=\"ds-ref\">INC-48217</span></div><p class=\"ds-det\"><span class=\"ds-ph2\">رصد</span><span>سرعة المشترك نزلت من ٤٣ إلى ٦ ميجا.</span></p></article>",
-      "css": ".ds-case{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;border-radius:1.15rem;background:rgba(255,255,255,.95);padding:.85rem .95rem .7rem;box-shadow:0 0 0 2px #15161b,0 .4rem 1.2rem rgba(0,0,0,.12);color:#15161b;max-width:28rem}.ds-case h3{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:center;font-size:1.05rem;font-weight:700;line-height:1.35}.ds-ci{width:2.1rem;height:2.1rem;border-radius:.62rem;display:grid;place-items:center;background:#ffb23f;color:#15161b}.ds-case small{font-weight:500;color:#5d616c;font-size:.78rem}.ds-reached{display:flex;width:fit-content;margin-top:.3rem;padding:.25rem .75rem;border-radius:999px;background:#ffb23f;font-size:.95rem;font-weight:700}.ds-where{font-size:.9rem;color:#5d616c;margin:.15rem 2.75rem .4rem 0}.ds-ref{font-family:'DM Mono',ui-monospace,monospace;font-size:.74rem}.ds-det{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;margin:0;padding:.5rem .6rem;border-radius:.8rem;background:#fde6e3;font-size:.95rem;line-height:1.6;font-weight:600}.ds-ph2{font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;color:#e0352b;align-self:start}"
+      "refersTo": "card",
+      "description": "Rows of data sources in one card; the row the agent relied on is washed amber.",
+      "html": "<div class=\"ds-ledger\" dir=\"rtl\"><div class=\"ds-r\"><span class=\"ds-m\">xDR</span><span class=\"ds-l\">سجلات الجلسات</span><span class=\"ds-v\">السرعة نزلت من ٧٢ إلى ٧ ميجا</span></div><div class=\"ds-r ds-hit\"><span class=\"ds-m\">CRM · PCRF</span><span class=\"ds-l\">ملف الباقة</span><span class=\"ds-v\">تجدّدت أمس والسرعة بقت على الحد القديم</span></div></div>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-ledger{display:grid;font-family:var(--font);border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}.ds-r{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.15rem 1rem;padding:.85rem 1.1rem;border-top:1px solid var(--line);transition:background .3s}.ds-r:first-child{border-top:0}.ds-r:hover{background:var(--surface-2)}.ds-m{grid-row:span 2;font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:.82rem;color:var(--text-3)}.ds-l{font-size:.82rem;color:var(--text-3)}.ds-v{font-size:.98rem;line-height:1.6;color:var(--text)}.ds-hit{background:var(--amber-wash)}.ds-hit .ds-m,.ds-hit .ds-v{color:var(--amber)}"
     },
     {
-      "name": "Approval Block",
-      "kind": "custom",
-      "refersTo": "approve",
-      "description": "Ink block where the agent asks a named person to approve; white pill turns amber, ghost pill alongside.",
-      "html": "<div class=\"ds-approve\" dir=\"rtl\"><p><b>يحتاج موافقة مدير الشبكة.</b> نقل السعة يمس أبراج ثانية.</p><div class=\"ds-row\"><button class=\"ds-btn\">موافقة</button><button class=\"ds-btn ds-ghost\">أراجعها بعدين</button></div></div>",
-      "css": ".ds-approve{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;padding:.8rem .9rem;border-radius:.95rem;background:#15161b;color:#fff;max-width:26rem}.ds-approve p{margin:0 0 .6rem;font-size:.88rem;line-height:1.7}.ds-approve b{color:#ffb23f}.ds-row{display:flex;gap:.5rem}.ds-btn{font:inherit;height:2.5rem;padding:0 1.1rem;border-radius:999px;border:0;background:#fff;color:#15161b;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .2s}.ds-btn:hover{background:#ffb23f}.ds-btn:focus-visible{outline:3px solid #ffb23f;outline-offset:3px}.ds-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.ds-ghost:hover{background:rgba(255,255,255,.12)}"
-    },
-    {
-      "name": "Done Line",
-      "kind": "custom",
-      "refersTo": "done-line",
-      "description": "Resolved summary inside a closed case.",
-      "html": "<div class=\"ds-done\" dir=\"rtl\">انحلت خلال ٧ دقائق، ١٧٤ مشترك تعوّضوا، صفر مكالمات شكوى.</div>",
-      "css": ".ds-done{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;padding:.6rem .8rem;border-radius:.8rem;background:#dcf4e6;color:#12603a;font-size:.88rem;font-weight:600;line-height:1.65;max-width:26rem}"
-    },
-    {
-      "name": "Phone Device",
-      "kind": "custom",
-      "refersTo": "device",
-      "description": "Khaled's phone mock: near-black body, the network wallpaper, thin clock; sleeps under a veil and wakes when a message lands.",
-      "html": "<div class=\"ds-device\"><div class=\"ds-screen\"><div class=\"ds-t\">٨:٠٩</div><div class=\"ds-veil\"></div></div></div>",
-      "css": ".ds-device{width:11rem;aspect-ratio:9/19.2;border-radius:2.5rem;padding:.5rem;background:#050608;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 1.2rem 2.4rem rgba(0,0,0,.45)}.ds-screen{position:relative;height:100%;border-radius:2.05rem;overflow:hidden;background:radial-gradient(70% 45% at 60% 25%,rgba(255,178,63,.2),transparent 75%),linear-gradient(180deg,#131a2c,#0b0d14 55%,#07080c);color:#fff;font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;}.ds-t{text-align:center;font-size:3rem;font-weight:300;padding-top:1.5rem}.ds-veil{position:absolute;inset:0;background:#000;opacity:.62;transition:opacity 1.1s cubic-bezier(.16,1,.3,1)}.ds-device:hover .ds-veil{opacity:0;transition-duration:.35s}"
-    },
-    {
-      "name": "Data Table with Deciding Row",
-      "kind": "custom",
-      "refersTo": "data-table",
-      "description": "Real-shaped record table; the row the decision rests on is washed red and named in the «لقى» line.",
-      "html": "<div class=\"ds-dt\" dir=\"rtl\"><div class=\"ds-scroll\"><table><thead><tr><th>الوقت</th><th>البرج</th><th>ملف الجودة</th><th>ميجا</th></tr></thead><tbody><tr><td class=\"n\">٠٧:٤٠</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-300M</td><td class=\"n\">٦٩</td></tr><tr class=\"hit\"><td class=\"n\">٠٧:٥٥</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-8M</td><td class=\"n\">٧</td></tr><tr><td class=\"n\">٠٧:٥٨</td><td class=\"c\">RYD-181</td><td class=\"c\">AMBR-8M</td><td class=\"n\">٦</td></tr></tbody></table></div><p class=\"ds-find\"><span>لقى</span><span>بعد إعادة الاتصال صارت جلساته على ملف AMBR-8M، والسرعة نزلت إلى ٧ ميجا.</span></p></div>",
-      "css": ".ds-dt{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;display:grid;gap:.7rem;color:#15161b;max-width:34rem;background:rgba(252,252,253,.86);padding:1rem;border-radius:1.6rem}.ds-scroll{overflow-x:auto;border-radius:.9rem;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(21,22,27,.1)}.ds-dt table{width:100%;border-collapse:collapse;font-size:.98rem}.ds-dt th{text-align:right;font-weight:600;font-size:.88rem;color:#3c3f49;padding:.55rem .8rem;background:#f4f5f8;border-bottom:1px solid rgba(21,22,27,.1)}.ds-dt td{padding:.5rem .8rem;border-bottom:1px solid rgba(21,22,27,.1);white-space:nowrap}.ds-dt tr:last-child td{border-bottom:0}.ds-dt .n{font-variant-numeric:tabular-nums}.ds-dt .c{font-family:'DM Mono',ui-monospace,monospace;font-size:.88rem;direction:ltr;text-align:right;color:#3c3f49}.ds-dt tr.hit td{background:#fde6e3;font-weight:600}.ds-dt tr.hit td.c{color:#e0352b}.ds-find{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;margin:0;font-size:1.02rem;line-height:1.7;font-weight:600}.ds-find span:first-child{font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;background:rgba(21,22,27,.07);color:#3c3f49;align-self:start}"
-    },
-    {
-      "name": "Agent Card",
+      "name": "Agent Case",
       "kind": "card",
-      "refersTo": "agent-card",
-      "description": "The agent on the #how architecture: dark glass, amber inset ring, the five-phase loop.",
-      "html": "<div style=\"background:#1d2230;padding:1rem;border-radius:1rem\"><div class=\"ds-agent\" dir=\"rtl\"><div class=\"ds-brand\">قبلك<span></span></div><p>يقرأ كل مشترك وكل برج كل دقيقة، ويقارن كل واحد بنفسه وبجيرانه.</p><ol><li><i class=\"r\">رصد</i>تجربة أحد نزلت عن طبيعته</li><li><i>تحليل</i>يربط المصادر ويلقى السبب</li><li><i class=\"k\">قرار</i>يختار الإجراء ويقيس خطورته</li><li><i class=\"a\">تنفيذ</i>ينفّذ ويبلّغ العميل</li><li><i class=\"g\">تحقق</i>يتأكد إن التجربة رجعت</li></ol></div></div>",
-      "css": ".ds-agent{font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;max-width:22rem;border-radius:1.6rem;background:rgba(11,13,20,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 .5rem 1.6rem rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,178,63,.55);padding:1rem 1.1rem 1.1rem;color:#fff}.ds-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.5rem;line-height:1}.ds-brand span{width:.5rem;height:.5rem;border-radius:50%;background:#ffb23f;margin-top:-.9em}.ds-agent p{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.7;color:rgba(255,255,255,.78)}.ds-agent ol{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}.ds-agent li{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;font-size:.9rem;line-height:1.6}.ds-agent i{font-style:normal;font-size:.82rem;font-weight:700;text-align:center;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;align-self:start}.ds-agent i.r{background:#fde6e3;color:#e0352b}.ds-agent i.k{background:#fff;color:#15161b}.ds-agent i.a{background:#fff1d9;color:#9a5a00}.ds-agent i.g{background:#dcf4e6;color:#1f9d5c}"
+      "refersTo": "card",
+      "description": "A live work order in the room feed: amber border while the agent works.",
+      "html": "<article class=\"ds-case\" dir=\"rtl\"><h3><span class=\"ds-tone\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span>سرعة عميل نزلت فجأة</span><small>8:02</small></h3><ul><li><span class=\"ds-ph\">رصد</span>تجربة خالد نزلت عن طبيعته</li><li><span class=\"ds-ph ds-do\">تنفيذ</span>صلّح ملف الباقة وعوّض ١٧٤ مشترك</li></ul></article>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ds-case{font-family:var(--font);border-radius:16px;background:var(--surface);border:1px solid rgba(255,178,63,.55);padding:.9rem 1rem .75rem;color:var(--text)}.ds-case h3{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:center;font-size:1rem;font-weight:600}.ds-case small{font-family:var(--mono);font-weight:400;color:var(--text-3);font-size:.76rem}.ds-tone{width:2rem;height:2rem;display:grid;place-items:center;border-radius:9px;background:var(--amber);color:var(--amber-ink)}.ds-case ul{list-style:none;margin:.6rem 0 0;padding:0}.ds-case li{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:.92rem;line-height:1.7;color:var(--text-2)}.ds-ph{align-self:start;margin-top:.14rem;font-size:.78rem;font-weight:600;text-align:center;border-radius:6px;background:var(--red-wash);color:var(--red)}.ds-do{background:var(--amber-wash);color:var(--amber)}"
+    },
+    {
+      "name": "Story Progress",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Numbered step buttons in the story header with an amber scroll bar.",
+      "html": "<nav class=\"ds-prog\" dir=\"rtl\"><button><span class=\"ds-n\">١</span>الشكوى</button><button aria-current=\"step\"><span class=\"ds-n\">٢</span>البيانات</button><button><span class=\"ds-n\">٣</span>الحل</button><div class=\"ds-bar\"><i></i></div></nav>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-prog{position:relative;display:flex;gap:.3rem;padding-bottom:.4rem;font-family:var(--font)}.ds-prog button{display:inline-flex;align-items:center;gap:.45rem;height:2.3rem;padding:0 .8rem;border:0;border-radius:9px;background:transparent;font:500 .86rem var(--font);color:var(--text-3);cursor:pointer;transition:color .2s,background .2s}.ds-prog button:hover{color:var(--text)}.ds-prog button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.ds-prog button[aria-current=step]{color:var(--text);background:var(--surface-2)}.ds-n{font-family:var(--mono);font-size:.78rem}[aria-current=step] .ds-n{color:var(--amber)}.ds-bar{position:absolute;inset-inline:0;bottom:0;height:2px}.ds-bar i{display:block;height:100%;width:40%;background:var(--amber)}"
+    },
+    {
+      "name": "Customer Notification",
+      "kind": "custom",
+      "refersTo": "notification",
+      "description": "The agent's message on the customer's lock screen: the one light surface.",
+      "html": "<div class=\"ds-ph-scr\" dir=\"rtl\"><div class=\"ds-note\"><span class=\"ds-app\"><span class=\"ds-dot\"></span></span><div class=\"ds-meta\"><b>سما للاتصالات</b><span>الحين</span></div><div class=\"ds-txt\">هلا خالد، صلّحنا السرعة وأضفنا لك ٥ جيجا هدية.</div><div class=\"ds-acts\"><button>شكراً</button></div></div></div>",
+      "css": ":host{--bg:#0c0d0f;--bg-2:#101114;--surface:#16181c;--surface-2:#1d2025;--surface-3:#252930;--line:rgba(242,242,240,.08);--line-2:rgba(242,242,240,.15);--text:#f2f2f0;--text-2:#a9aaa6;--text-3:#80817d;--amber:#ffb23f;--amber-ink:#1d1404;--amber-wash:rgba(255,178,63,.12);--red:#ff5545;--red-wash:rgba(255,85,69,.13);--font:Alexandria,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'DM Mono',ui-monospace,'Cascadia Mono',monospace;--ease:cubic-bezier(.23,1,.32,1)} .ds-ph-scr{padding:1rem;border-radius:2rem;background:linear-gradient(180deg,#1a1d22,#0b0c0e);font-family:var(--font)}.ds-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25em .7em;padding:.85em .95em .9em;border-radius:1.3em;background:rgba(242,242,240,.94);color:#111;font-size:13px}.ds-app{grid-row:span 2;width:2.4em;height:2.4em;border-radius:.7em;display:grid;place-items:center;background:var(--bg)}.ds-dot{width:.7em;height:.7em;border-radius:50%;background:var(--amber)}.ds-meta{display:flex;justify-content:space-between;color:#555;font-size:.95em}.ds-meta b{color:#222;font-weight:600}.ds-txt{font-size:1.15em;line-height:1.6}.ds-acts{grid-column:2;margin-top:.4em}.ds-acts button{border:0;border-radius:999px;background:rgba(0,0,0,.08);padding:.4em .95em;font:600 .92em var(--font);cursor:pointer}.ds-acts button:hover{background:#111;color:#fff}.ds-acts button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}"
     }
   ],
   "narrative": {
-    "northStar": "The Lock Screen at Stage Scale",
-    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is the network the agent watches, drawn in code: a vertical night gradient (#131a2c to #0b0d14 at 55% to #07080c) lit by one amber glow high on the right and one blue glow low on the left, and over it the same Riyadh tower hex grid as the war-room map in faint white lines, with the cells of النرجس and المركز المالي (Khaled's home and work) traced in amber. It needs no image and no attribution. Everything that carries information is notification material laid over that wall: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the network wall stays sharp and only drops to 80% behind three frosted panels (hex map, agent feed, Khaled's phone), so the map panel reads as a lit close-up of the grid behind it, and the results line sits directly on the wall in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.\n\nThe how-it-works page (`#how`) is the same wall with the architecture laid out as four notification columns (operator data, the agent, authority limits, actions) joined by thin connectors, then a tabbed sample of the records the agent reads. The data the agent read is also one key away in the war room, as an opaque sheet over the map. In both places a table proves a decision the same way: the one row it rests on is washed red and a «لقى» line under the table says what was found.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the network wall.",
+    "northStar": "Network Night",
+    "overview": "The operator's network at night, seen from inside the operations floor. The ground is graphite, the towers of Riyadh are quiet grey hexagons, and exactly one warm signal moves through it: amber, the agent, the same amber as the dot in the logo. Red appears only where something broke. Nothing else carries colour, so when amber travels across the map (a wire drawing from a data source, a pin turning from red to amber, 173 dots switching over) the eye follows it without being told.\n\nThe live hex map of Riyadh is the one bright thing on every screen. On the story (`/`) it is a sticky stage the narrative scrolls past; in the war room (`#room`) it is the leading panel; on `#how` its grammar returns as ruled ledgers and tables. Every surface that carries information is a flat graphite card separated by hairlines rather than shadows. Type is one Arabic family, Alexandria, with weight doing the work: 700 for statements, 600 for titles, 300 for time. DM Mono is reserved for what machines name (system names, refs, cell ids). Arabic RTL throughout.\n\nThe world refuses the neon NOC dashboard: there is no glow, no gradient-filled tile, no row of equal KPI boxes. It also replaces both earlier worlds (the frosted lock screen and the paper work order); neither paper texture nor frosted glass belongs here.",
     "keyCharacteristics": [
-      "The network as wallpaper: a quiet hex grid of Riyadh's towers over a glowing night gradient, the only background; never a flat dark fill or a stock image behind content.",
-      "One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).",
-      "Thin 300-weight clock numerals against 700-weight Alexandria statements.",
-      "Four-state semantic colour: amber / red / green / ink.",
-      "Lock-screen physics: drops, wakes and settles on one exponential ease-out.",
-      "Evidence as records: real-shaped data tables where the deciding row is washed red and named underneath."
+      "Graphite ground with three tonal surface steps; depth is tone and hairline, not shadow.",
+      "One signal hue (amber) bound to the agent; red bound to faults and the approval gate.",
+      "A live SVG hex map of Riyadh as the centre of every screen.",
+      "Alexandria at three working weights (700 / 600 / 300); DM Mono only for codes.",
+      "One ease curve, short entrances, and state carried by colour change on the map."
     ],
     "rules": [
       {
-        "name": "The Four Meanings Rule",
-        "body": "Amber = acted before asked, red = the problem, green = resolved, ink = needs a person or a decision. A new state maps onto one of these; no fifth hue.",
+        "name": "The One Signal Rule",
+        "body": "Amber means the agent. If the element is not the agent, its work, or the one way into the room, it is not amber.",
         "section": "colors"
       },
       {
-        "name": "The Wash Pairing Rule",
-        "body": "State colours on light glass always appear as deep text on their own wash (red on red-wash, amber-deep on amber-wash, green on green-wash). Raw amber is a fill, never a text colour on frost.",
+        "name": "The Fault Only Rule",
+        "body": "Red marks a fault or a decision a human must approve. It never decorates, and there is no green: a resolved case reads as amber check on Surface 3, not a third hue.",
         "section": "colors"
       },
       {
-        "name": "The Deciding Row Rule",
-        "body": "In a data table, red marks only the row (or rows) the agent's decision rests on: the row takes the red wash at 600 weight, its identifiers turn red, and a «لقى» line under the table (analyze chip plus a 600-weight sentence) says what that row means. No other row, column or cell is coloured. The wash and the line are the proof device; one without the other is not used.",
+        "name": "The Lit Map Rule",
+        "body": "The map is the brightest object on screen. Panels, headers and cards stay graphite so cell colour changes read as news.",
         "section": "colors"
       },
       {
-        "name": "The Thin Clock Rule",
-        "body": "Time is always 300 weight at lock-screen scale; statements are always 700. The contrast between them is the world's typographic signature.",
+        "name": "The Weight Split Rule",
+        "body": "Statements are 700, titles 600, time 300. A fourth weight is not needed.",
         "section": "typography"
       },
       {
-        "name": "The Mono Is Evidence Rule",
-        "body": "DM Mono appears only on machine identifiers (incident refs, cell codes, QoS profiles, system names). Never for headings, labels or numbers; measured values stay in Alexandria with tabular figures.",
+        "name": "The Machine Names Rule",
+        "body": "DM Mono only for identifiers a system would print, always `direction: ltr` and bidi-isolated. Never for Arabic prose, never as decoration.",
         "section": "typography"
       },
       {
-        "name": "The Glass Over Network Rule",
-        "body": "Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the network wall; the glass softens the grid and glows behind it, the wall itself is never blurred. If a surface does not sit on the wall, it does not need glass.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Opaque Evidence Rule",
-        "body": "The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the wall. Tables elsewhere sit in a 72% white well inside glass.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Stacked Notification Rule",
-        "body": "A resolved case collapses into a grouped stack: two fading cards peek out underneath (55% then 32% white), exactly as iOS groups notifications.",
+        "name": "The Objects Only Rule",
+        "body": "Shadows belong to things that physically sit above the network (a phone, a hover tip). Cards, panels and buttons are flat.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put every new surface on the wallpaper as frosted notification glass (frost with 24–28px blur, 1.6rem radius) or dark frost for chrome.",
-      "**Do** map every state onto amber / red / green / ink, with state text on its own wash.",
-      "**Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.",
-      "**Do** size in rem off the clamped root so the stage scales as one piece.",
-      "**Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.",
-      "**Do** keep the network ground quiet: hex lines at about 11% white, only Khaled's cells traced in amber, glows soft enough that glass and white text carry the contrast.",
-      "**Do** show evidence as a real-shaped record table with the deciding row washed red and a «لقى» line beneath it."
+      "Do reserve Signal Amber for the agent, its evidence and its result, plus the single primary action, focus and selection (The One Signal Rule).",
+      "Do set text on amber in Amber Ink (#1d1404).",
+      "Do carry state on the map through cell fill (Cell, Pressure, Red, Void) and let panels stay graphite (The Lit Map Rule).",
+      "Do separate surfaces with hairlines (8% / 15% white) and tonal steps instead of shadows.",
+      "Do set statements at 700 and time readouts at 300 in Alexandria, with tabular numerals for every changing number.",
+      "Do put machine identifiers in DM Mono, LTR and isolated, and nothing else.",
+      "Do keep 16px corners on cards and 12px on primary buttons.",
+      "Do honour reduced motion by showing the final state."
     ],
     "donts": [
-      "**Don't** build equal dark panels with KPI tiles; the war room is glass over the network wall.",
-      "**Don't** add photographs, stock imagery or anything that needs attribution to the ground, and don't flatten it to a plain fill; the wall is the network, generated in code.",
-      "**Don't** use hard or offset shadows; depth is blur and soft ambient shadow.",
-      "**Don't** use amber as text on light glass; use amber-deep on amber-wash.",
-      "**Don't** introduce a fifth state hue or a second display family.",
-      "**Don't** colour table rows, columns or values for emphasis; red belongs only to the row the decision rests on."
+      "Don't add a third hue (no green for resolved, no blue); resolved is an amber check on Surface 3.",
+      "Don't use red for anything that is not a fault or the approval gate.",
+      "Don't glow: no coloured box-shadows, no neon strokes, no gradient-filled tiles.",
+      "Don't put shadows on cards, panels or buttons; only phones and the map tooltip lift.",
+      "Don't set Arabic prose or labels in DM Mono.",
+      "Don't bring back paper, frosted glass or a photo wallpaper; this world replaced them.",
+      "Don't use white text on amber."
     ]
   }
 }

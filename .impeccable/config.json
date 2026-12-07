@@ -17,6 +17,24 @@
         "value": "sf mono",
         "createdAt": "2026-12-05T15:21:28.341Z",
         "reason": "Claude: the system monospace stack is used only in the operator's agent log to show tool-call JSON, i.e. literal code, not as a costume"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-07T11:22:34.556Z",
+        "reason": "user chose the Work Order world on the decision page: form paper ground is the direction"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-07T11:22:34.648Z",
+        "reason": "false positive: light paper page; the lift shadow is a neutral brown with offset and blur"
       }
     ]
   }

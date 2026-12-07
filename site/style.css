@@ -72,7 +72,7 @@ kbd { font-family: var(--mono), var(--font); font-size: .82em; display: inline-g
 .tag.auto { background: var(--amber-wash); color: var(--amber); }
 .tag.ask { background: var(--red-wash); color: var(--red); }
 .stamp { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 600; padding: .15rem .6rem; border-radius: 6px; background: var(--red-wash); color: var(--red); white-space: nowrap; }
-.stamp.blue { background: var(--amber-wash); color: var(--amber); }
+.stamp.amber { background: var(--amber-wash); color: var(--amber); }
 
 /* progress in the story header */
 .progress { display: flex; gap: .3rem; align-items: center; }
@@ -161,8 +161,6 @@ kbd { font-family: var(--mono), var(--font); font-size: .82em; display: inline-g
 .step p { margin: 0; font-size: 1.1rem; line-height: 1.85; color: var(--text-2); max-width: 34rem; }
 .step p b { color: var(--text); font-weight: 600; }
 .step .src { font-size: .88rem; }
-.kicker-time { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--mono); font-size: .9rem; color: var(--text-3); }
-.kicker-time b { color: var(--text); font-weight: 400; }
 .hero .acts { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .4rem; }
 .hero .facts { display: flex; gap: 2rem; flex-wrap: wrap; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .hero .facts div { display: grid; gap: .2rem; }
@@ -284,6 +282,7 @@ body.room { overflow: hidden; }
 .steps .strong { font-weight: 600; color: var(--text); }
 .ph-chip { align-self: start; margin-top: .14rem; font-size: .78rem; font-weight: 600; padding: .05rem 0; text-align: center; border-radius: 6px; background: var(--surface-3); color: var(--text-2); }
 .ph-رصد { background: var(--red-wash); color: var(--red); }
+.ph-تحليل { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-2); }
 .ph-قرار { background: var(--text); color: var(--bg); }
 .ph-تنفيذ { background: var(--amber-wash); color: var(--amber); }
 .ph-تحقق { background: var(--amber); color: var(--amber-ink); }
