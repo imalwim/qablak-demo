@@ -900,12 +900,14 @@
       $('#clock').textContent = clock(m);
       $('#ignored').textContent = `تجاهل ${ar(A.ignored)} تذبذب عادي`;
     }
-    // While the agent works a case, time slows to a tenth so its minutes stay realistic on screen.
+    // One calm pace for the whole room: a network minute every two seconds, so the clock reads like a clock
+    // and the agent's minutes stay realistic. The screen still redraws every 200 ms.
     let sub = 0;
     setInterval(() => {
-      const slow = A.active();
-      if (!S.state.paused && (!slow || ++sub % 10 === 0)) S.state.minute = (S.state.minute + 1) % 1440;
-      if (!slow || sub % 10 === 0) A.tick(S.state.minute);
+      if (++sub % 10 === 0) {
+        if (!S.state.paused) S.state.minute = (S.state.minute + 1) % 1440;
+        A.tick(S.state.minute);
+      }
       draw();
     }, 200);
     renderFeed(); renderKpis(); renderControls(); draw();
