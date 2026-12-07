@@ -599,6 +599,7 @@
         <div class="who"><b>كيف يشتغل قبلك</b>ظهر النموذج · مشغّل افتراضي · بيانات محاكاة</div>
         <div class="grow"></div>
         <a class="navlink" href="#">${ic('right')}القصة</a>
+        <a class="navlink" href="#model">${ic('chart')}دقة النموذج</a>
         <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
       </header>
       <div class="how-body">
@@ -666,6 +667,177 @@
     pick(tabs[0].id);
   }
 
+  // ---------------- the decision model (#model) ----------------
+  // A gradient-boosted model trained on simulated operator data, exported to plain JS. It loads only when needed,
+  // so the story page never pays for its ~630 KB.
+  let modelP = null;
+  function loadModel() {
+    if (window.QModel && window.QABLAK_MODEL_DATA) return Promise.resolve(window.QModel);
+    if (modelP) return modelP;
+    const one = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    modelP = one('model.js').then(() => one('model-data.js')).then(() => one('predict.js')).then(() => window.QModel)
+      .catch((e) => { modelP = null; throw e; });
+    return modelP;
+  }
+  window.qablakModel = loadModel;
+  // 0.9961 → ٩٩٫٦٪ ، 0.0003 → ٠٫٠٣٪ : one decimal from 10% up, two below, trailing zeros dropped.
+  const pct = (x) => { const v = x * 100; const d = v >= 10 ? 1 : 2; let t = v.toFixed(d).replace(/\.?0+$/, ''); const k = (t.split('.')[1] || '').length; return ar(+t, k) + '٪'; };
+
+  function modelView() {
+    document.title = 'قبلك | دقة النموذج';
+    document.body.classList.add('how-page', 'model-page');
+    const GROUPS = [
+      ['جلسات المشترك', 'xDR', [
+        ['thr_ratio', 'السرعة الحالية نسبةً لمعدّله', 0, 1, 0.01],
+        ['thr_cv', 'تذبذب السرعة', 0, 1.5, 0.01],
+        ['stall_rate', 'نسبة التقطيع', 0, 0.3, 0.005],
+        ['rsrp_dbm', 'قوة الإشارة (dBm)', -130, -70, 1],
+      ]],
+      ['عدادات البرج', 'PM', [
+        ['cell_load', 'حمل البرج ٪', 0, 100, 1],
+        ['cell_thr_ratio', 'سرعة البرج نسبةً لمعدّله', 0, 1.3, 0.01],
+        ['peers_degraded_share', 'نسبة الجيران المتأثرين', 0, 1, 0.01],
+        ['drop_rate', 'نسبة انقطاع الجلسات', 0, 1, 0.01],
+      ]],
+      ['ملف الباقة', 'CRM · PCRF', [
+        ['plan_mbps', 'سرعة الباقة (ميجا)', 50, 300, 50],
+        ['applied_ambr_mbps', 'الحد المطبّق فعلاً في الشبكة (ميجا)', 0.5, 300, 0.5],
+        ['hours_since_renewal', 'ساعات من تجديد الباقة', 0, 720, 1],
+        ['quota_used_pct', 'المستهلك من الباقة ٪', 0, 104, 1],
+      ]],
+    ];
+    const decs = (step) => (String(step).split('.')[1] || '').length;
+    app.innerHTML = `<div class="how model">
+      <header class="formhead">
+        ${MARK}
+        <div class="who"><b>دقة النموذج</b>محرّك القرار · يشتغل في المتصفح · بيانات محاكاة</div>
+        <div class="grow"></div>
+        <a class="navlink" href="#">${ic('right')}القصة</a>
+        <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
+        <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
+      </header>
+      <div class="how-body">
+        <section class="how-intro">
+          <h1>غيّر قراءات المشترك، وشوف قرار النموذج</h1>
+          <p>سرعة المشترك نزلت ثلاث نوافذ متتالية. النموذج يقرأ ما عند المشغّل، يحدد السبب، ويختار الإجراء حسب حدود الصلاحية.</p>
+        </section>
+        <div class="mv-grid">
+          <section class="mv-inputs" aria-label="قراءات المشترك">
+            <div class="mv-card">
+              <h2>حالات جاهزة من بيانات الاختبار</h2>
+              <div class="mv-presets" id="presets" role="group" aria-label="حالات جاهزة"><span class="mv-wait">يحمّل النموذج…</span></div>
+            </div>
+            <div class="mv-card mv-controls" id="controls">
+              ${GROUPS.map(([g, sys, rows]) => `<fieldset><legend>${g} <span class="mono">${sys}</span></legend>
+                ${rows.map(([id, label, mn, mx, st]) => `<label class="mv-range"><span class="mv-l">${label}</span><output id="v_${id}" class="num"></output>
+                  <input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" data-d="${decs(st)}"></label>`).join('')}
+              </fieldset>`).join('')}
+              <fieldset><legend>إنذارات الشبكة وحالة القراءة <span class="mono">OSS</span></legend>
+                <label class="mv-chk"><input type="checkbox" id="alarm_cell"><span>إنذار على البرج</span></label>
+                <label class="mv-chk"><input type="checkbox" id="miss"><span>قراءة ملف الباقة ما وصلت</span></label>
+              </fieldset>
+            </div>
+          </section>
+          <section class="mv-out" aria-label="قرار النموذج">
+            <div class="mv-card mv-decision" aria-live="polite">
+              <h2>قرار النموذج</h2>
+              <div class="mv-cause" id="cause">…</div>
+              <div class="mv-auth"><span class="tag" id="auth"></span><span id="action"></span></div>
+              <p class="mv-truth" id="truth"></p>
+              <div class="mv-bars" id="bars"></div>
+              <p class="mv-gate">${ic('shield')}<span>أي قرار خلل من المشغّل ثقته أقل من ${ar(90)}٪ ما يتنفّذ، ويروح لمراجعة بشرية.</span></p>
+            </div>
+          </section>
+        </div>
+        <section class="mv-acc" aria-labelledby="h-acc">
+          <div class="samples-head"><h2 id="h-acc">الدقة على حالات ما شافها النموذج</h2><p class="mv-limit" id="limit"></p></div>
+          <div class="mv-tables">
+            <div class="mv-card"><h3>نفس توزيع التدريب</h3><div id="t-test"></div></div>
+            <div class="mv-card"><h3>على بيانات أصعب ومختلفة عن التدريب</h3><div id="t-shift"></div></div>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
+    let M, D, R = {}, base = {}, miss = false, truth = null;
+    const inputs = Array.from(document.querySelectorAll('#controls input[type=range]'));
+    function paint() {
+      inputs.forEach((i) => {
+        const v = R[i.id];
+        i.value = v == null ? i.min : v;
+        $('#v_' + i.id).textContent = i.id === 'applied_ambr_mbps' && miss ? 'ما وصلت' : ar(+i.value, +i.dataset.d);
+      });
+      $('#alarm_cell').checked = !!R.alarm_cell;
+      $('#miss').checked = miss;
+      $('#controls').classList.toggle('missing', miss);
+    }
+    let lastCause = '';
+    function decide() {
+      const x = Object.assign({}, base, R);
+      x.thr_now = (x.thr_base || 20) * x.thr_ratio;
+      x.peers_ratio = x.cell_thr_ratio;
+      if (miss) x.applied_ambr_mbps = null;
+      const r = M.decide(x);
+      const ce = $('#cause');
+      ce.textContent = r.cause;
+      if (r.cause !== lastCause && lastCause && !reduced) { ce.classList.remove('flip'); void ce.offsetWidth; ce.classList.add('flip'); }
+      lastCause = r.cause;
+      const a = $('#auth');
+      a.textContent = r.authority;
+      a.className = 'tag ' + (/لحاله/.test(r.authority) ? 'auto' : /مدير|مراجعة/.test(r.authority) ? 'ask' : '');
+      $('#action').textContent = r.action;
+      $('#truth').textContent = truth ? 'السبب الحقيقي المزروع في هذي الحالة: ' + truth : 'قراءات معدّلة يدوياً.';
+      const top = Math.max(...r.probabilities.map((p) => p.p));
+      $('#bars').innerHTML = r.probabilities.map((p) => `<div class="mv-bar${p.p === top ? ' top' : ''}"><span>${esc(p.cause)}</span><div><i style="transform:scaleX(${p.p.toFixed(4)})"></i></div><b class="num">${pct(p.p)}</b></div>`).join('');
+      return r;
+    }
+    function load(readings, t, btn) {
+      base = Object.assign({}, readings);
+      R = {};
+      inputs.forEach((i) => (R[i.id] = base[i.id]));
+      R.alarm_cell = base.alarm_cell || 0;
+      miss = base.applied_ambr_mbps == null;
+      if (miss) R.applied_ambr_mbps = base.plan_mbps;
+      truth = t;
+      document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      paint(); decide();
+    }
+    $('#controls').addEventListener('input', (e) => {
+      if (!M) return;
+      const id = e.target.id;
+      if (id === 'miss') miss = e.target.checked;
+      else if (id === 'alarm_cell') R.alarm_cell = e.target.checked ? 1 : 0;
+      else R[id] = +e.target.value;
+      truth = null;
+      document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      paint(); decide();
+    });
+
+    function table(rows) {
+      return `<div class="dt-scroll"><table class="data-table mv-table"><thead><tr><th>الطريقة</th><th class="num">أعطال التُقطت</th><th class="num">إنذار كاذب</th><th class="num">تعويض خاطئ</th></tr></thead><tbody>${rows.map(([n, s]) => `<tr class="${/قبلك/.test(n) ? 'hit' : ''}"><td>${esc(n)}</td><td class="num">${pct(s['أعطال_التُقطت_تلقائياً'])}</td><td class="num">${pct(s['الإنذار_الكاذب'])}</td><td class="num">${pct(s['التعويض_الخاطئ'])}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    loadModel().then((QM) => {
+      M = QM; D = window.QABLAK_MODEL_DATA;
+      const pres = $('#presets');
+      pres.innerHTML = '';
+      const add = (label, readings, t, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mv-chip' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', () => load(readings, t, b)); pres.appendChild(b); return b; };
+      const kb = add('حالة خالد', D.khaled, 'خلل ملف الباقة (حالة خالد في غرفة العمليات)', 'kh');
+      const seen = {};
+      D.cases.forEach((c) => {
+        if (seen[c.truth] || c.readings.applied_ambr_mbps == null) return;
+        if (M.decide(c.readings).cause !== c.truth) return;
+        seen[c.truth] = 1;
+        add(c.truth, c.readings, c.truth);
+      });
+      load(D.khaled, 'خلل ملف الباقة (حالة خالد في غرفة العمليات)', kb);
+      const sm = D.summary;
+      $('#t-test').innerHTML = table(sm.test_rows);
+      $('#t-shift').innerHTML = table(sm.shift_rows);
+      $('#limit').innerHTML = `<b>${esc(sm.note)}</b> <span>تدريب على ${ar(sm.train / 1000)} ألف حالة، واختبار على ${ar(sm.test / 1000)} ألف حالة ما شافها النموذج.</span>`;
+    }).catch(() => { $('#presets').innerHTML = '<span class="mv-wait">ما قدر يحمّل النموذج. حدّث الصفحة.</span>'; });
+  }
+
   // ---------------- the war room ----------------
   const FOCUS_LABELS = ['النرجس', 'المركز المالي', 'العليا', 'البطحاء', 'السلي', 'الملقا', 'الروضة', 'الملز', 'الشفا', 'الدرعية', 'النسيم', 'طويق'];
   // ---------------- the base map: Riyadh's real roads ----------------
@@ -701,6 +873,7 @@
         <div class="who"><b>غرفة عمليات سما للاتصالات</b>مشغّل افتراضي · بيانات محاكاة</div>
         <button class="navlink" id="back">${ic('right')}القصة</button>
         <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
+        <a class="navlink" href="#model">${ic('chart')}دقة النموذج</a>
         <div class="grow"></div>
         <div class="watch">
           <span class="chip live"><span class="dot"></span>يراقب ${ar(S.N)} مشترك و${ar(S.CELLS.length)} برج</span>
@@ -976,6 +1149,8 @@
       draw();
     }, 200);
     renderFeed(); renderKpis(); renderControls(); draw();
+    // The decision model loads quietly once the room is up; case 1 quotes its verdict when it's there.
+    setTimeout(() => loadModel().catch(() => {}), 1500);
     if (sessionStorage.getItem('qablak-arrive')) {
       sessionStorage.removeItem('qablak-arrive');
       $('#map').style.viewTransitionName = 'map';
@@ -988,6 +1163,7 @@
   if (location.hash !== '#phone') ambient();
   if (location.hash === '#phone') phoneView();
   else if (location.hash === '#how') howView();
+  else if (location.hash === '#model') modelView();
   else if (location.hash === '#room') warRoom();
   else story();
   window.addEventListener('hashchange', () => location.reload());

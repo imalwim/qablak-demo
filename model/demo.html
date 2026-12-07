@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قبلك | محرّك القرار</title>
+<style>
+  :root{--paper:#f3eee4;--surface:#fbf8f2;--s3:#e9e2d4;--line:rgba(60,46,26,.2);--ink:#1f1b16;--ink2:#554e44;--ink3:#6f685d;--amber:#ffb23f;--amber-text:#955600;--amber-wash:rgba(255,178,63,.2);--red:#c8352a;--red-wash:rgba(200,53,42,.1);--ease:cubic-bezier(.23,1,.32,1)}
+  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 Alexandria,system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 2rem;border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;font-size:1.3rem} .brand i{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--amber);margin-inline-start:.25em}
+  .sim{font-size:.85rem;color:var(--ink3)}
+  main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.5rem;padding:1.5rem 2rem;max-width:1400px;margin:auto}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  h1{font-size:1.6rem;line-height:1.4;margin:.2rem 0 .3rem} h2{font-size:1rem;margin:0 0 .7rem;font-weight:600}
+  p.lead{color:var(--ink2);margin:0 0 1rem;max-width:40rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:1rem}
+  .presets{display:flex;flex-wrap:wrap;gap:.5rem}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:.4rem .9rem;transition:transform .12s var(--ease),background .15s}
+  button:active{transform:scale(.97)} button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  @media(hover:hover) and (pointer:fine){button:hover{background:var(--s3)} button[aria-pressed=true]:hover{background:var(--ink)}}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem 1.4rem}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:.86rem;color:var(--ink3)} label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;float:left;direction:ltr}
+  input[type=range]{width:100%;accent-color:var(--amber-text)} .chk{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--ink2)}
+  .src{grid-column:1/-1;font-size:.8rem;font-weight:600;color:var(--amber-text);margin-top:.4rem}
+  .verdict{font-size:1.9rem;font-weight:700;line-height:1.35;margin:.1rem 0}
+  .tag{display:inline-block;border-radius:6px;padding:.05rem .55rem;font-size:.85rem;font-weight:600}
+  .auto{background:var(--amber-wash);color:var(--amber-text)} .ask{background:var(--red-wash);color:var(--red)} .none{background:var(--s3);color:var(--ink2)}
+  .bar{display:grid;grid-template-columns:11rem 1fr 3.2rem;align-items:center;gap:.6rem;font-size:.88rem;margin:.28rem 0}
+  .bar div{height:.55rem;background:var(--s3);border-radius:99px;overflow:hidden} .bar div i{display:block;height:100%;background:var(--ink3);border-radius:99px;transition:width .35s var(--ease)}
+  .bar.top div i{background:var(--amber)} .bar span:last-child{font-variant-numeric:tabular-nums;direction:ltr;text-align:left;color:var(--ink2)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{padding:.45rem .3rem;border-bottom:1px solid var(--line);text-align:right} th{color:var(--ink3);font-weight:500}
+  td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:left} tr.me td{background:var(--amber-wash);font-weight:600}
+  .note{font-size:.82rem;color:var(--ink3);margin:.6rem 0 0}
+</style>
+</head>
+<body>
+<header><div class="brand">قبلك<i></i></div><div class="sim">محرّك القرار · يشتغل محلياً على هذا الجهاز · البيانات محاكاة بنفس شكل بيانات المشغّلين</div></header>
+<main>
+  <section>
+    <h1>غيّر قراءات المشترك، وشوف قرار النموذج</h1>
+    <p class="lead">سرعة المشترك نزلت ثلاث نوافذ متتالية. النموذج يقرأ ما عند المشغّل، يحدد السبب، ويختار الإجراء حسب حدود الصلاحية.</p>
+    <div class="card"><h2>حالات جاهزة من بيانات الاختبار</h2><div class="presets" id="presets"></div></div>
+    <div class="card"><div class="grid" id="controls"></div></div>
+  </section>
+  <section>
+    <div class="card" aria-live="polite">
+      <h2>قرار النموذج</h2>
+      <div class="verdict" id="cause">…</div>
+      <div><span class="tag none" id="auth"></span> <span id="action" style="color:var(--ink2)"></span></div>
+      <p class="note" id="truth"></p>
+      <div id="bars" style="margin-top:.9rem"></div>
+      <p class="note">أي قرار «خلل من المشغّل» ثقته أقل من <b id="tau"></b> ما ينفَّذ، ويروح لمراجعة بشرية.</p>
+    </div>
+    <div class="card">
+      <h2>الدقة على <span id="ntest"></span> حالة اختبار ما شافها النموذج</h2>
+      <table><thead><tr><th>الطريقة</th><th>أعطال التُقطت</th><th>إنذار كاذب</th><th>تعويض خاطئ</th></tr></thead><tbody id="mt"></tbody></table>
+      <p class="note">الأرقام على بيانات محاكاة، وهي سقف أعلى. الدقة على شبكة حقيقية تُقاس في مرحلة «القراءة فقط» مع المشغّل.</p>
+    </div>
+  </section>
+</main>
+<script>
+const C = [
+  ['src','جلسات المشترك'],
+  ['thr_ratio','السرعة الحالية نسبةً لمعدّله',0,1,.01],['thr_cv','تذبذب السرعة (منخفض = سقف ثابت)',0,1.5,.01],
+  ['stall_rate','نسبة التقطيع',0,.3,.005],['rsrp_dbm','قوة الإشارة (dBm)',-130,-70,1],
+  ['src','عدادات البرج'],
+  ['cell_load','حمل البرج ٪',0,100,1],['cell_thr_ratio','سرعة البرج نسبةً لمعدّله',0,1.3,.01],
+  ['peers_degraded_share','نسبة الجيران المتأثرين',0,1,.01],['drop_rate','نسبة انقطاع الجلسات',0,1,.01],
+  ['src','ملف الباقة'],
+  ['plan_mbps','سرعة الباقة (ميجا)',50,300,50],['applied_ambr_mbps','الحد المطبّق فعلاً في الشبكة (ميجا)',.5,300,.5],
+  ['hours_since_renewal','ساعات منذ تجديد الباقة',0,720,1],['quota_used_pct','المستهلك من الباقة ٪',0,104,1]];
+let R = {}, missing = {applied_ambr_mbps:false}, cases = [], current = null;
+const $ = s => document.querySelector(s), el = $('#controls');
+C.forEach(c => { if (c[0]==='src') { el.insertAdjacentHTML('beforeend', `<div class="src">${c[1]}</div>`); return; }
+  el.insertAdjacentHTML('beforeend', `<div><label>${c[1]} <b id="v_${c[0]}"></b></label><input type="range" id="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`); });
+el.insertAdjacentHTML('beforeend', `<div class="src">إنذارات الشبكة وحالة القراءة</div><label class="chk"><input type="checkbox" id="alarm_cell"> إنذار على البرج</label><label class="chk"><input type="checkbox" id="miss"> قراءة ملف الباقة ما وصلت</label>`);
+function paint(){ C.forEach(c => { if (c[0]==='src') return; const i = $('#'+c[0]); i.value = R[c[0]] ?? c[2]; $('#v_'+c[0]).textContent = (c[0]==='applied_ambr_mbps' && missing.applied_ambr_mbps) ? '—' : (+i.value).toString(); });
+  $('#alarm_cell').checked = !!R.alarm_cell; $('#miss').checked = missing.applied_ambr_mbps; }
+let t; function ask(){ clearTimeout(t); t = setTimeout(async () => {
+  const body = Object.assign({}, R); body.thr_now = (R.thr_base||20)*R.thr_ratio; body.peers_ratio = R.cell_thr_ratio; if (missing.applied_ambr_mbps) body.applied_ambr_mbps = null;
+  const r = await (await fetch('/predict',{method:'POST',body:JSON.stringify(body)})).json();
+  $('#cause').textContent = r.cause; $('#action').textContent = r.action; $('#tau').textContent = Math.round(r.tau*100)+'٪';
+  const a = $('#auth'); a.textContent = r.authority; a.className = 'tag ' + (r.authority.includes('لحاله') ? 'auto' : (r.authority.includes('مدير')||r.authority.includes('مراجعة')) ? 'ask' : 'none');
+  $('#truth').textContent = current ? 'السبب الحقيقي المزروع في هذه الحالة: ' + current : 'قراءات معدّلة يدوياً: ما لها سبب مزروع.';
+  const top = Math.max(...r.probabilities.map(x=>x.p));
+  $('#bars').innerHTML = r.probabilities.map(x => `<div class="bar ${x.p===top?'top':''}"><span>${x.cause}</span><div><i style="width:${(x.p*100).toFixed(1)}%"></i></div><span>${(x.p*100).toFixed(1)}%</span></div>`).join('');
+}, 60); }
+el.addEventListener('input', e => { const id = e.target.id; if (id==='miss') missing.applied_ambr_mbps = e.target.checked; else if (id==='alarm_cell') R.alarm_cell = e.target.checked?1:0; else R[id] = +e.target.value; current = null; document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false')); paint(); ask(); });
+function load(c, btn){ R = Object.assign({}, c['القراءات']); missing.applied_ambr_mbps = R.applied_ambr_mbps == null; if (missing.applied_ambr_mbps) R.applied_ambr_mbps = R.plan_mbps; current = c['السبب_الحقيقي'];
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed', b===btn)); paint(); ask(); }
+(async () => {
+  cases = await (await fetch('/cases')).json(); const seen = {};
+  cases.forEach(c => { const k = c['السبب_الحقيقي']; if (seen[k] || !c['صحيح'] || c['القراءات'].applied_ambr_mbps == null) return; seen[k] = 1;
+    const b = document.createElement('button'); b.textContent = k; b.onclick = () => load(c, b); $('#presets').appendChild(b); });
+  $('#presets button').click();
+  const m = await (await fetch('/metrics')).json(), d = m['الاختبار'], pc = x => (x*100).toFixed(1)+'%';
+  $('#ntest').textContent = m['الإعداد']['حالات_الاختبار'].toLocaleString('ar-SA');
+  const rows = [['كل نزول = خلل', d['كل_نزول_خلل'], 0], ['محرّك قواعد يدوي', d['محرّك_القواعد_اليدوي'], 0], ['نموذج قبلك مع بوابة الثقة', d['النموذج_مع_البوابة'], 1]];
+  $('#mt').innerHTML = rows.map(([n, s, me]) => `<tr class="${me?'me':''}"><td>${n}</td><td class="n">${pc(s['أعطال_التُقطت_تلقائياً'])}</td><td class="n">${pc(s['الإنذار_الكاذب'])}</td><td class="n">${pc(s['التعويض_الخاطئ'])}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>

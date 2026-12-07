@@ -45,6 +45,7 @@ The customer's data is used only to fix that customer's service. Patterns across
 | `/` Story | Laptop or big screen | Khalid's lock screen: he didn't complain, the operator had the data, the message reached him first, then the three cases |
 | `/#room` War room | Laptop | Map of 211 Riyadh towers, the agent's steps, Khalid's phone, results strip, controls and a QR code for phones |
 | `/#how` How it works | Laptop | The system diagram and samples of the data the agent read |
+| `/#model` Model accuracy | Laptop or phone | Change a subscriber's readings and see the trained decision model's cause, confidence and action live in the browser, with its accuracy tables (simulated data, an upper bound) |
 | `/#phone` Khalid's phone | Any phone | Scan the war-room QR: the agent's messages arrive live and you can reply |
 
 ### Three cases
@@ -79,6 +80,9 @@ site/style.css    styles
 site/sim.js       network simulation
 site/samples.js   data samples
 site/agent.js     the agent: three cases, limits, compensation, messages, results
+site/model.js     the decision model, exported from scikit-learn (loaded only on #model and in the room)
+site/predict.js   QModel.decide(readings) in the browser · site/model-data.js accuracy summary and test cases
+model/            generator, training and evaluation code for the decision model (python3 model/serve.py)
 site/app.js       screens: story, war room, how it works, phone
 site/bus.js       messages between the war room and phones
 site/riyadh.js    Riyadh street map

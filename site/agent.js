@@ -80,6 +80,15 @@
     await step(c, 'تحليل', `البرج ${cellObj.code} في ${cellObj.district} يخدم ${ar(peers)} مشترك الحين، ومتوسط سرعتهم ${ar(Math.round(S.throughput(cell, S.state.minute)))} ميجا. البرج سليم.`);
     await step(c, 'تحليل', 'نفس الجهاز ونفس الشريحة، وما فيه عطل في منطقته.');
     await step(c, 'تحليل', 'تجدّدت باقته أمس ١١:٥٠ م، لكن ملف الجودة في الشبكة بقي على حد الباقة المنتهية (٨ ميجا). هذا هو السبب.', { strong: true });
+    // The trained decision model (see #model) reads the same signals and gives its own verdict. Only if it loaded.
+    let verdict = null;
+    try {
+      if (window.QModel && window.QABLAK_MODEL_DATA) {
+        const k = window.QABLAK_MODEL_DATA.khaled;
+        verdict = window.QModel.decide(Object.assign({}, k, { thr_now: now, thr_base: usual, thr_ratio: Math.min(1, now / usual) }));
+      }
+    } catch (e) { verdict = null; }
+    if (verdict) await step(c, 'تحليل', `النموذج: ${verdict.cause}، بثقة ${ar(Math.floor(verdict.confidence * 100))}٪.`, { ms: 1000 });
     await step(c, 'تحليل', 'فحصت كل اللي جددوا أمس بين ١١ م و١ ص: ١٧٣ مشترك ثاني عندهم نفس الخلل، وما أحد منهم اشتكى للحين.', { strong: true });
     c.brief = { cause: 'ملف الجودة بقي على حد الباقة المنتهية (٨ ميجا) بعد التجديد', action: 'إعادة تطبيق ملف الباقة الصحيح، على دفعتين', comp: '٥ جيجا' };
     await step(c, 'قرار', 'إعادة تطبيق ملف الباقة الصحيح على ١٧٤ مشترك على دفعتين، وتعويض ٥ جيجا لكل واحد. الإجراء قليل الخطورة وينعكس، والتعويض تحت حد ١٠ جيجا وتحت السقف الشهري لكل مشترك: ينفّذه الوكيل بنفسه.', { auto: true });
