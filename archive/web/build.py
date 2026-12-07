@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build web/dist/qablak.html: one self-contained page with the hub and all four apps.
 
-Usage: python3 web/build.py [ARTIFACT_URL]   -> web/dist/qablak.html (the claude.ai artifact)
-       python3 web/build.py --site           -> site/fiber/index.html (the old fiber demo; QR codes use its own address)
+Usage: python3 archive/web/build.py [ARTIFACT_URL]   -> archive/web/dist/qablak.html (the claude.ai artifact)
+       python3 archive/web/build.py --site           -> site/fiber/index.html (the old fiber demo; QR codes use its own address)
 """
 import pathlib
 import sys
@@ -33,7 +33,7 @@ for chunk in (css, qr, app):
 page = (src / 'index.html').read_text(encoding='utf-8')
 page = page.replace('/*__CSS__*/', css).replace('/*__QRCODE__*/', qr).replace('/*__APP__*/', app)
 
-out = (here.parent / 'site' / 'fiber' / 'index.html') if site else (here / 'dist' / 'qablak.html')
+out = (here.parent.parent / 'site' / 'fiber' / 'index.html') if site else (here / 'dist' / 'qablak.html')
 out.parent.mkdir(exist_ok=True)
 out.write_text(page, encoding='utf-8')
 print(f'{out} {len(page.encode("utf-8")) // 1024} KB')

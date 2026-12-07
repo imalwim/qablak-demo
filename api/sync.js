@@ -1,3 +1,4 @@
+// Used only by the old fiber demo (site/fiber/). v6 syncs its screens through api/pulse.js.
 // Qablak on Vercel: the shared state between screens, kept in Upstash Redis (Vercel Marketplace, free tier).
 // One browser is the host: it runs the engine and writes the state; every other screen polls it and sends
 // its actions as intents. Without Redis env vars, GET says kv:false and every screen runs on its own.
