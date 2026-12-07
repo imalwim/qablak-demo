@@ -10,6 +10,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const app = $('#app');
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Towers are not built on a lattice: nudge each one a little (same nudge every load) so the map reads as a real network.
+  S.CELLS.forEach((c) => { const h = (k) => { let n = Math.imul(c.id + 1, 2654435761) ^ k; n ^= n >>> 15; return ((Math.imul(n, 2246822519) >>> 0) / 4294967296) - 0.5; }; c.x += h(17) * 0.95; c.y += h(91) * 0.95; });
 
   // ---------------- icons (authored, one stroke) ----------------
   const ICONS = {
@@ -167,7 +169,7 @@
       }
       base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height;
       const b = base.getContext('2d'); b.scale(dpr, dpr);
-      b.lineWidth = 1; b.strokeStyle = 'rgba(242, 242, 240, .065)'; b.fillStyle = 'rgba(242, 242, 240, .13)';
+      b.lineWidth = 1; b.strokeStyle = 'rgba(70, 56, 36, .09)'; b.fillStyle = 'rgba(70, 56, 36, .16)';
       routes.forEach((r) => {
         b.beginPath(); r.pts.forEach(([x, y], k) => (k ? b.lineTo(x, y) : b.moveTo(x, y))); b.stroke();
         r.pts.slice(1, -1).forEach(([x, y]) => { b.beginPath(); b.arc(x, y, 1.6, 0, Math.PI * 2); b.fill(); });
@@ -200,8 +202,8 @@
         if (head <= tail) return;
         const [x1, y1] = at(p.r, tail), [x2, y2] = at(p.r, head);
         const g = ctx.createLinearGradient(x1, y1, x2, y2);
-        g.addColorStop(0, p.amber ? 'rgba(255, 178, 63, 0)' : 'rgba(242, 242, 240, 0)');
-        g.addColorStop(1, p.amber ? 'rgba(255, 178, 63, .85)' : 'rgba(242, 242, 240, .32)');
+        g.addColorStop(0, p.amber ? 'rgba(232, 150, 28, 0)' : 'rgba(70, 56, 36, 0)');
+        g.addColorStop(1, p.amber ? 'rgba(232, 150, 28, .9)' : 'rgba(70, 56, 36, .35)');
         ctx.strokeStyle = g; ctx.lineWidth = p.amber ? 1.6 : 1.2;
         ctx.beginPath(); ctx.moveTo(x1, y1);
         // follow the route through its corners so a packet bends with the line
@@ -238,14 +240,15 @@
     let zi = 0, oi = 0;
     const city = `<svg class="city" viewBox="-1.5 -1.5 ${W + 3} ${H + 3}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="شبكة الرياض: ${ar(S.CELLS.length)} برج">
       <g class="world" id="world">
+        ${basemap()}
         <g id="cells">${S.CELLS.map((c) => {
           // Each tower's shade comes from its real load at 8:02, so busy districts read before anything happens.
           // --b is its distance from Khaled: the city lights up outward from him when the page opens.
           const cls = zone.has(c.id) ? ` z${zi < 2 ? ' hot' : ''}` : out.has(c.id) ? ' o' : '';
           const d = zone.has(c.id) ? (zi++) * 60 : out.has(c.id) ? (oi++) * 80 : 0;
-          const f = mix('#1b1e23', '#323842', S.load(c.id, T0) * 1.15);
+          const f = mix('#aaa294', '#5a5348', S.load(c.id, T0) * 1.15);
           const b = Math.round(Math.hypot(c.x - kc.x, c.y - kc.y) * 34);
-          return `<polygon class="hex${cls}" data-id="${c.id}" style="--d:${d};--b:${b};--f:${f}" points="${hexPoints(c.x, c.y, s * 0.94)}"/>`;
+          return `<circle class="hex${cls}" data-id="${c.id}" style="--d:${d};--b:${b};--f:${f}" cx="${c.x.toFixed(2)}" cy="${c.y.toFixed(2)}" r=".42"/>`;
         }).join('')}</g>
         ${labels}
         <g id="others">${others.map(([x, y], k) => `<circle class="oth" data-k="${k}" style="--d:${k * 4}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}"/>`).join('')}</g>
@@ -323,8 +326,9 @@
         <div class="handset" aria-hidden="true"><div class="scr"><div class="clock num">٨:٠٩</div><div class="day">${esc(S.state.day)}</div>
           <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
         <div class="tip" id="tip"></div>
+        <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
-          <span class="legend"><span><i style="background:#2b3038"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
+          <span class="legend"><span><i style="background:#7d7568"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#d2392b"></i>عطل</span><span><i style="background:#ffb23f"></i>الوكيل</span></span></div>
       </div>
     </main>
     <footer class="colophon"><span>سما للاتصالات مشغّل افتراضي. الشبكة والمشتركين والأرقام كلها محاكاة.</span><span>قبلك</span></footer>`;
@@ -634,6 +638,14 @@
 
   // ---------------- the war room ----------------
   const FOCUS_LABELS = ['النرجس', 'المركز المالي', 'العليا', 'البطحاء', 'السلي', 'الملقا', 'الروضة', 'الملز', 'الشفا', 'الدرعية', 'النسيم', 'طويق'];
+  // ---------------- the base map: Riyadh's real roads ----------------
+  // Motorways, main roads and wadis from OpenStreetMap (site/riyadh.js), drawn in the demo's own ink.
+  function basemap() {
+    const R = window.RIYADH || {};
+    const p = (k, c) => (R[k] ? `<path class="${c}" d="${R[k]}"/>` : '');
+    return `<g class="base" aria-hidden="true">${p('wadi', 'wadi')}${p('hanifa', 'hanifa')}${p('secondary', 'rd sec')}${p('link', 'rd link')}`
+      + `${p('primary', 'rd-case pri')}${p('motor', 'rd-case mot')}${p('primary', 'rd pri')}${p('motor', 'rd mot')}</g>`;
+  }
   function hexPoints(x, y, s) {
     const p = [];
     for (let k = 0; k < 6; k++) { const a = Math.PI / 180 * (60 * k - 30); p.push((x + s * Math.cos(a)).toFixed(3) + ',' + (y + s * Math.sin(a)).toFixed(3)); }
@@ -646,11 +658,11 @@
   }
   function cellColor(id, m) {
     const c = S.CELLS[id];
-    if (c.fault === 0) return '#050506';
+    if (c.fault === 0) return '#f3eee4';
     const sc = S.score(S.throughput(id, m));
-    if (sc >= 72) return mix('#23272e', '#353b45', S.load(id, m));
-    if (sc >= 50) return mix('#9a5a37', '#c4643a', (72 - sc) / 22);
-    return mix('#e5503f', '#ff5545', (50 - sc) / 50);
+    if (sc >= 72) return mix('#aaa294', '#5a5348', S.load(id, m));
+    if (sc >= 50) return mix('#d08a5c', '#c4643a', (72 - sc) / 22);
+    return mix('#de5444', '#c22e21', (50 - sc) / 50);
   }
   const CASE_ICON = { speed: 'pulse', zone: 'users', outage: 'cut' };
 
@@ -705,12 +717,14 @@
     const s = S.HEX;
     const labels = FOCUS_LABELS.map((n) => { const d = S.DISTRICTS.find((x) => x[0] === n); const p = S.KM(d[1], d[2]); return `<text class="lbl" data-d="${n}" x="${p[0].toFixed(2)}" y="${(p[1] + 0.35).toFixed(2)}" text-anchor="middle">${n}</text>`; }).join('');
     $('#map').innerHTML = `<svg viewBox="-1.5 -1.5 ${S.W + 3} ${S.H + 3}" role="img" aria-label="خريطة تجربة الشبكة في الرياض">
-      <g id="hexes">${S.CELLS.map((c) => `<polygon class="hex" data-id="${c.id}" points="${hexPoints(c.x, c.y, s * 0.97)}"/>`).join('')}</g>
+      ${basemap()}
+      <g id="hexes">${S.CELLS.map((c) => `<circle class="hex" data-id="${c.id}" cx="${c.x.toFixed(2)}" cy="${c.y.toFixed(2)}" r=".46"/>`).join('')}</g>
       ${labels}
       <g class="me" id="me"><circle class="ring" r=".8"/><circle class="pin" r=".38"/><g class="tagme" transform="translate(1.05,-.55)"><rect width="2.5" height="1.3" rx=".65"/><text x="1.25" y=".93" text-anchor="middle">خالد</text></g></g>
     </svg>
-    <div class="legend"><span><i style="background:#353b45"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#ff5545"></i>سيئ</span><span><i style="background:#050506;box-shadow:inset 0 0 0 1px #ff5545"></i>متوقف</span></div>`;
-    const polys = Array.from(document.querySelectorAll('#hexes polygon'));
+    <div class="legend"><span><i style="background:#7d7568"></i>سليم</span><span><i style="background:#c4643a"></i>ضغط</span><span><i style="background:#d2392b"></i>سيئ</span><span><i style="background:#f3eee4;box-shadow:inset 0 0 0 1.5px #d2392b"></i>متوقف</span></div>
+    <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>`;
+    const polys = Array.from(document.querySelectorAll('#hexes .hex'));
 
     // Phone mock and QR.
     const mock = Phone($('#mock'), { solo: false, onReply: (r) => A.reply(r) });
@@ -718,7 +732,7 @@
       const q = window.qrcode(0, 'M'); q.addData(phoneLink); q.make();
       const n = q.getModuleCount(); let d = '';
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 1} ${r + 1}h1v1h-1z`;
-      $('#qr').innerHTML = `<a href="${esc(phoneLink)}" target="_blank" rel="noopener" aria-label="افتح جوال خالد"><svg viewBox="0 0 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#0c0d0f"/></svg></a>`;
+      $('#qr').innerHTML = `<a href="${esc(phoneLink)}" target="_blank" rel="noopener" aria-label="افتح جوال خالد"><svg viewBox="0 0 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><rect width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#1f1b16"/></svg></a>`;
     }
     const reached = {};
     const send = B.send.bind(B);
@@ -747,7 +761,7 @@
       const w = 300, h = 34;
       const pts = days.map((v, i) => `${(i / (days.length - 1) * w).toFixed(1)},${(h - 3 - v / 1.3 * (h - 6)).toFixed(1)}`).join(' ');
       const lim = (h - 3 - 1 / 1.3 * (h - 6)).toFixed(1);
-      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#ff5545" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#f2f2f0" stroke-width="2"/></svg>`;
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="الزحمة اليومية آخر أسبوعين، تتجاوز الحد أيام الدوام"><line x1="0" x2="${w}" y1="${lim}" y2="${lim}" stroke="#d2392b" stroke-dasharray="3 3" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#1f1b16" stroke-width="2"/></svg>`;
     }
     function stepHtml(c, st, i) {
       const isNew = i >= (seenSteps[c.id] || 0);
@@ -866,7 +880,7 @@
     function draw() {
       const m = S.state.minute;
       const focus = focusCells();
-      polys.forEach((p, i) => { p.setAttribute('fill', cellColor(i, m)); p.classList.toggle('focus', focus.has(i)); });
+      polys.forEach((p, i) => { p.setAttribute('fill', cellColor(i, m)); p.classList.toggle('focus', focus.has(i)); p.classList.toggle('down', S.CELLS[i].fault === 0); });
       const kc = S.CELLS[S.servingCell(S.KHALED, m)];
       $('#me').setAttribute('transform', `translate(${kc.x.toFixed(2)},${kc.y.toFixed(2)})`);
       $('#me').classList.toggle('slow', S.state.khaledProfile < 1 || kc.fault < 1 || S.CELLS[S.home[S.KHALED]].fault < 1);
