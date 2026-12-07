@@ -267,7 +267,7 @@
       },
       "display": {
         "displayName": "Display",
-        "purpose": "Beat statement in white on the photo, key word amber; 1.7rem under 820px. Page variant on #how: 2.4rem lh 1.4 (1.6rem mobile)."
+        "purpose": "Beat statement in white on the wall, key word amber; 1.7rem under 820px. Page variant on #how: 2.4rem lh 1.4 (1.6rem mobile)."
       },
       "headline": {
         "displayName": "Headline",
@@ -287,7 +287,7 @@
       },
       "section": {
         "displayName": "Section",
-        "purpose": "Section heading on the photo (#how samples)."
+        "purpose": "Section heading on the wall (#how samples)."
       },
       "lede": {
         "displayName": "Lede",
@@ -345,9 +345,9 @@
         "purpose": "Phone body."
       },
       {
-        "name": "text-on-photo",
+        "name": "text-on-wall",
         "value": "0 2px 18px rgba(0,0,0,.45)",
-        "purpose": "Display text over the wallpaper."
+        "purpose": "Display text over the network wall."
       },
       {
         "name": "agent-card",
@@ -372,9 +372,14 @@
         "purpose": "Chrome directly on the wallpaper."
       },
       {
+        "name": "network-wall",
+        "value": "radial-gradient(60% 55% at 62% 28%, rgba(255,178,63,.16), rgba(255,178,63,.04) 50%, transparent 75%), radial-gradient(55% 60% at 12% 95%, rgba(61,91,217,.2), transparent 70%), linear-gradient(180deg, #131a2c, #0b0d14 55%, #07080c); plus inline SVG hex grid (cells fill rgba(255,255,255,.018), stroke rgba(255,255,255,.11) .05; home/work cells fill rgba(255,178,63,.09), stroke rgba(255,178,63,.45)), preserveAspectRatio meet, 92vh, centred",
+        "purpose": "The fixed ground: the tower grid the agent watches, made in code (wallpaper() in app.js); no image, no attribution. Phones reuse the SVG as a --wp data URL over an amber glow and the same gradient."
+      },
+      {
         "name": "wallpaper-scrim",
-        "value": "linear-gradient(180deg, rgba(6,8,14,.66) 0%, rgba(6,8,14,.34) 40%, rgba(6,8,14,.62) 100%)",
-        "purpose": "Dims the Riyadh night photo; room adds blur(3px) brightness(.72) saturate(1.1)."
+        "value": "linear-gradient(180deg, rgba(6,8,14,.25) 0%, rgba(6,8,14,0) 40%, rgba(6,8,14,.3) 100%)",
+        "purpose": "Light scrim over the network wall (.wall::after); in the room the grid SVG drops to opacity .8, no blur. Phone screens use .45 / .1 / .45."
       },
       {
         "name": "focus-ring",
@@ -541,9 +546,9 @@
       "name": "Phone Device",
       "kind": "custom",
       "refersTo": "device",
-      "description": "Khaled's phone mock: near-black body, thin clock, sleeps under a veil and wakes when a message lands.",
+      "description": "Khaled's phone mock: near-black body, the network wallpaper, thin clock; sleeps under a veil and wakes when a message lands.",
       "html": "<div class=\"ds-device\"><div class=\"ds-screen\"><div class=\"ds-t\">٨:٠٩</div><div class=\"ds-veil\"></div></div></div>",
-      "css": ".ds-device{width:11rem;aspect-ratio:9/19.2;border-radius:2.5rem;padding:.5rem;background:#050608;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 1.2rem 2.4rem rgba(0,0,0,.45)}.ds-screen{position:relative;height:100%;border-radius:2.05rem;overflow:hidden;background:linear-gradient(180deg,#1b2233,#3a2a18);color:#fff;font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;}.ds-t{text-align:center;font-size:3rem;font-weight:300;padding-top:1.5rem}.ds-veil{position:absolute;inset:0;background:#000;opacity:.62;transition:opacity 1.1s cubic-bezier(.16,1,.3,1)}.ds-device:hover .ds-veil{opacity:0;transition-duration:.35s}"
+      "css": ".ds-device{width:11rem;aspect-ratio:9/19.2;border-radius:2.5rem;padding:.5rem;background:#050608;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 1.2rem 2.4rem rgba(0,0,0,.45)}.ds-screen{position:relative;height:100%;border-radius:2.05rem;overflow:hidden;background:radial-gradient(70% 45% at 60% 25%,rgba(255,178,63,.2),transparent 75%),linear-gradient(180deg,#131a2c,#0b0d14 55%,#07080c);color:#fff;font-family: Alexandria, system-ui, 'Segoe UI', sans-serif;}.ds-t{text-align:center;font-size:3rem;font-weight:300;padding-top:1.5rem}.ds-veil{position:absolute;inset:0;background:#000;opacity:.62;transition:opacity 1.1s cubic-bezier(.16,1,.3,1)}.ds-device:hover .ds-veil{opacity:0;transition-duration:.35s}"
     },
     {
       "name": "Data Table with Deciding Row",
@@ -564,9 +569,9 @@
   ],
   "narrative": {
     "northStar": "The Lock Screen at Stage Scale",
-    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.\n\nThe how-it-works page (`#how`) is the same wall with the architecture laid out as four notification columns (operator data, the agent, authority limits, actions) joined by thin connectors, then a tabbed sample of the records the agent reads. The data the agent read is also one key away in the war room, as an opaque sheet over the map. In both places a table proves a decision the same way: the one row it rests on is washed red and a «لقى» line under the table says what was found.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.",
+    "overview": "The whole demo is a phone lock screen blown up for a projector hall. The ground is the network the agent watches, drawn in code: a vertical night gradient (#131a2c to #0b0d14 at 55% to #07080c) lit by one amber glow high on the right and one blue glow low on the left, and over it the same Riyadh tower hex grid as the war-room map in faint white lines, with the cells of النرجس and المركز المالي (Khaled's home and work) traced in amber. It needs no image and no attribution. Everything that carries information is notification material laid over that wall: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.\n\nThe war room (`#room`) keeps the same world rather than switching to a dashboard: the network wall stays sharp and only drops to 80% behind three frosted panels (hex map, agent feed, Khaled's phone), so the map panel reads as a lit close-up of the grid behind it, and the results line sits directly on the wall in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.\n\nThe how-it-works page (`#how`) is the same wall with the architecture laid out as four notification columns (operator data, the agent, authority limits, actions) joined by thin connectors, then a tabbed sample of the records the agent reads. The data the agent read is also one key away in the war room, as an opaque sheet over the map. In both places a table proves a decision the same way: the one row it rests on is washed red and a «لقى» line under the table says what was found.\n\nColour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the network wall.",
     "keyCharacteristics": [
-      "Full-bleed night photo wallpaper as the only background; never a flat dark fill behind content.",
+      "The network as wallpaper: a quiet hex grid of Riyadh's towers over a glowing night gradient, the only background; never a flat dark fill or a stock image behind content.",
       "One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).",
       "Thin 300-weight clock numerals against 700-weight Alexandria statements.",
       "Four-state semantic colour: amber / red / green / ink.",
@@ -600,13 +605,13 @@
         "section": "typography"
       },
       {
-        "name": "The Glass Over Photo Rule",
-        "body": "Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the wallpaper. If a surface does not sit on the photo, it does not need glass.",
+        "name": "The Glass Over Network Rule",
+        "body": "Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the network wall; the glass softens the grid and glows behind it, the wall itself is never blurred. If a surface does not sit on the wall, it does not need glass.",
         "section": "elevation"
       },
       {
         "name": "The Opaque Evidence Rule",
-        "body": "The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the photo. Tables elsewhere sit in a 72% white well inside glass.",
+        "body": "The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the wall. Tables elsewhere sit in a 72% white well inside glass.",
         "section": "elevation"
       },
       {
@@ -621,12 +626,12 @@
       "**Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.",
       "**Do** size in rem off the clamped root so the stage scales as one piece.",
       "**Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.",
-      "**Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it.",
+      "**Do** keep the network ground quiet: hex lines at about 11% white, only Khaled's cells traced in amber, glows soft enough that glass and white text carry the contrast.",
       "**Do** show evidence as a real-shaped record table with the deciding row washed red and a «لقى» line beneath it."
     ],
     "donts": [
-      "**Don't** build equal dark panels with KPI tiles; the war room is glass over the night photo.",
-      "**Don't** replace the photo with a flat or gradient background.",
+      "**Don't** build equal dark panels with KPI tiles; the war room is glass over the network wall.",
+      "**Don't** add photographs, stock imagery or anything that needs attribution to the ground, and don't flatten it to a plain fill; the wall is the network, generated in code.",
       "**Don't** use hard or offset shadows; depth is blur and soft ambient shadow.",
       "**Don't** use amber as text on light glass; use amber-deep on amber-wash.",
       "**Don't** introduce a fifth state hue or a second display family.",

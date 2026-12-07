@@ -1,5 +1,5 @@
-// قبلك v6: the screens. The world is a lock screen: a real Riyadh road at night as wallpaper,
-// notifications as the material. "/" is the story the presenter steps through, "#room" is the
+// قبلك v6: the screens. The world is a lock screen: the Riyadh tower network, drawn faintly over a night
+// gradient, is the wallpaper, and notifications are the material. "/" is the story the presenter steps through, "#room" is the
 // operator's war room (map, agent, Khaled's phone, results, presenter keys), "#phone" is a real
 // phone that receives the agent's messages live and can reply.
 (function () {
@@ -48,6 +48,26 @@
       <div class="txt">${title ? `<b>${esc(title)}</b>` : ''}${esc(body)}</div>${actions || ''}</div>`;
   }
   const hm = (m) => { const h = Math.floor(m / 60) % 12 || 12; return ar(h) + ':' + ar(m % 60).padStart(2, '٠'); };
+
+  // ---------------- wallpaper: the network the agent watches ----------------
+  // Built from the same tower grid as the map: a quiet night gradient, the hex cells as faint lines,
+  // and one amber glow for the agent. Made in code, so it needs no image and no credit.
+  function wallpaper() {
+    const s = S.HEX * 0.97;
+    const lit = new Set(S.cellsIn('النرجس').concat(S.cellsIn('المركز المالي')));
+    const hexes = S.CELLS.map((c) => `<polygon class="wph${lit.has(c.id) ? ' wpl' : ''}" points="${hexPoints(c.x, c.y, s)}"/>`).join('');
+    // The map alone; the night gradient and glows live on .wall in CSS so they always cover the screen.
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 42.5 45.5" preserveAspectRatio="xMidYMid meet">
+      <style>.wph{fill:rgba(255,255,255,.018);stroke:rgba(255,255,255,.11);stroke-width:.05}.wpl{fill:rgba(255,178,63,.09);stroke:rgba(255,178,63,.45)}</style>
+      ${hexes}
+    </svg>`;
+  }
+  (function paintWall() {
+    const svg = wallpaper();
+    const wall = document.querySelector('.wall');
+    if (wall) wall.innerHTML = svg;
+    document.documentElement.style.setProperty('--wp', `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`);
+  })();
 
   // ---------------- phone lock screen (mock in the war room, and the real phone) ----------------
   function Phone(root, { solo, onReply }) {
@@ -110,7 +130,7 @@
   // ---------------- the real phone ----------------
   function phoneView() {
     document.title = 'قبلك | جوال خالد';
-    app.innerHTML = '<div class="solo" id="solo"></div><a class="credit" href="https://commons.wikimedia.org/wiki/File:Riyadh_Traffic_at_night(107).jpg" target="_blank" rel="noopener">صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0</a>';
+    app.innerHTML = '<div class="solo" id="solo"></div>';
     const ph = Phone($('#solo'), { solo: true, onReply: (r) => B.send(Object.assign({ type: 'reply' }, r)) });
     B.on((m) => {
       if (m.type === 'notify') ph.push(m);
@@ -179,8 +199,7 @@
         <div class="pager" id="pager">${BEATS.map((_, k) => `<button data-k="${k}" aria-label="الخطوة ${ar(k + 1)}"></button>`).join('')}</div>
         <div class="hint-keys">الأسهم للتنقل · <kbd>Enter</kbd> للتالي</div>
       </nav>
-    </main>
-    <a class="credit" href="https://commons.wikimedia.org/wiki/File:Riyadh_Traffic_at_night(107).jpg" target="_blank" rel="noopener">صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0</a>`;
+    </main>`;
     const lock = $('#lock');
     function show(k, dir) {
       i = Math.max(0, Math.min(BEATS.length - 1, k));
@@ -300,7 +319,6 @@
           <div id="tabbody"></div>
         </div>
       </section>
-      <a class="credit" href="https://commons.wikimedia.org/wiki/File:Riyadh_Traffic_at_night(107).jpg" target="_blank" rel="noopener">صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0</a>
     </div>`;
     function pick(id, scroll) {
       const d = tabs.find((x) => x.id === id) || tabs[0];
@@ -498,13 +516,13 @@
     function renderKpis() {
       const k = A.kpi;
       const avg = k.minutes.length ? Math.round(k.minutes.reduce((a, b) => a + b, 0) / k.minutes.length) : 0;
-      if (!k.minutes.length) { $('#kpis').innerHTML = `<span class="lead">النتيجة</span><span class="wait-r">تبان هنا أول ما تنحل أول حالة.</span><span class="note-a">تقديرات بافتراضات معلنة، والشبكة والمشتركين محاكاة. صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0.</span>`; return; }
+      if (!k.minutes.length) { $('#kpis').innerHTML = `<span class="lead">النتيجة</span><span class="wait-r">تبان هنا أول ما تنحل أول حالة.</span><span class="note-a">تقديرات بافتراضات معلنة، والشبكة والمشتركين محاكاة.</span>`; return; }
       const parts = [
         [k.calls, 'مكالمة شكوى ما صارت', 1], [k.kept, 'عميل باقي', 1], [k.revenue, 'ريال محمي سنوياً', 0],
         [avg, 'دقيقة من الرصد للحل', 0],
       ].filter((x) => x[0] > 0).map(([v, l, a]) => `<span class="r${a ? ' amber' : ''}"><b class="num">${ar(v)}</b>${l}</span>`).join(' ');
       $('#kpis').innerHTML = `<span class="lead">النتيجة</span> ${parts} `
-        + `<span class="note-a">تقديرات بافتراضات معلنة: ${ar(A.CALL_RATE * 100)}٪ من المتأثرين يتصلون عادة، و${ar(A.SAVE_RATE * 100)}٪ من المهددين بالترك يبقون بعد الحل، ومتوسط إيراد المشترك ${ar(S.avgArpu())} ريال شهرياً. الشبكة والمشتركين محاكاة. صورة الخلفية: Ahmed، Wikimedia Commons، CC BY 4.0.</span>`;
+        + `<span class="note-a">تقديرات بافتراضات معلنة: ${ar(A.CALL_RATE * 100)}٪ من المتأثرين يتصلون عادة، و${ar(A.SAVE_RATE * 100)}٪ من المهددين بالترك يبقون بعد الحل، ومتوسط إيراد المشترك ${ar(S.avgArpu())} ريال شهرياً. الشبكة والمشتركين محاكاة.</span>`;
     }
     function renderControls() {
       document.querySelectorAll('.ctl [data-k]').forEach((b) => {

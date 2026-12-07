@@ -1,6 +1,6 @@
 ---
 name: Qablak (قبلك)
-description: A lock screen at stage scale. A real Riyadh road at night is the wallpaper, every surface is notification material over it, and amber marks the agent acting before anyone asked.
+description: A lock screen at stage scale. The wallpaper is the network the agent watches (Riyadh's tower grid, faint over a glowing night), every surface is notification material over it, and amber marks the agent acting before anyone asked.
 colors:
   night: "#0b0d14"
   ink: "#15161b"
@@ -257,16 +257,16 @@ components:
 
 **Creative North Star: "The Lock Screen at Stage Scale"**
 
-The whole demo is a phone lock screen blown up for a projector hall. The ground is a real photograph of a Riyadh road at night (sodium amber, shop magenta, blue-black sky), fixed full-bleed and dimmed by a vertical scrim. Everything that carries information is notification material laid over that photo: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.
+The whole demo is a phone lock screen blown up for a projector hall. The ground is the network the agent watches, drawn in code: a vertical night gradient (#131a2c to #0b0d14 at 55% to #07080c) lit by one amber glow high on the right and one blue glow low on the left, and over it the same Riyadh tower hex grid as the war-room map in faint white lines, with the cells of النرجس and المركز المالي (Khaled's home and work) traced in amber. It needs no image and no attribution. Everything that carries information is notification material laid over that wall: pale frosted cards with a heavy backdrop blur, generous 1.6rem corners, ink text, an app-icon squircle at the leading edge. The clock is thin Alexandria at lock-screen size. Navigation is the lock screen's own: page dots and a bottom pill. The proof the product makes (a message reaches the customer before he complains) is staged as a notification dropping in.
 
-The war room (`#room`) keeps the same world rather than switching to a dashboard: the wallpaper blurs and darkens behind three frosted panels (hex map, agent feed, Khaled's phone), and the results line sits directly on the photo in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.
+The war room (`#room`) keeps the same world rather than switching to a dashboard: the network wall stays sharp and only drops to 80% behind three frosted panels (hex map, agent feed, Khaled's phone), so the map panel reads as a lit close-up of the grid behind it, and the results line sits directly on the wall in white. Arabic RTL throughout; Latin appears only in incident refs, machine identifiers in data tables, system names, times inside the phone's status bar, and key caps.
 
 The how-it-works page (`#how`) is the same wall with the architecture laid out as four notification columns (operator data, the agent, authority limits, actions) joined by thin connectors, then a tabbed sample of the records the agent reads. The data the agent read is also one key away in the war room, as an opaque sheet over the map. In both places a table proves a decision the same way: the one row it rests on is washed red and a «لقى» line under the table says what was found.
 
-Colour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the photo.
+Colour is semantic and sparse. Amber means the agent acted before anyone asked; red is the problem; green is resolved; ink is a decision or a person. Everything else is frost, ink greys, or the network wall.
 
 **Key Characteristics:**
-- Full-bleed night photo wallpaper as the only background; never a flat dark fill behind content.
+- The network as wallpaper: a quiet hex grid of Riyadh's towers over a glowing night gradient, the only background; never a flat dark fill or a stock image behind content.
 - One material: frosted notification glass (light on the story and the feed, dark for chrome on the wall).
 - Thin 300-weight clock numerals against 700-weight Alexandria statements.
 - Four-state semantic colour: amber / red / green / ink.
@@ -275,7 +275,7 @@ Colour is semantic and sparse. Amber means the agent acted before anyone asked; 
 
 ## Colors
 
-A blue-black night with pale frost on top and one warm signal colour; red and green appear only as states.
+A blue-black night (with one amber and one blue glow in the ground) under pale frost, and one warm signal colour; red and green appear only as states.
 
 ### Primary
 - **Sodium Amber** (amber): the agent acting on its own. The beat headline's emphasised word, the operator icon glyph, the "reached Khaled before he called" mark, the results lead, primary hover state, focus ring, text selection. It is a signal, not decoration.
@@ -286,12 +286,12 @@ A blue-black night with pale frost on top and one warm signal colour; red and gr
 - **Resolved Green** (green) on **Green Wash** (green-wash): resolved. Verify chip, done-case icon, sent confirmation, the healthy pin ring. The done-line text uses a deeper green (#12603a) for contrast on the wash.
 
 ### Neutral
-- **Riyadh Night** (night): page background under the photo, operator app-icon fill, theme colour; at 82% it is the agent card on `#how`.
+- **Riyadh Night** (night): the middle stop of the wall's night gradient, operator app-icon fill, theme colour; at 82% it is the agent card on `#how`.
 - **Ink** (ink): all text on frost, the decision chip and approval block, the ring on an open case, the down-tower hex fill; at 88% the "needs approval" authority card; the selected tab and the active data button.
 - **Ink 2 / Ink 3** (ink-2, ink-3): secondary text and meta lines on frost.
 - **Frost** (frost), **Frost Strong** (frost-strong): notification and panel glass; case cards.
 - **Dark Frost** (frost-dark): chrome sitting directly on the wallpaper (pills, timeline chips, source captions, the phone panel).
-- **On Wall** (on-wall, on-wall-2): white and 78% white text set directly on the photo.
+- **On Wall** (on-wall, on-wall-2): white and 78% white text set directly on the network wall.
 - **Hairline** (line): row dividers inside cards and tables.
 
 ### Named Rules
@@ -313,9 +313,9 @@ The root size scales with the stage: `html { font-size: clamp(13px, 1.06vw, 22px
 
 ### Hierarchy
 - **Clock** (300, min(16vh, 11rem), lh 1, -0.02em): the lock-screen time; compacts to min(11vh, 6.4rem) once beats carry more content. War-room time 2.6rem 300; phone clock 4.2em 300.
-- **Display** (700, 2.6rem, lh 1.35, balanced): the beat statement in white on the photo, with a soft text shadow; the key word in amber. 1.7rem on mobile.
-- **Display, page variant** (700, 2.4rem, lh 1.4, balanced): the `#how` statement on the photo, same treatment as the beat statement; 1.6rem on mobile.
-- **Section** (700, 1.6rem): a section heading set on the photo (the samples heading), with a soft text shadow.
+- **Display** (700, 2.6rem, lh 1.35, balanced): the beat statement in white on the wall, with a soft text shadow; the key word in amber. 1.7rem on mobile.
+- **Display, page variant** (700, 2.4rem, lh 1.4, balanced): the `#how` statement on the wall, same treatment as the beat statement; 1.6rem on mobile.
+- **Section** (700, 1.6rem): a section heading set on the wall (the samples heading), with a soft text shadow.
 - **Lede** (400, 1.35rem): the 78% white line under a page statement.
 - **Headline** (700, 1.2rem): panel titles; the data sheet title.
 - **Title** (700, 1.05rem, lh 1.35): case titles; bold first line of a notification.
@@ -343,7 +343,7 @@ The root size scales with the stage: `html { font-size: clamp(13px, 1.06vw, 22px
 
 ## Elevation & Depth
 
-Depth comes from glass over a photograph: backdrop blur plus saturation lifts every surface off the wall, with soft ambient shadows underneath. No hard or offset shadows anywhere.
+Depth comes from glass over the network wall: backdrop blur plus saturation lifts every surface off the wall, with soft ambient shadows underneath. No hard or offset shadows anywhere.
 
 ### Shadow Vocabulary
 - **Notification** (`0 .5rem 1.6rem rgba(0,0,0,.22)`): story notes.
@@ -353,12 +353,12 @@ Depth comes from glass over a photograph: backdrop blur plus saturation lifts ev
 - **Device** (`0 0 0 1.5px rgba(255,255,255,.16), 0 1.2rem 2.4rem rgba(0,0,0,.45)`): the phone body.
 - **Agent card** (`0 .5rem 1.6rem rgba(0,0,0,.3), inset 0 0 0 1.5px rgba(255,178,63,.55)`): the dark agent card on `#how`; the amber inset ring marks the agent itself.
 - **Table well** (`inset 0 0 0 1px` hairline): the scroll container around a data table.
-- **Text on photo** (`0 2px 18px rgba(0,0,0,.45)` on display; `0 1px 8–10px rgba(0,0,0,.4–.5)` on chips and results).
+- **Text on wall** (`0 2px 18px rgba(0,0,0,.45)` on display; `0 1px 8–10px rgba(0,0,0,.4–.5)` on chips and results).
 
 ### Named Rules
-**The Glass Over Photo Rule.** Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the wallpaper. If a surface does not sit on the photo, it does not need glass.
+**The Glass Over Network Rule.** Surfaces get depth from `backdrop-filter: blur(16–28px) saturate(1.5–1.6)` over the network wall; the glass softens the grid and glows behind it, the wall itself is never blurred. If a surface does not sit on the wall, it does not need glass.
 
-**The Opaque Evidence Rule.** The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the photo. Tables elsewhere sit in a 72% white well inside glass.
+**The Opaque Evidence Rule.** The data sheet is opaque near-white (#fafafc), not glass: records must read cleanly, and it sits inside a panel rather than on the wall. Tables elsewhere sit in a 72% white well inside glass.
 
 **The Stacked Notification Rule.** A resolved case collapses into a grouped stack: two fading cards peek out underneath (55% then 32% white), exactly as iOS groups notifications.
 
@@ -390,13 +390,13 @@ Amber pill with a check, "reached Khaled before he called", appended to the case
 Ink block, .95rem radius, white text with the approver in amber; buttons are white pills turning amber on hover, plus a ghost pill (1.5px currentColor inset). Field variant: 7% ink fill, ink buttons.
 
 ### Results line
-Sits on the photo in white with a soft text shadow: figures in 1.7rem 600 tabular, the leading figures in amber, a small 78% white assumptions note below.
+Sits on the wall in white with a soft text shadow: figures in 1.7rem 600 tabular, the leading figures in amber, a small 78% white assumptions note below.
 
 ### Pills and presenter controls
 Dark-frost pills (3.1rem, 2.7rem in the room); the primary is white and turns amber on hover; press scales to .97. Room controls carry key caps. **Presenter keys:** story: Left / Enter / Space / PageDown next, Right / PageUp back, Up unlocks into the room. Room: 1/2/3 (also ١/٢/٣) trigger cases, Space pauses time, R resets (and closes the data sheet), A approves, F marks service restored, D (also ي) toggles the data sheet for the open case, Esc closes it.
 
 ### Device (phone)
-Near-black body, 2.5rem radius, 9:19.2 aspect, inner screen showing the same wallpaper, status bar, thin clock and a notification list. It sleeps under a 62% black veil; on a message it wakes (veil fades in .35s) and the notification drops in. Falls back asleep after 16s (30s on the real phone).
+Near-black body, 2.5rem radius, 9:19.2 aspect, inner screen showing the same network wallpaper (the hex-grid SVG as a `--wp` data URL, scaled 150% and set low, over an amber glow and the night gradient, under a .45 / .1 / .45 scrim), status bar, thin clock and a notification list. It sleeps under a 62% black veil; on a message it wakes (veil fades in .35s) and the notification drops in. Falls back asleep after 16s (30s on the real phone).
 
 ### Hex map
 Legend swatches (.8rem, .2rem radius) use the ramp anchors: cool grey, amber, red, ink. Hex cells coloured by subscriber experience on a cool grey ramp (healthy), an amber ramp (stress), a red ramp (bad), solid ink (down), separated by white strokes; focused cells take an ink stroke. District labels in 700 ink with a white halo; the affected district turns red. **Khaled pin:** ink dot in a green ring with an ink name tag; when his service degrades, ring and tag turn red.
@@ -437,12 +437,12 @@ One curve: `cubic-bezier(.16, 1, .3, 1)`.
 - **Do** keep the clock 300 weight and statements 700 Alexandria; DM Mono only for refs.
 - **Do** size in rem off the clamped root so the stage scales as one piece.
 - **Do** animate arrivals as drops or wakes on the single ease-out curve, and remove them under reduced motion.
-- **Do** credit the wallpaper photo (CC BY 4.0) on every view that shows it.
+- **Do** keep the network ground quiet: hex lines at about 11% white, only Khaled's cells traced in amber, glows soft enough that glass and white text carry the contrast.
 - **Do** show evidence as a real-shaped record table with the deciding row washed red and a «لقى» line beneath it.
 
 ### Don't:
-- **Don't** build equal dark panels with KPI tiles; the war room is glass over the night photo.
-- **Don't** replace the photo with a flat or gradient background.
+- **Don't** build equal dark panels with KPI tiles; the war room is glass over the network wall.
+- **Don't** add photographs, stock imagery or anything that needs attribution to the ground, and don't flatten it to a plain fill; the wall is the network, generated in code.
 - **Don't** use hard or offset shadows; depth is blur and soft ambient shadow.
 - **Don't** use amber as text on light glass; use amber-deep on amber-wash.
 - **Don't** introduce a fifth state hue or a second display family.

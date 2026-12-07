@@ -38,4 +38,4 @@
 - **في الواقع:** الوكيل يقرأ من أنظمة المشغّل الموجودة: مجسات الشبكة، وأنظمة التشغيل والفوترة، ووظيفة تحليل البيانات في شبكة 5G (NWDAF). وينفّذ عبر واجهات التفعيل والبلاغات والرسائل.
 
 ## الملفات
-`site/index.html` · `site/style.css` · `site/img/` (صورة الخلفية، مصدرها في CREDITS.md) · `site/sim.js` (الشبكة) · `site/samples.js` (عيّنات البيانات) · `site/agent.js` (الوكيل) · `site/app.js` (الشاشات) · `site/bus.js` + `api/pulse.js` (الرسائل بين الأجهزة).
+`site/index.html` · `site/style.css` · `site/sim.js` (الشبكة) · `site/samples.js` (عيّنات البيانات) · `site/agent.js` (الوكيل) · `site/app.js` (الشاشات) · `site/bus.js` + `api/pulse.js` (الرسائل بين الأجهزة).

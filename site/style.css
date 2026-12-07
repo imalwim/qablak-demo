@@ -2,7 +2,7 @@
 @font-face { font-family: Alexandria; src: url(fonts/Alexandria-latin-300-800.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 @font-face { font-family: 'DM Mono'; src: url(fonts/DMMono-latin-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
-/* The world: a lock screen at stage scale. A real Riyadh road at night is the wallpaper;
+/* The world: a lock screen at stage scale. The Riyadh tower network, drawn faintly over a night gradient, is the wallpaper;
    every surface is notification material over it. Amber = the agent acting before anyone asked. */
 :root {
   --night: #0b0d14;
@@ -39,10 +39,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
 svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ---------- wallpaper ---------- */
-.wall { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--night); }
-.wall img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; transition: filter 1s var(--ease), transform 1.2s var(--ease); }
-.wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 8, 14, .66) 0%, rgba(6, 8, 14, .34) 40%, rgba(6, 8, 14, .62) 100%); }
-body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform: scale(1.02); }
+.wall { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(60% 55% at 62% 28%, rgba(255, 178, 63, .16), rgba(255, 178, 63, .04) 50%, transparent 75%), radial-gradient(55% 60% at 12% 95%, rgba(61, 91, 217, .2), transparent 70%), linear-gradient(180deg, #131a2c, #0b0d14 55%, #07080c); }
+.wall svg { position: absolute; inset: 4vh 0; height: 92vh; width: 100%; }
+.wall svg { display: block; transition: opacity 1s var(--ease); }
+.wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 8, 14, .25) 0%, rgba(6, 8, 14, 0) 40%, rgba(6, 8, 14, .3) 100%); }
+body.room .wall svg { opacity: .8; }
 #app { position: relative; z-index: 1; }
 
 /* ---------- notification material (shared) ---------- */
@@ -128,8 +129,6 @@ body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform
 .pill[disabled] { opacity: .35; cursor: default; }
 .hint-keys { font-size: .82rem; color: var(--on-wall-2); }
 .hint-keys kbd { font: inherit; font-weight: 600; padding: .05rem .4rem; border-radius: .35rem; border: 1px solid rgba(255, 255, 255, .35); }
-.credit { position: fixed; z-index: 5; bottom: .5rem; left: .8rem; max-width: 40vw; font-size: .66rem; color: rgba(255, 255, 255, .55); text-decoration: none; }
-.credit:hover { color: #fff; }
 
 /* ---------- war room ---------- */
 .room { height: 100vh; height: 100dvh; min-height: 40rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .9rem; padding: .9rem 1.2rem 1rem; color: var(--on-wall); }
@@ -243,7 +242,7 @@ body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform
 
 /* the phone lock screen (mock and real) */
 .phone { position: absolute; inset: 0; display: flex; flex-direction: column; color: #fff; font-size: 14px; }
-.phone .wp { position: absolute; inset: 0; background: url(img/riyadh-road-night.jpg) 50% 70% / cover no-repeat; }
+.phone .wp { position: absolute; inset: 0; background: var(--wp) 50% 58% / 150% auto no-repeat, radial-gradient(70% 45% at 60% 25%, rgba(255, 178, 63, .2), transparent 75%), linear-gradient(180deg, #131a2c, #0b0d14 55%, #07080c); }
 .phone .wp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 8, 14, .45), rgba(6, 8, 14, .1) 45%, rgba(6, 8, 14, .45)); }
 .phone .sleep { position: absolute; inset: 0; background: #000; opacity: .62; transition: opacity 1.1s var(--ease); pointer-events: none; z-index: 3; }
 .phone.awake .sleep { opacity: 0; transition-duration: .35s; }
@@ -269,7 +268,7 @@ body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform
 .solo { position: fixed; inset: 0; }
 .solo .phone { font-size: 17px; }
 .solo .phone .note { font-size: 13px; }
-.solo .phone .wp { background-position: 50% 62%; }
+.solo .phone .wp { background-position: 50% 62%, 0 0, 0 0; }
 
 /* bottom: results and presenter controls */
 .bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; }
@@ -346,7 +345,6 @@ body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform
 .how-law { display: flex; gap: .7rem; align-items: flex-start; justify-self: center; max-width: 60rem; margin: -.4rem 0 0; padding: .7rem 1.2rem; border-radius: 1rem; background: var(--frost-dark); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: .92rem; line-height: 1.75; color: var(--on-wall); }
 .how-law .i { font-size: 1.3rem; margin-top: .15rem; color: var(--amber); }
 .how-intro p { margin: .5rem 0 0; text-align: center; font-size: 1.35rem; color: var(--on-wall-2); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
-.how .credit { position: static; justify-self: center; max-width: none; }
 .samples { display: grid; gap: .8rem; max-width: 76rem; width: 100%; justify-self: center; }
 .samples-head h2 { margin: 0; font-size: 1.6rem; font-weight: 700; text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
 .samples-head p { margin: .3rem 0 0; font-size: .98rem; color: var(--on-wall-2); line-height: 1.7; }
@@ -401,7 +399,6 @@ body.room .wall img { filter: blur(3px) brightness(.72) saturate(1.1); transform
   .lock.compact .clock-block .big { font-size: 3.6rem; }
   .beat h1 { font-size: 1.7rem; }
   .reached { font-size: .82rem; }
-  .credit { position: static; display: block; text-align: center; max-width: none; padding: .4rem 0 1rem; }
   .note.group .rows div { grid-template-columns: 2.1rem minmax(0, 1fr); }
   .note.group .rows small { grid-column: 2; }
   .note.group .rows span { grid-column: 2; }
