@@ -42,10 +42,15 @@ try {
   await sleep(800);
   for (const s of sc.steps) {
     const c = tabs[s.tab];
+    // Background tabs get throttled timers (1 Hz): keep the tab under test in front.
+    if (s.tab !== globalThis.__front) { await c.send('Page.bringToFront'); globalThis.__front = s.tab; }
     if (s.wait) await sleep(s.wait);
     if (s.key) {
       await c.send('Page.bringToFront');
-      for (const type of ['keyDown', 'keyUp']) await c.send('Input.dispatchKeyEvent', { type, key: s.key, text: type === 'keyDown' ? s.key : undefined });
+      const VK = { ArrowDown: [40, 'ArrowDown'], ArrowUp: [38, 'ArrowUp'], ArrowLeft: [37, 'ArrowLeft'], ArrowRight: [39, 'ArrowRight'], Escape: [27, 'Escape'], Enter: [13, 'Enter'], ' ': [32, 'Space'], PageDown: [34, 'PageDown'], PageUp: [33, 'PageUp'], Tab: [9, 'Tab'] };
+      const v = VK[s.key];
+      const printable = s.key.length === 1;
+      for (const type of ['keyDown', 'keyUp']) await c.send('Input.dispatchKeyEvent', { type: type === 'keyDown' && !printable ? 'rawKeyDown' : type, key: s.key, code: v ? v[1] : undefined, windowsVirtualKeyCode: v ? v[0] : (printable ? s.key.toUpperCase().charCodeAt(0) : undefined), text: type === 'keyDown' && printable ? s.key : undefined });
     }
     if (s.eval) {
       const r = await c.send('Runtime.evaluate', { expression: s.eval, awaitPromise: true, returnByValue: true });

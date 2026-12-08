@@ -46,6 +46,9 @@
     c.end = S.state.minute;
     A.kpi.minutes.push(Math.max(1, c.end - c.start));
     changed();
+    // the next key that was pressed while this case ran gets its turn
+    const g = gen;
+    setTimeout(() => { if (g === gen) next(); }, 1500);
   }
 
   // The customer-facing message. Written by Claude when the site has an API key, otherwise the template.
@@ -220,7 +223,7 @@
   const pending = { speed: 0, zone: 0, outage: 0 };
   const busy = { speed: false, zone: false, outage: false };
   const noisy = new Map();
-  function run(kind, fn) { busy[kind] = true; fn().catch((e) => { if (e.message !== 'reset') console.error(e); }); }
+  function run(kind, fn) { busy[kind] = true; armed.delete(kind); fn().catch((e) => { if (e.message !== 'reset') console.error(e); }); }
 
   A.tick = function (m) {
     // Normal jitter: a cell dips for a moment and recovers. The agent notices and lets it go.
@@ -245,13 +248,30 @@
   };
 
   // Scenario triggers (presenter buttons): they only break the network; the agent has to find it.
-  A.trigger = function (k) {
+  // One case at a time: case 2 moves the clock to working hours and case 3 cuts Khaled's home towers, so a key
+  // pressed while another case is running waits its turn instead of changing the network under it.
+  const KIND = { 1: 'speed', 2: 'zone', 3: 'outage' };
+  const armed = new Set();   // broken, not yet detected
+  A.queue = [];
+  function fire(k) {
     const st = S.state;
-    if (k === 1 && !busy.speed) { if (st.minute > 9 * 60) st.minute = 7 * 60 + 55; st.khaledProfile = 0.08; }
-    if (k === 2 && !busy.zone) { if (st.minute < 9 * 60) st.minute = 9 * 60 + 5; zoneCells().forEach((id) => (S.CELLS[id].demand = 3.4)); }
-    if (k === 3 && !busy.outage) { if (st.minute < 19 * 60 + 30) st.minute = 19 * 60 + 40; outageCells().forEach((id) => (S.CELLS[id].fault = 0)); }
+    if (k === 1) { if (st.minute > 9 * 60) st.minute = 7 * 60 + 55; st.khaledProfile = 0.08; }
+    if (k === 2) { if (st.minute < 9 * 60) st.minute = 9 * 60 + 5; zoneCells().forEach((id) => (S.CELLS[id].demand = 3.4)); }
+    if (k === 3) { if (st.minute < 19 * 60 + 30) st.minute = 19 * 60 + 40; outageCells().forEach((id) => (S.CELLS[id].fault = 0)); }
+    armed.add(KIND[k]);
+  }
+  function next() {
+    if (A.active() || armed.size || !A.queue.length) return;
+    fire(A.queue.shift());
+    changed();
+  }
+  A.trigger = function (k) {
+    const kind = KIND[k];
+    if (!kind || busy[kind] || armed.has(kind) || A.queue.includes(k)) return;
+    if (A.active() || armed.size) A.queue.push(k); else fire(k);
     changed();
   };
+  A.waiting = (k) => armed.has(KIND[k]) || A.queue.includes(k);
   A.approve = function (caseId) { const c = A.cases.find((x) => x.id === caseId); if (c && c.approval && c.approval.resolve) c.approval.resolve(); };
   A.restore = function (caseId) { const c = A.cases.find((x) => x.id === caseId); if (c && c.fixed) c.fixed(); };
   // ---------------- the customer answers back ----------------
@@ -311,7 +331,7 @@
   A.zoneCells = zoneCells;
   A.outageCells = outageCells;
   A.reset = function () {
-    gen++; A.cases = []; A.ignored = 0; A.lastPhone = null; seq = 0;
+    gen++; A.cases = []; A.ignored = 0; A.lastPhone = null; seq = 0; A.queue = []; armed.clear();
     A.kpi = { calls: 0, kept: 0, revenue: 0, auto: 0, approved: 0, minutes: [] };
     Object.keys(busy).forEach((k) => { busy[k] = false; pending[k] = 0; });
     noisy.clear();

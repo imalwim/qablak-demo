@@ -552,8 +552,10 @@
       box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.x')) shut(); });
       document.addEventListener('keydown', esc1);
       document.body.appendChild(box);
+      box.querySelector('video').focus();
     });
     document.addEventListener('keydown', (e) => {
+      if (document.querySelector('.film')) return;   // the film has the keys while it is open
       if (['ArrowDown', 'ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
       if (['ArrowUp', 'ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
       if (e.key === 'Enter' && !e.target.closest('a,button')) { e.preventDefault(); toRoom(); }
@@ -1357,6 +1359,10 @@
         if (k === '1') b.disabled = A.busy.speed;
         if (k === '2') b.disabled = A.busy.zone;
         if (k === '3') b.disabled = A.busy.outage;
+        // pressed while another case runs: it waits its turn
+        const q = /^[123]$/.test(k) && A.queue.includes(+k);
+        b.classList.toggle('queued', q);
+        b.title = q ? 'بالدور: يبدأ أول ما تخلص الحالة الحالية' : '';
       });
       $('#pause').innerHTML = S.state.paused ? `${ic('play')}شغّل الوقت` : `${ic('pause')}أوقف الوقت`;
     }
