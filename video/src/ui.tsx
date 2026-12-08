@@ -73,9 +73,12 @@ const Status: React.FC<{ time: string; weak: boolean }> = ({ time, weak }) => (
     </span>
   </div>
 );
+// Flashlight and camera, filled like iOS draws them.
+const TORCH = 'M7.6 2.6h8.8c.6 0 1.1.5 1.1 1.1v2.2l-2.6 3.7v10.6c0 .9-.7 1.6-1.6 1.6h-2.6c-.9 0-1.6-.7-1.6-1.6V9.6L6.5 5.9V3.7c0-.6.5-1.1 1.1-1.1zM11.2 12.3v3.4h1.6v-3.4z';
+const CAM = 'M8.7 5.2h6.6l1.5 2.1H19c1.1 0 2 .9 2 2v8.9c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V9.3c0-1.1.9-2 2-2h2.2zM12 9.6a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2z';
 const Round: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ width: pt(50), height: pt(50), borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.3)', backdropFilter: 'blur(20px) saturate(160%)' }}>
-    <svg viewBox="0 0 24 24" style={{ width: '44%', height: '44%', fill: 'none', stroke: '#fff', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }}>{children}</svg>
+  <span style={{ width: pt(50), height: pt(50), borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.3)' }}>
+    <svg viewBox="0 0 24 24" style={{ width: '46%', height: '46%', fill: '#fff' }}>{children}</svg>
   </span>
 );
 
@@ -90,20 +93,22 @@ export const Phone: React.FC<{ clock: React.ReactNode; time: string; day?: strin
     {/* notifications arrive at the bottom of the lock screen, just above the two buttons */}
     <div style={{ position: 'absolute', insetInline: pt(8), bottom: pt(98) }}>{children}</div>
     <div style={{ position: 'absolute', insetInline: pt(46), bottom: pt(34), display: 'flex', justifyContent: 'space-between', direction: 'ltr' }}>
-      <Round><path d="M8 3.5h8v3.2l-2 3V20.5h-4V9.7l-2-3z" /><path d="M8 6.7h8M12 13v2" /></Round>
-      <Round><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v11H4z" /><circle cx={12} cy={13.5} r={3.3} /></Round>
+      <Round><path fillRule="evenodd" d={TORCH} /></Round>
+      <Round><path fillRule="evenodd" d={CAM} /><circle cx={12} cy={13.7} r={2.6} /></Round>
     </div>
     <div style={{ position: 'absolute', bottom: pt(8), left: '50%', translate: '-50% 0', width: pt(134), height: pt(5), borderRadius: 99, background: '#fff' }} />
   </div>
 );
 
-// A lock-screen notification: frosted platter, the operator's app icon, sender, «الآن», body.
+// A lock-screen notification from Messages (the operator texts by SMS): frosted platter, the Messages icon,
+// sender, «الآن», body. No backdrop blur: the wallpaper behind is a smooth gradient, and blur flickers in render.
+const BUBBLE = 'M12 4.4c-4.5 0-8.2 3-8.2 6.8 0 2.2 1.2 4.1 3.1 5.4-.2 1.1-.8 2.1-1.8 2.9 1.7.1 3.3-.5 4.5-1.6.8.2 1.6.3 2.4.3 4.5 0 8.2-3 8.2-6.9S16.5 4.4 12 4.4z';
 export const Note: React.FC<{ body: string; style?: React.CSSProperties }> = ({ body, style }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: `${pt(38)}px minmax(0,1fr)`, columnGap: pt(10), alignItems: 'start', padding: `${pt(13)}px ${pt(14)}px`, borderRadius: pt(23), background: 'rgba(255,255,255,.17)', backdropFilter: 'blur(30px) saturate(180%)', boxShadow: 'inset 0 0 0 .5px rgba(255,255,255,.12)', color: '#fff', fontSize: pt(15), lineHeight: 1.33, ...style }}>
-    <div style={{ gridRow: '1 / span 2', alignSelf: 'center', width: pt(38), height: pt(38), borderRadius: pt(8.6), background: 'linear-gradient(180deg,#2b2620,#0e0c0a)', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 .5px rgba(255,255,255,.16)' }}>
-      <span style={{ width: pt(13), height: pt(13), borderRadius: '50%', background: C.amber }} />
+  <div style={{ display: 'grid', gridTemplateColumns: `${pt(38)}px minmax(0,1fr)`, columnGap: pt(10), alignItems: 'start', padding: `${pt(13)}px ${pt(14)}px`, borderRadius: pt(23), background: 'rgba(255,255,255,.2)', boxShadow: 'inset 0 0 0 .5px rgba(255,255,255,.14)', color: '#fff', fontSize: pt(15), lineHeight: 1.33, fontFamily: IOS_FONT, ...style }}>
+    <div style={{ gridRow: '1 / span 2', alignSelf: 'center', width: pt(38), height: pt(38), borderRadius: pt(8.6), background: 'linear-gradient(180deg,#65f97f,#0cbd2c)', display: 'grid', placeItems: 'center' }}>
+      <svg viewBox="0 0 24 24" style={{ width: '70%', height: '70%' }}><path fill="#fff" d={BUBBLE} /></svg>
     </div>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><b style={{ fontWeight: 600 }}>سما للاتصالات</b><span style={{ fontSize: pt(13), color: 'rgba(255,255,255,.6)' }}>الآن</span></div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: pt(8) }}><b style={{ fontWeight: 600 }}>سما للاتصالات</b><span style={{ fontSize: pt(13), color: 'rgba(255,255,255,.6)' }}>الآن</span></div>
     <div>{body}</div>
   </div>
 );

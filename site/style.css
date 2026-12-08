@@ -382,9 +382,10 @@ body.room { overflow: hidden; }
 .phone .list > :first-child { margin-top: auto; }
 .phone .hint { text-align: center; font-size: calc(13 * var(--pt)); line-height: 1.5; color: rgba(255, 255, 255, .55); padding: 0 calc(28 * var(--pt)); margin: 0; }
 /* a lock-screen notification: frosted platter, app icon, sender, time, body */
-.phone .note { display: grid; grid-template-columns: calc(38 * var(--pt)) minmax(0, 1fr); column-gap: calc(10 * var(--pt)); align-items: start; padding: calc(13 * var(--pt)) calc(14 * var(--pt)); border-radius: calc(23 * var(--pt)); background: rgba(255, 255, 255, .17); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); color: #fff; }
-.phone .note .app { grid-row: 1 / span 2; align-self: center; width: calc(38 * var(--pt)); height: calc(38 * var(--pt)); border-radius: calc(8.6 * var(--pt)); display: grid; place-items: center; background: linear-gradient(180deg, #2b2620, #0e0c0a); color: var(--amber); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
-.phone .note .app svg { width: 56%; height: 56%; }
+.phone .note { display: grid; grid-template-columns: calc(38 * var(--pt)) minmax(0, 1fr); column-gap: calc(10 * var(--pt)); align-items: start; padding: calc(13 * var(--pt)) calc(14 * var(--pt)); border-radius: calc(23 * var(--pt)); background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14); color: #fff; }
+/* the operator texts by SMS, so on an iPhone it arrives from Messages */
+.phone .note .app { grid-row: 1 / span 2; align-self: center; width: calc(38 * var(--pt)); height: calc(38 * var(--pt)); border-radius: calc(8.6 * var(--pt)); display: grid; place-items: center; background: linear-gradient(180deg, #65f97f, #0cbd2c); }
+.phone .note .app svg { width: 70%; height: 70%; }
 .phone .note .meta { display: flex; justify-content: space-between; align-items: baseline; gap: calc(8 * var(--pt)); line-height: 1.33; }
 .phone .note .meta b { font-weight: 600; }
 .phone .note .meta span { flex: none; font-size: calc(13 * var(--pt)); color: rgba(255, 255, 255, .6); }
@@ -402,8 +403,8 @@ body.room { overflow: hidden; }
 .phone .edge { flex: none; height: calc(10 * var(--pt)); margin: calc(-14 * var(--pt)) calc(14 * var(--pt)) 0; border-radius: 0 0 calc(18 * var(--pt)) calc(18 * var(--pt)); background: rgba(255, 255, 255, .1); }
 .phone .more { text-align: center; font-size: calc(13 * var(--pt)); color: rgba(255, 255, 255, .6); }
 .phone .quick { flex: none; display: flex; justify-content: space-between; direction: ltr; padding: 0 calc(46 * var(--pt)); }
-.phone .quick span { width: calc(50 * var(--pt)); height: calc(50 * var(--pt)); border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #fff; }
-.phone .quick svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.phone .quick span { width: calc(50 * var(--pt)); height: calc(50 * var(--pt)); border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .3); color: #fff; }
+.phone .quick svg { width: 46%; height: 46%; fill: currentColor; }
 .phone .home-ind { flex: none; height: calc(34 * var(--pt)); display: grid; place-items: center; }
 .phone .home-ind::before { content: ''; width: calc(134 * var(--pt)); height: calc(5 * var(--pt)); border-radius: 99px; background: #fff; }
 /* the real phone (#phone): it is already a phone, so no island and no second status bar */

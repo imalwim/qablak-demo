@@ -50,8 +50,8 @@
   const BATTERY = '<svg class="bt" viewBox="0 0 28 13" aria-hidden="true"><rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".38"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor"/><path d="M26 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1s-.6-1.8-1.4-2.1z" fill="currentColor" fill-opacity=".4"/></svg>';
   const statusRight = (weak) => `<span class="r">${SIGNAL(weak)}<span class="g">5G</span>${BATTERY}</span>`;
   // flashlight on the left, camera on the right, as on every iPhone
-  const QUICK = `<div class="quick" aria-hidden="true"><span>${ic('torch')}</span><span>${ic('cam')}</span></div>`;
-  const OPICON = `<span class="app op">${ic('signal')}</span>`;
+  const QUICK = '<div class="quick" aria-hidden="true"><span><svg class="f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.6 2.6h8.8c.6 0 1.1.5 1.1 1.1v2.2l-2.6 3.7v10.6c0 .9-.7 1.6-1.6 1.6h-2.6c-.9 0-1.6-.7-1.6-1.6V9.6L6.5 5.9V3.7c0-.6.5-1.1 1.1-1.1zM11.2 12.3v3.4h1.6v-3.4z"/></svg></span><span><svg class="f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.7 5.2h6.6l1.5 2.1H19c1.1 0 2 .9 2 2v8.9c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V9.3c0-1.1.9-2 2-2h2.2zM12 9.6a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2z"/><circle cx="12" cy="13.7" r="2.6"/></svg></span></div>';
+  const OPICON = '<span class="app msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 4.4c-4.5 0-8.2 3-8.2 6.8 0 2.2 1.2 4.1 3.1 5.4-.2 1.1-.8 2.1-1.8 2.9 1.7.1 3.3-.5 4.5-1.6.8.2 1.6.3 2.4.3 4.5 0 8.2-3 8.2-6.9S16.5 4.4 12 4.4z"/></svg></span>';
 
   function note({ icon, app: appName, time, title, body, cls, actions }) {
     return `<div class="note ${cls || ''}">${icon}<div class="meta"><b>${esc(appName)}</b><span>${esc(time || 'الآن')}</span></div>
