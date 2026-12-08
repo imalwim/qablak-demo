@@ -693,7 +693,7 @@ body.how-page { overflow: auto; }
 .mv-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 1.4rem; border-radius: var(--r-3); border: 1px solid var(--line); background: var(--surface); min-height: 7.5rem; }
 .mv-facts div { display: grid; align-content: start; gap: .15rem; padding: 1.1rem 1.2rem; border-inline-start: 1px solid var(--line); }
 .mv-facts div:first-child { border-inline-start: 0; }
-.mv-facts b { font-size: clamp(2rem, 2.8vw, 2.8rem); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--amber-text); }
+.mv-facts b { font-size: clamp(2.4rem, 3.6vw, 3.8rem); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--amber-text); }
 .mv-facts .u { font-size: 1rem; font-weight: 600; color: var(--text); }
 .mv-facts .s { font-size: .82rem; line-height: 1.6; color: var(--text-3); }
 .mv-kind { margin: .3rem 0 0; font-size: 1rem !important; color: var(--text) !important; font-weight: 600; }

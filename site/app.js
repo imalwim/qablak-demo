@@ -753,9 +753,8 @@
       <div class="how-body">
         <section class="how-intro mv-def" aria-labelledby="h-def">
           <h1 id="h-def">نموذج قبلك</h1>
-          <p>نموذج تعلّم آلة يقرأ قراءات المشغّل ويحدد ليش نزلت تجربة المشترك. هو اللي يحدد السبب، والوكيل ينفّذ بحدود الصلاحية.</p>
+          <p>يعرف ليش نزلت تجربة المشترك، والوكيل يصلحها.</p>
           <div class="mv-facts" id="facts" aria-live="polite"></div>
-          <p class="mv-kind" id="kind"></p>
         </section>
 
         <section class="mv-steps-wrap" aria-labelledby="h-steps">
@@ -764,7 +763,7 @@
         </section>
 
         <section class="mv-live" id="live" aria-labelledby="h-live">
-          <div class="samples-head"><h2 id="h-live">غيّر قراءات المشترك، وشوف قرار النموذج</h2><p>سرعة المشترك نزلت ثلاث نوافذ متتالية. النموذج يقرأ ما عند المشغّل ويحدد السبب، وحدود الصلاحية تختار مين ينفّذ.</p></div>
+          <div class="samples-head"><h2 id="h-live">جرّبه بنفسك</h2><p>حرّك أي قراءة، وشوف القرار يتغيّر.</p></div>
           <div class="mv-grid">
             <section class="mv-inputs" aria-label="قراءات المشترك">
               <div class="mv-card">
@@ -964,20 +963,19 @@
       $('#mv-id').textContent = K.id;
       const systems = Object.keys(M.sources).filter((k) => k !== 'ctx').length;
       $('#facts').innerHTML = [
-        [ar(K.trees), 'شجرة قرار', K.kind],
-        [ar(K.features), 'قراءة', `من ${ar(systems)} أنظمة عند المشغّل`],
-        [ar(K.classes), 'أسباب', 'يفرّق بينها ويعطي ثقته في كل واحد'],
-        [ar(K.trainRows / 1000), 'ألف حالة', `تدرّب عليها في ${ar(K.trainSeconds)} ثانية على جهاز عادي`],
+        [ar(K.trees), 'شجرة قرار'],
+        [ar(K.features), 'قراءة من الشبكة'],
+        [ar(K.classes), 'أسباب يفرّق بينها'],
+        [ar(K.trainRows / 1000), 'ألف حالة تدرّب عليها'],
         [ar(K.msPerDecision, decs(K.msPerDecision)), 'ملّي ثانية', 'للقرار الواحد، داخل بيئة المشغّل'],
-      ].map(([n, u, s]) => `<div><b class="num">${n}</b><span class="u">${u}</span><span class="s">${esc(s)}</span></div>`).join('');
-      $('#kind').textContent = `${K.kindShort}. ${K.llm}.`;
-      const learned = '<span class="tag auto">متعلَّم من البيانات</span>', rule = '<span class="tag rule">قواعد يحطها المشغّل</span>';
+      ].map(([n, u, sub]) => `<div><b class="num">${n}</b><span class="u">${u}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}</div>`).join('');
+      const learned = '<span class="tag auto">يتعلّم من البيانات</span>', rule = '<span class="tag rule">قاعدة من المشغّل</span>';
       $('#steps').innerHTML = [
-        ['يقرأ', `${ar(K.features)} قراءة: جلسات المشترك، عدادات البرج، ملف الباقة، إنذارات الشبكة.`, learned],
-        ['يوزن', `${ar(K.trees)} شجرة. كل شجرة تسأل أسئلة عن القراءات، وتزيد أو تنقص درجة كل سبب.`, learned],
-        ['يحسب', `الدرجات تتحوّل إلى احتمال لكل سبب من ${K.classes === 6 ? 'الستة' : ar(K.classes)}.`, learned],
-        ['يتأكد', `بوابة الثقة: قرار خلل من المشغّل ثقته دون ${ar(Math.round(M.tau * 100))}٪ ما يتنفّذ، ويروح لشخص.`, rule],
-        ['يتصرف', 'حدود الصلاحية تحدد مين ينفّذ: الوكيل لحاله، أو مدير الشبكة، أو موظف.', rule],
+        ['يقرأ', `${ar(K.features)} قراءة من ${ar(systems)} أنظمة.`, learned],
+        ['يوزن', `${ar(K.trees)} شجرة تقيّم كل سبب.`, learned],
+        ['يحسب', 'نسبة ثقة لكل سبب.', learned],
+        ['يتأكد', `ثقته دون ${ar(Math.round(M.tau * 100))}٪؟ يروح لشخص.`, rule],
+        ['يتصرف', 'الوكيل، أو مدير الشبكة، أو موظف.', rule],
       ].map(([t, d, g], k) => `<li class="${k < 3 ? 'learned' : 'rule'}">${g}<b><span class="n num">${ar(k + 1)}</span>${t}</b><p>${d}</p></li>`).join('');
       $('#gate').textContent = `أي قرار خلل من المشغّل ثقته أقل من ${ar(Math.round(M.tau * 100))}٪ ما يتنفّذ، ويروح لمراجعة بشرية.`;
 
