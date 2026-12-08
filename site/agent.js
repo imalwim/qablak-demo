@@ -10,11 +10,15 @@
   const ar = (n, d = 0) => Number(n).toLocaleString('ar-SA', { maximumFractionDigits: d, minimumFractionDigits: d });
   const clock = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; const h12 = h % 12 || 12; return ar(h12) + ':' + ar(mm).padStart(2, '٠') + (h < 12 ? ' ص' : ' م'); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The model writes its reading descriptions with Latin digits; the UI shows Arabic ones.
+  const arText = (t) => String(t).replace(/\d+(?:\.\d+)?/g, (m) => ar(+m, (m.split('.')[1] || '').length));
+  // Confidence as people read it: never «١٠٠٪» for a model.
+  const conf = (p) => (p >= 0.995 ? 'أكثر من ٩٩٪' : ar(Math.round(p * 100)) + '٪');
   const STEP = 1250;
 
   const listeners = [];
   const A = {
-    OP, CALL_RATE, SAVE_RATE, ar, clock,
+    OP, CALL_RATE, SAVE_RATE, ar, clock, arText, conf,
     cases: [], ignored: 0, watching: false,
     kpi: { calls: 0, kept: 0, revenue: 0, auto: 0, approved: 0, minutes: [] },
     onChange(fn) { listeners.push(fn); },
@@ -69,6 +73,24 @@
     return body;
   }
 
+  // ---------------- نموذج قبلك in the room ----------------
+  // The trained model (see #model) reads this case's readings and gives its own verdict, with the readings that
+  // carried it. null when the model hasn't loaded: the step is then left out, as before.
+  function verdictFor(kind, overrides) {
+    try {
+      const D = window.QABLAK_MODEL_DATA;
+      if (!window.QModel || !D || !D.room || !D.room[kind]) return null;
+      return window.QModel.explain(Object.assign({}, D.room[kind], overrides || {}));
+    } catch (e) { return null; }
+  }
+  async function modelStep(c, kind, overrides, lead) {
+    const v = verdictFor(kind, overrides);
+    if (!v) return;
+    const top = v.supports.slice(0, 3).map((r) => arText(r.text)).join('، ');
+    await step(c, 'تحليل', `نموذج قبلك: ${v.cause}، بثقة ${conf(v.decision.confidence)}. أقوى القراءات: ${top}.${lead ? ' ' + lead : ''}`, { model: kind, ms: 1400 });
+  }
+  const simHour = () => Math.floor(S.state.minute / 60);
+
   // ---------------- scenario 1: one customer's speed collapses ----------------
   async function caseSpeed() {
     const i = S.KHALED, cell = S.servingCell(i, S.state.minute), cellObj = S.CELLS[cell];
@@ -80,16 +102,8 @@
     await step(c, 'تحليل', `البرج ${cellObj.code} في ${cellObj.district} يخدم ${ar(peers)} مشترك الحين، ومتوسط سرعتهم ${ar(Math.round(S.throughput(cell, S.state.minute)))} ميجا. البرج سليم.`);
     await step(c, 'تحليل', 'نفس الجهاز ونفس الشريحة، وما فيه عطل في منطقته.');
     await step(c, 'تحليل', 'تجدّدت باقته أمس ١١:٥٠ م، لكن ملف الجودة في الشبكة بقي على حد الباقة المنتهية (٨ ميجا). هذا هو السبب.', { strong: true });
-    // The trained decision model (see #model) reads the same signals and gives its own verdict. Only if it loaded.
-    let verdict = null;
-    try {
-      if (window.QModel && window.QABLAK_MODEL_DATA) {
-        const k = window.QABLAK_MODEL_DATA.khaled;
-        verdict = window.QModel.decide(Object.assign({}, k, { thr_now: now, thr_base: usual, thr_ratio: Math.min(1, now / usual) }));
-      }
-    } catch (e) { verdict = null; }
-    if (verdict) await step(c, 'تحليل', `النموذج: ${verdict.cause}، بثقة ${ar(Math.floor(verdict.confidence * 100))}٪.`, { ms: 1000 });
     await step(c, 'تحليل', 'فحصت كل اللي جددوا أمس بين ١١ م و١ ص: ١٧٣ مشترك ثاني عندهم نفس الخلل، وما أحد منهم اشتكى للحين.', { strong: true });
+    await modelStep(c, 'speed', { thr_now: now, thr_base: usual, thr_ratio: Math.min(1, now / usual) });
     c.brief = { cause: 'ملف الجودة بقي على حد الباقة المنتهية (٨ ميجا) بعد التجديد', action: 'إعادة تطبيق ملف الباقة الصحيح، على دفعتين', comp: '٥ جيجا' };
     await step(c, 'قرار', 'إعادة تطبيق ملف الباقة الصحيح على ١٧٤ مشترك على دفعتين، وتعويض ٥ جيجا لكل واحد. الإجراء قليل الخطورة وينعكس، والتعويض تحت حد ١٠ جيجا وتحت السقف الشهري لكل مشترك: ينفّذه الوكيل بنفسه.', { auto: true });
     A.kpi.auto++;
@@ -133,6 +147,7 @@
         ['السلي', 7, 31, 31 * arpu * 12],
       ],
     });
+    await modelStep(c, 'zone', { hour: simHour() }, 'على قراءات مشترك من المتأثرين في المنطقة.');
     c.status = 'await';
     c.approval = {
       who: 'مدير تشغيل الشبكة',
@@ -176,6 +191,7 @@
     await step(c, 'رصد', `٣ أبراج في النرجس وقفت عن نقل البيانات فجأة الساعة ${startAt}.`);
     await step(c, 'تحليل', 'الكهرباء في الموقع سليمة، ورابط الألياف اللي يغذي الموقع مقطوع. السبب المرجّح: قطع أثناء حفريات.', { strong: true });
     await step(c, 'تحليل', `المتأثرين الحين: ${ar(affected)} مشترك.`);
+    await modelStep(c, 'outage', { hour: simHour() });
     await step(c, 'قرار', 'فتح بلاغ أولوية قصوى، وإبلاغ المتأثرين بالموعد المتوقع. إجراءات بدون خطورة: ينفّذها الوكيل بنفسه.', { auto: true });
     A.kpi.auto++;
     await step(c, 'تنفيذ', `بلاغ ${c.ref} لمركز التشغيل مع الموقع والسبب. الفريق الميداني بالطريق، والرجوع المتوقع ${eta}.`);
@@ -291,6 +307,7 @@
   };
   A.busy = busy;
   A.active = () => A.cases.some((c) => c.status !== 'done');
+  A.verdictFor = verdictFor;
   A.zoneCells = zoneCells;
   A.outageCells = outageCells;
   A.reset = function () {

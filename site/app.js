@@ -321,7 +321,7 @@
             <a href="#room" data-case="zone"><span class="k">${ic('users')}</span><b>الشبكة ضعيفة في مكان الدوام</b><span class="tag ask">يطلب موافقة</span><p>زحمة المركز المالي وقت الدوام. يحسب المهددين بالانتقال لمنافس، ويطلب موافقة مدير الشبكة.</p></a>
             <a href="#room" data-case="outage"><span class="k">${ic('cut')}</span><b>انقطاع في حي</b><span class="tag auto">ينفّذ بنفسه</span><p>قطع ألياف في النرجس. يفتح بلاغ واحد بدل ثلاث إنذارات، ويبلّغ المتأثرين بالسبب والموعد.</p></a>
           </div>
-          <div class="final"><a class="btn primary lg" href="#room">افتح غرفة العمليات ${ic('left')}</a><a class="btn ghost lg" href="#how">${ic('table')}كيف يشتغل</a></div>
+          <div class="final"><a class="btn primary lg" href="#room">افتح غرفة العمليات ${ic('left')}</a><a class="btn ghost lg" href="#how">${ic('table')}كيف يشتغل</a><a class="btn ghost lg" href="#model">${ic('chart')}نموذج قبلك</a></div>
           <p class="src">في الغرفة: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> كل زر يخرّب شي في الشبكة بس، والوكيل لازم يلقاه بنفسه.</p>
         </section>
       </div>
@@ -611,7 +611,7 @@
         <div class="who"><b>كيف يشتغل قبلك</b>ظهر النموذج · مشغّل افتراضي · بيانات محاكاة</div>
         <div class="grow"></div>
         <a class="navlink" href="#">${ic('right')}القصة</a>
-        <a class="navlink" href="#model">${ic('chart')}دقة النموذج</a>
+        <a class="navlink" href="#model">${ic('chart')}نموذج قبلك</a>
         <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
       </header>
       <div class="how-body">
@@ -636,12 +636,13 @@
             <p>يقرأ كل مشترك وكل برج كل دقيقة، ويقارن كل واحد بنفسه وبجيرانه.</p>
             <ol class="loop">
               <li><span class="ph-chip ph-رصد">رصد</span>تجربة أحد نزلت عن طبيعته</li>
-              <li><span class="ph-chip ph-تحليل">تحليل</span>يربط المصادر ويلقى السبب، ومين غيره متأثر</li>
+              <li><span class="ph-chip ph-تحليل">تحليل</span>نموذج قبلك يربط المصادر ويحدد السبب، ومين غيره متأثر</li>
               <li><span class="ph-chip ph-قرار">قرار</span>يختار الإجراء ويقيس خطورته</li>
               <li><span class="ph-chip ph-تنفيذ">تنفيذ</span>ينفّذ ويبلّغ العميل</li>
               <li><span class="ph-chip ph-تحقق">تحقق</span>يتأكد إن التجربة رجعت</li>
             </ol>
           </div>
+          <a class="how-model" href="#model" id="how-model"><span>السبب يحدده نموذج قبلك.</span> <b>شوف كيف يقرر ←</b></a>
         </div>
         <div class="link" aria-hidden="true">${ic('left')}</div>
         <div class="col">
@@ -686,6 +687,11 @@
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) pick(b.dataset.tab); });
     document.querySelector('.src-list').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) pick(b.dataset.tab, true); });
     pick(tabs[0].id);
+    // The model's size comes from the model itself, so the line waits for it (it loads lazily, ~750 KB).
+    loadModel().then((QM) => {
+      const k = QM.card;
+      $('#how-model span').textContent = `السبب يحدده نموذج قبلك: ${ar(k.trees)} شجرة قرار تدرّبت على ${ar(k.trainRows / 1000)} ألف حالة.`;
+    }).catch(() => {});
   }
 
   // ---------------- the decision model (#model) ----------------
@@ -705,7 +711,7 @@
   const pct = (x) => { const v = x * 100; const d = v >= 10 ? 1 : 2; let t = v.toFixed(d).replace(/\.?0+$/, ''); const k = (t.split('.')[1] || '').length; return ar(+t, k) + '٪'; };
 
   function modelView() {
-    document.title = 'قبلك | دقة النموذج';
+    document.title = 'قبلك | نموذج قبلك';
     document.body.classList.add('how-page', 'model-page');
     const GROUPS = [
       ['جلسات المشترك', 'xDR', [
@@ -728,60 +734,111 @@
       ]],
     ];
     const decs = (step) => (String(step).split('.')[1] || '').length;
+    const arText = A.arText, conf = A.conf;
+    // up to three decimals, no trailing zeros: 12.1 → ١٢٫١ ، 0.229 → ٠٫٢٢٩
+    const num = (v) => { const t = String(+(+v).toFixed(3)); return ar(+t, (t.split('.')[1] || '').length); };
+    const share = (s) => ar(Math.round(s * 100)) + '٪';
+    // probability bars and the verdict: one decimal, but never «١٠٠٪» for a model
+    const confPct = (p) => (p >= 0.995 ? 'أكثر من ٩٩٪' : pct(p));
+    const ROUND_MARK = 20;       // the sentence under «القرار يتراكم» quotes the confidence after this many rounds
     app.innerHTML = `<div class="how model">
       <header class="formhead">
         ${MARK}
-        <div class="who"><b>دقة النموذج</b>محرّك القرار · يشتغل في المتصفح · بيانات محاكاة</div>
+        <div class="who"><b>نموذج قبلك</b><span><span class="mono" id="mv-id" dir="ltr"></span> · نموذج أولي · بيانات محاكاة</span></div>
         <div class="grow"></div>
         <a class="navlink" href="#">${ic('right')}القصة</a>
         <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
         <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
       </header>
       <div class="how-body">
-        <section class="how-intro">
-          <h1>غيّر قراءات المشترك، وشوف قرار النموذج</h1>
-          <p>سرعة المشترك نزلت ثلاث نوافذ متتالية. النموذج يقرأ ما عند المشغّل، يحدد السبب، ويختار الإجراء حسب حدود الصلاحية.</p>
+        <section class="how-intro mv-def" aria-labelledby="h-def">
+          <h1 id="h-def">نموذج قبلك</h1>
+          <p>نموذج تعلّم آلة يقرأ قراءات المشغّل ويحدد ليش نزلت تجربة المشترك. هو اللي يحدد السبب، والوكيل ينفّذ بحدود الصلاحية.</p>
+          <div class="mv-facts" id="facts" aria-live="polite"></div>
+          <p class="mv-kind" id="kind"></p>
         </section>
-        <div class="mv-grid">
-          <section class="mv-inputs" aria-label="قراءات المشترك">
-            <div class="mv-card">
-              <h2>حالات جاهزة من بيانات الاختبار</h2>
-              <div class="mv-presets" id="presets" role="group" aria-label="حالات جاهزة"><span class="mv-wait">يحمّل النموذج…</span></div>
+
+        <section class="mv-steps-wrap" aria-labelledby="h-steps">
+          <div class="samples-head"><h2 id="h-steps">كيف يقرر</h2></div>
+          <ol class="mv-steps" id="steps"></ol>
+        </section>
+
+        <section class="mv-live" id="live" aria-labelledby="h-live">
+          <div class="samples-head"><h2 id="h-live">غيّر قراءات المشترك، وشوف قرار النموذج</h2><p>سرعة المشترك نزلت ثلاث نوافذ متتالية. النموذج يقرأ ما عند المشغّل ويحدد السبب، وحدود الصلاحية تختار مين ينفّذ.</p></div>
+          <div class="mv-grid">
+            <section class="mv-inputs" aria-label="قراءات المشترك">
+              <div class="mv-card">
+                <h2>حالات جاهزة</h2>
+                <div class="mv-presets" id="presets" role="group" aria-label="حالات جاهزة"><span class="mv-wait">يحمّل النموذج…</span></div>
+              </div>
+              <div class="mv-card mv-controls" id="controls">
+                ${GROUPS.map(([g, sys, rows]) => `<fieldset><legend>${g} <span class="mono">${sys}</span></legend>
+                  ${rows.map(([id, label, mn, mx, st]) => `<label class="mv-range"><span class="mv-l">${label}</span><output id="v_${id}" class="num"></output>
+                    <input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" data-d="${decs(st)}"></label>`).join('')}
+                </fieldset>`).join('')}
+                <fieldset><legend>إنذارات الشبكة وحالة القراءة <span class="mono">OSS</span></legend>
+                  <label class="mv-chk"><input type="checkbox" id="alarm_cell"><span>إنذار على البرج</span></label>
+                  <label class="mv-chk"><input type="checkbox" id="miss"><span>قراءة ملف الباقة ما وصلت</span></label>
+                </fieldset>
+              </div>
+            </section>
+            <section class="mv-out" aria-label="قرار النموذج">
+              <div class="mv-card mv-decision" aria-live="polite">
+                <h2>قرار نموذج قبلك</h2>
+                <div class="mv-cause" id="cause">…</div>
+                <div class="mv-auth"><span class="tag" id="auth"></span><span id="action"></span></div>
+                <p class="mv-truth" id="truth"></p>
+                <div class="mv-bars" id="bars"></div>
+                <p class="mv-gate">${ic('shield')}<span id="gate"></span></p>
+              </div>
+              <div class="mv-card mv-why">
+                <h2>ليش هذا القرار</h2>
+                <div class="mv-reasons" id="why-for"></div>
+                <div id="why-against-wrap" hidden><h3>قراءات كانت ضد هذا السبب</h3><div class="mv-reasons against" id="why-against"></div></div>
+                <p class="mv-src" id="why-src"></p>
+                <p class="mv-foot">المساهمات محسوبة من مسار القراءات داخل أشجار النموذج نفسها، ومجموعها يساوي درجة السبب.</p>
+              </div>
+            </section>
+          </div>
+          <div class="mv-deep">
+            <div class="mv-card mv-rounds">
+              <h2>القرار يتراكم</h2>
+              <div id="rounds-svg"></div>
+              <p class="mv-say" id="rounds-say"></p>
             </div>
-            <div class="mv-card mv-controls" id="controls">
-              ${GROUPS.map(([g, sys, rows]) => `<fieldset><legend>${g} <span class="mono">${sys}</span></legend>
-                ${rows.map(([id, label, mn, mx, st]) => `<label class="mv-range"><span class="mv-l">${label}</span><output id="v_${id}" class="num"></output>
-                  <input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" data-d="${decs(st)}"></label>`).join('')}
-              </fieldset>`).join('')}
-              <fieldset><legend>إنذارات الشبكة وحالة القراءة <span class="mono">OSS</span></legend>
-                <label class="mv-chk"><input type="checkbox" id="alarm_cell"><span>إنذار على البرج</span></label>
-                <label class="mv-chk"><input type="checkbox" id="miss"><span>قراءة ملف الباقة ما وصلت</span></label>
-              </fieldset>
+            <div class="mv-card mv-tree">
+              <div class="mv-tree-head"><h2 id="tree-h">شجرة من النموذج</h2>
+                <div class="mv-pager"><button type="button" class="mv-step" id="t-prev">${ic('right')}السابقة</button><span class="num" id="t-of"></span><button type="button" class="mv-step" id="t-next">التالية${ic('left')}</button></div>
+              </div>
+              <ol class="mv-qs" id="tree"></ol>
+              <p class="mv-adds" id="tree-adds"></p>
             </div>
-          </section>
-          <section class="mv-out" aria-label="قرار النموذج">
-            <div class="mv-card mv-decision" aria-live="polite">
-              <h2>قرار النموذج</h2>
-              <div class="mv-cause" id="cause">…</div>
-              <div class="mv-auth"><span class="tag" id="auth"></span><span id="action"></span></div>
-              <p class="mv-truth" id="truth"></p>
-              <div class="mv-bars" id="bars"></div>
-              <p class="mv-gate">${ic('shield')}<span>أي قرار خلل من المشغّل ثقته أقل من ${ar(90)}٪ ما يتنفّذ، ويروح لمراجعة بشرية.</span></p>
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
         <div class="mv-mini" id="mini" aria-hidden="true"><b id="mini-c"></b><span class="num" id="mini-p"></span><span class="tag" id="mini-a"></span></div>
+
+        <section class="mv-train" aria-labelledby="h-train">
+          <div class="samples-head"><h2 id="h-train">وش تدرّب عليه</h2></div>
+          <div class="mv-card"><ul class="mv-list" id="train"></ul></div>
+        </section>
+
         <section class="mv-acc" aria-labelledby="h-acc">
           <div class="samples-head"><h2 id="h-acc">الدقة على حالات ما شافها النموذج</h2><p class="mv-limit" id="limit"></p></div>
           <div class="mv-tables">
             <div class="mv-card"><h3>نفس توزيع التدريب</h3><div id="t-test"></div></div>
             <div class="mv-card"><h3>على بيانات أصعب ومختلفة عن التدريب</h3><div id="t-shift"></div></div>
+            <div class="mv-card wide"><h3>لكل سبب</h3><div id="t-cause"></div></div>
           </div>
+        </section>
+
+        <section class="mv-limits" aria-labelledby="h-lim">
+          <div class="samples-head"><h2 id="h-lim">حدود النموذج الأولي</h2></div>
+          <div class="mv-card"><ul class="mv-list" id="limits"></ul></div>
         </section>
       </div>
     </div>`;
 
-    let M, D, R = {}, base = {}, miss = false, truth = null;
+    let M, D, R = {}, base = {}, miss = false, truth = null, round = 1;
     const inputs = Array.from(document.querySelectorAll('#controls input[type=range]'));
     function paint() {
       inputs.forEach((i) => {
@@ -793,9 +850,14 @@
       $('#miss').checked = miss;
       $('#controls').classList.toggle('missing', miss);
     }
-    let lastCause = '';
+    // Bars are built once and then only their length changes, so they glide with the slider; everything else is redrawn still.
+    function bars(host, n, cls) {
+      if (host.children.length !== n) host.innerHTML = Array.from({ length: n }, () => `<div class="${cls}"><span></span><div><i></i></div><b class="num"></b></div>`).join('');
+      return Array.from(host.children);
+    }
+    let lastCause = '', x = null;
     function decide() {
-      const x = Object.assign({}, base, R);
+      x = Object.assign({}, base, R);
       x.thr_now = (x.thr_base || 20) * x.thr_ratio;
       x.peers_ratio = x.cell_thr_ratio;
       if (miss) x.applied_ambr_mbps = null;
@@ -810,10 +872,58 @@
       $('#action').textContent = r.action;
       $('#truth').textContent = truth ? 'السبب الحقيقي المزروع في هذي الحالة: ' + truth : 'قراءات معدّلة يدوياً.';
       const top = Math.max(...r.probabilities.map((p) => p.p));
-      $('#mini-c').textContent = r.cause; $('#mini-p').textContent = pct(r.confidence); $('#mini-a').textContent = r.authority; $('#mini-a').className = a.className;
-      $('#bars').innerHTML = r.probabilities.map((p) => `<div class="mv-bar${p.p === top ? ' top' : ''}"><span>${esc(p.cause)}</span><div><i style="transform:scaleX(${p.p.toFixed(4)})"></i></div><b class="num">${pct(p.p)}</b></div>`).join('');
+      $('#mini-c').textContent = r.cause; $('#mini-p').textContent = confPct(r.confidence); $('#mini-a').textContent = r.authority; $('#mini-a').className = a.className;
+      bars($('#bars'), r.probabilities.length, 'mv-bar').forEach((el, k) => {
+        const p = r.probabilities[k];
+        el.classList.toggle('top', p.p === top);
+        el.children[0].textContent = p.cause;
+        el.querySelector('i').style.transform = `scaleX(${p.p.toFixed(4)})`;
+        el.children[2].textContent = confPct(p.p);
+      });
+      why(); accumulate(); tree();
       return r;
     }
+    function why() {
+      const e = M.explain(x);
+      const row = (el, it) => {
+        el.children[0].innerHTML = `${esc(arText(it.text))}<small class="src-tag">${esc(it.sourceName)}</small>`;
+        el.querySelector('i').style.transform = `scaleX(${it.share.toFixed(4)})`;
+        el.children[2].textContent = share(it.share);
+      };
+      const sup = e.supports.slice(0, 5), ag = e.against.slice(0, 3);
+      bars($('#why-for'), sup.length, 'mv-reason').forEach((el, k) => row(el, sup[k]));
+      $('#why-against-wrap').hidden = !ag.length;
+      bars($('#why-against'), ag.length, 'mv-reason').forEach((el, k) => row(el, ag[k]));
+      const src = e.bySource.filter((s) => s.share >= 0.05).map((s) => `${esc(s.name)} ${share(s.share)}`).join('، ');
+      $('#why-src').innerHTML = `<b>أكثر ما اعتمد عليه:</b> ${src}`;
+    }
+    function accumulate() {
+      const rr = M.rounds(x), c = rr.confidence, n = c.length, w = 320, h = 120, pad = 6;
+      const X = (i) => (w - pad - (i / (n - 1)) * (w - 2 * pad)).toFixed(1);   // right to left, like the page reads
+      const Y = (p) => (h - pad - p * (h - 2 * pad)).toFixed(1);
+      const gate = Y(M.tau);
+      $('#rounds-svg').innerHTML = `<svg class="mv-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="ثقة النموذج في «${esc(rr.cause)}» بعد كل جولة، من ${ar(1)} إلى ${ar(n)}">
+        <line class="axis" x1="${pad}" x2="${w - pad}" y1="${Y(0)}" y2="${Y(0)}"/><line class="axis" x1="${pad}" x2="${w - pad}" y1="${Y(1)}" y2="${Y(1)}"/>
+        <line class="gate" x1="${pad}" x2="${w - pad}" y1="${gate}" y2="${gate}"/>
+        <polyline points="${c.map((p, i) => X(i) + ',' + Y(p)).join(' ')}"/>
+        <circle r="3" cx="${X(n - 1)}" cy="${Y(c[n - 1])}"/></svg>
+        <div class="mv-line-labels"><span>جولة ${ar(1)}</span><span class="g">بوابة الثقة ${ar(Math.round(M.tau * 100))}٪</span><span>جولة ${ar(n)}</span></div>`;
+      const at = Math.min(ROUND_MARK, n);
+      $('#rounds-say').innerHTML = `ثقته في «${esc(rr.cause)}»: بعد أول جولة ${conf(c[0])}. بعد ${ar(at)} جولة ${conf(c[at - 1])}. بعد ${ar(n)} جولة ${conf(c[n - 1])}.<small>كل جولة ${ar(M.card.trees / M.card.rounds)} أشجار، وحدة لكل سبب. القرار مجموعها كلها، مو قاعدة وحدة مكتوبة.</small>`;
+    }
+    function tree() {
+      const t = M.trace(x, round);
+      $('#tree-h').textContent = `شجرة من ${ar(M.card.trees)}`;
+      $('#t-of').textContent = `جولة ${ar(t.round)} من ${ar(t.of)}`;
+      $('#t-prev').disabled = t.round <= 1;
+      $('#t-next').disabled = t.round >= t.of;
+      $('#tree').innerHTML = t.steps.map((s) => `<li><span class="q">هل ${esc(s.label)} أقل من أو يساوي <b class="num">${num(s.threshold)}</b>؟</span><span class="a ${s.answer === 'ناقصة' ? 'gap' : ''}">${s.answer}<small class="num">${s.value == null ? 'القراءة ما وصلت' : num(s.value)}</small></span></li>`).join('');
+      const sign = t.adds >= 0 ? '+' : '−';
+      $('#tree-adds').innerHTML = `هذي الشجرة تضيف <b class="num" dir="ltr">${sign}${ar(Math.abs(t.adds), 2)}</b> لدرجة «${esc(t.cause)}»`;
+    }
+    $('#t-prev').addEventListener('click', () => { if (M && round > 1) { round--; tree(); } });
+    $('#t-next').addEventListener('click', () => { if (M && round < M.card.rounds) { round++; tree(); } });
+
     function load(readings, t, btn) {
       base = Object.assign({}, readings);
       R = {};
@@ -822,6 +932,7 @@
       miss = base.applied_ambr_mbps == null;
       if (miss) R.applied_ambr_mbps = base.plan_mbps;
       truth = t;
+      round = 1;
       document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       paint(); decide();
     }
@@ -839,15 +950,46 @@
     function table(rows) {
       return `<div class="dt-scroll"><table class="data-table mv-table"><thead><tr><th>الطريقة</th><th class="num">أعطال التُقطت</th><th class="num">إنذار كاذب</th><th class="num">تعويض خاطئ</th></tr></thead><tbody>${rows.map(([n, s]) => `<tr class="${/قبلك/.test(n) ? 'hit' : ''}"><td>${esc(n)}</td><td class="num">${pct(s['أعطال_التُقطت_تلقائياً'])}</td><td class="num">${pct(s['الإنذار_الكاذب'])}</td><td class="num">${pct(s['التعويض_الخاطئ'])}</td></tr>`).join('')}</tbody></table></div>`;
     }
+    function causeTable(rows) {
+      return `<div class="dt-scroll"><table class="data-table mv-table"><thead><tr><th>السبب</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">عدد الحالات</th></tr></thead><tbody>${rows.map((c) => `<tr><td>${esc(c['السبب'])}</td><td class="num">${pct(c.precision)}</td><td class="num">${pct(c.recall)}</td><td class="num">${ar(c['عدد_الحالات'])}</td></tr>`).join('')}</tbody></table></div>`;
+    }
 
     // On a phone the verdict sits below the sliders: a small bar at the bottom keeps it in sight while you drag.
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => $('#mini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top > 0)).observe($('.mv-decision'));
+    const fromRoom = sessionStorage.getItem('qablak-model-case');
+    sessionStorage.removeItem('qablak-model-case');
     loadModel().then((QM) => {
       M = QM; D = window.QABLAK_MODEL_DATA;
+      const K = M.card, sm = D.summary;
+      $('#mv-id').textContent = K.id;
+      const systems = Object.keys(M.sources).filter((k) => k !== 'ctx').length;
+      $('#facts').innerHTML = [
+        [ar(K.trees), 'شجرة قرار', K.kind],
+        [ar(K.features), 'قراءة', `من ${ar(systems)} أنظمة عند المشغّل`],
+        [ar(K.classes), 'أسباب', 'يفرّق بينها ويعطي ثقته في كل واحد'],
+        [ar(K.trainRows / 1000), 'ألف حالة', `تدرّب عليها في ${ar(K.trainSeconds)} ثانية على جهاز عادي`],
+        [ar(K.msPerDecision, decs(K.msPerDecision)), 'ملّي ثانية', 'للقرار الواحد، داخل بيئة المشغّل'],
+      ].map(([n, u, s]) => `<div><b class="num">${n}</b><span class="u">${u}</span><span class="s">${esc(s)}</span></div>`).join('');
+      $('#kind').textContent = `${K.kindShort}. ${K.llm}.`;
+      const learned = '<span class="tag auto">متعلَّم من البيانات</span>', rule = '<span class="tag rule">قواعد يحطها المشغّل</span>';
+      $('#steps').innerHTML = [
+        ['يقرأ', `${ar(K.features)} قراءة: جلسات المشترك، عدادات البرج، ملف الباقة، إنذارات الشبكة.`, learned],
+        ['يوزن', `${ar(K.trees)} شجرة. كل شجرة تسأل أسئلة عن القراءات، وتزيد أو تنقص درجة كل سبب.`, learned],
+        ['يحسب', `الدرجات تتحوّل إلى احتمال لكل سبب من ${K.classes === 6 ? 'الستة' : ar(K.classes)}.`, learned],
+        ['يتأكد', `بوابة الثقة: قرار خلل من المشغّل ثقته دون ${ar(Math.round(M.tau * 100))}٪ ما يتنفّذ، ويروح لشخص.`, rule],
+        ['يتصرف', 'حدود الصلاحية تحدد مين ينفّذ: الوكيل لحاله، أو مدير الشبكة، أو موظف.', rule],
+      ].map(([t, d, g], k) => `<li class="${k < 3 ? 'learned' : 'rule'}">${g}<b><span class="n num">${ar(k + 1)}</span>${t}</b><p>${d}</p></li>`).join('');
+      $('#gate').textContent = `أي قرار خلل من المشغّل ثقته أقل من ${ar(Math.round(M.tau * 100))}٪ ما يتنفّذ، ويروح لمراجعة بشرية.`;
+
       const pres = $('#presets');
       pres.innerHTML = '';
       const add = (label, readings, t, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mv-chip' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', () => load(readings, t, b)); pres.appendChild(b); return b; };
-      const kb = add('حالة خالد', D.khaled, 'خلل ملف الباقة (حالة خالد في غرفة العمليات)', 'kh');
+      const ROOM = 'في غرفة العمليات';
+      const room = {
+        speed: add('حالة خالد', D.khaled, `خلل ملف الباقة (حالة خالد ${ROOM})`, 'kh'),
+        zone: D.room && D.room.zone ? add('حالة المركز المالي', D.room.zone, `ازدحام (حالة المركز المالي ${ROOM})`, 'kh') : null,
+        outage: D.room && D.room.outage ? add('حالة النرجس', D.room.outage, `انقطاع (حالة النرجس ${ROOM})`, 'kh') : null,
+      };
       const seen = {};
       D.cases.forEach((c) => {
         if (seen[c.truth] || c.readings.applied_ambr_mbps == null) return;
@@ -855,11 +997,34 @@
         seen[c.truth] = 1;
         add(c.truth, c.readings, c.truth);
       });
-      load(D.khaled, 'خلل ملف الباقة (حالة خالد في غرفة العمليات)', kb);
-      const sm = D.summary;
+      const start = fromRoom && room[fromRoom] ? fromRoom : 'speed';
+      room[start].click();
+      // Arriving from the room: land on the live verdict. After load, or the reload's scroll restoration undoes it.
+      if (fromRoom && room[fromRoom]) {
+        const land = () => requestAnimationFrame(() => $('#live').scrollIntoView({ block: 'start' }));
+        if (document.readyState === 'complete') land(); else window.addEventListener('load', land, { once: true });
+      }
+
+      // what it learned from: shares come from the test set's cause counts (same mix as training)
+      const mix = sm.perCause.slice().sort((a, b) => b['عدد_الحالات'] - a['عدد_الحالات']).map((c) => `${esc(c['السبب'])} ${share(c['عدد_الحالات'] / sm.test)}`).join('، ');
+      $('#train').innerHTML = [
+        `${ar(K.trainRows / 1000)} ألف حالة محاكاة بنفس شكل سجلات المشغّل. كل حالة مشترك سرعته نزلت ثلاث نوافذ متتالية.`,
+        `توزيع الأسباب: ${mix}.`,
+        'فيها عيوب البيانات الحقيقية عن قصد: قراءة ملف باقة ناقصة أو قديمة، عداد باقة متأخر، انقطاع بدون إنذار، وبرج مشغول لكنه سليم.',
+      ].map((t) => `<li>${t}</li>`).join('');
+
       $('#t-test').innerHTML = table(sm.test_rows);
       $('#t-shift').innerHTML = table(sm.shift_rows);
+      $('#t-cause').innerHTML = causeTable(sm.perCause);
       $('#limit').innerHTML = `<b>${esc(sm.note)}</b> <span>تدريب على ${ar(sm.train / 1000)} ألف حالة، واختبار على ${ar(sm.test / 1000)} ألف حالة ما شافها النموذج.</span>`;
+
+      const ours = (rows) => (rows.find(([n]) => /قبلك/.test(n)) || [0, {}])[1]['التعويض_الخاطئ'];
+      $('#limits').innerHTML = [
+        'البيانات محاكاة، والأرقام سقف أعلى. الدقة الحقيقية تنقاس على بيانات المشغّل في مرحلة «القراءة فقط».',
+        `على بيانات تختلف عن التدريب، التعويض الخاطئ يرتفع من ${pct(ours(sm.test_rows))} إلى ${pct(ours(sm.shift_rows))}. لذلك يبدأ بنوع إجراء واحد وبسقف تعويض.`,
+        'غرفة العمليات عرض مكتوب لثلاث حالات. النموذج يشتغل فعلياً على قراءات كل حالة ويعرض قراره، وهنا تقدر تغيّر القراءات بنفسك.',
+        'النقل لمشغّل حقيقي يحتاج إعادة تدريب على بياناته. الخوارزمية والواجهة نفسها.',
+      ].map((t) => `<li>${t}</li>`).join('');
     }).catch(() => { $('#presets').innerHTML = '<span class="mv-wait">ما قدر يحمّل النموذج. حدّث الصفحة.</span>'; });
   }
 
@@ -898,7 +1063,7 @@
         <div class="who"><b>غرفة عمليات سما للاتصالات</b>مشغّل افتراضي · بيانات محاكاة</div>
         <button class="navlink" id="back">${ic('right')}القصة</button>
         <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
-        <a class="navlink" href="#model">${ic('chart')}دقة النموذج</a>
+        <a class="navlink" href="#model">${ic('chart')}نموذج قبلك</a>
         <div class="grow"></div>
         <div class="watch">
           <span class="chip live"><span class="dot"></span>يراقب ${ar(S.N)} مشترك و${ar(S.CELLS.length)} برج</span>
@@ -994,7 +1159,8 @@
       if (st.spark) extra += spark();
       if (st.brief) extra += `<dl class="brief">${st.brief.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
       if (st.table) extra += `<table class="rank"><tr><th>المنطقة</th><th>إنذارات</th><th>مهددين</th><th>ريال/سنة</th></tr>${st.table.map((r, k) => `<tr class="${k === 0 ? 'first' : ''}"><td>${ar(k + 1)}. ${r[0]}</td><td class="num">${ar(r[1])}</td><td class="num">${ar(r[2])}</td><td class="num ${k === 0 ? 'r' : ''}">${ar(r[3])}</td></tr>`).join('')}</table>`;
-      const tag = st.tag ? `<span class="tag">${st.tag}</span>` : st.auto ? '<span class="tag auto">ينفّذ بنفسه</span>' : st.approval ? '<span class="tag ask">يحتاج موافقة</span>' : '';
+      if (st.model) extra += `<a class="model-link" href="#model" data-model="${st.model}">شوف كيف قرّر ${ic('left')}</a>`;
+      const tag = st.model ? '<span class="tag auto">نموذج قبلك</span>' : st.tag ? `<span class="tag">${st.tag}</span>` : st.auto ? '<span class="tag auto">ينفّذ بنفسه</span>' : st.approval ? '<span class="tag ask">يحتاج موافقة</span>' : '';
       return `<li class="${isNew && !reduced ? 'new' : ''}"><span class="ph-chip ph-${st.phase}">${st.phase}</span><div class="${st.strong ? 'strong' : ''}">${esc(st.text)}${tag}${extra}</div></li>`;
     }
     function renderFeed() {
@@ -1028,6 +1194,9 @@
       if (live) { const last = live.querySelector('.approve') || live.querySelector('.steps li:last-child'); if (last) last.scrollIntoView({ block: 'end' }); }
     }
     $('#feed').addEventListener('click', (e) => {
+      // «شوف كيف قرّر»: #model opens on this case's readings. The router matches the hash exactly, so the case rides in sessionStorage.
+      const ml = e.target.closest('[data-model]');
+      if (ml) { e.stopPropagation(); sessionStorage.setItem('qablak-model-case', ml.dataset.model); return; }
       const db = e.target.closest('[data-data]');
       if (db) { e.stopPropagation(); toggleSheet(db.dataset.data); return; }
       const a = e.target.closest('[data-approve]');
