@@ -3,7 +3,7 @@ import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { C, D } from '../theme';
 import { enter, lerp, move } from '../anim';
-import { Logo, Paper, Phone } from '../ui';
+import { IOS_CLOCK, Logo, Paper, Phone } from '../ui';
 import { Cam, KH, RiyadhMap, toScreen } from '../map';
 import { BigClock } from './S1Clock';
 import { PHONE } from './S2Silence';
@@ -41,7 +41,7 @@ export const S3Data: React.FC = () => {
     <Paper>
       <RiyadhMap cam={cam} roads={lerp(f, 2, 60, 0.02, 1)} towers={lerp(f, 8, 70, 0, 1)} khaledRed={1} peers={0} />
       {/* the phone falls away as the camera leaves it */}
-      <Phone time="08:02" signal={C.red} clock={<BigClock />} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '0 0', opacity: 1 - out, scale: PHONE.scale * (1 - out * 0.25) }} />
+      <Phone time="08:02" signal={C.red} clock={<BigClock style={IOS_CLOCK} />} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '0 0', opacity: 1 - out, scale: PHONE.scale * (1 - out * 0.25) }} />
       {SOURCES.map((s, i) => <SourceChip key={s.k} k={s.k} x={k[0] + s.dx} y={k[1] + s.dy} style={enter(f, 68 + i * 3, D.normal)} />)}
       <Corner min="١٢" style={enter(f, 90, D.normal)} logoStyle={enter(f, 96, D.normal)} />
     </Paper>

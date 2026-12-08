@@ -3,11 +3,11 @@ import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { C, D, ar } from '../theme';
 import { enter, grow, lerp, move } from '../anim';
-import { Paper, Phone, Words } from '../ui';
+import { IOS_CLOCK, Paper, Phone, PHONE_CLOCK_Y, PHONE_CLOCK_SIZE, Words } from '../ui';
 import { BigClock, CLOCK_POS } from './S1Clock';
 
-export const PHONE = { x: 1150, y: 64, scale: 0.9 }; // top-left of the phone (430×900 at scale 1)
-const PHONE_CLOCK = { x: PHONE.x + 215 * PHONE.scale, y: PHONE.y + 190 * PHONE.scale, size: 120 * PHONE.scale };
+export const PHONE = { x: 1150, y: 50, scale: 0.9 }; // top-left of the phone (430×932 at scale 1)
+const PHONE_CLOCK = { x: PHONE.x + 215 * PHONE.scale, y: PHONE.y + PHONE_CLOCK_Y * PHONE.scale, size: PHONE_CLOCK_SIZE * PHONE.scale };
 
 export const Speed: React.FC<{ v: number; red: number; style?: React.CSSProperties }> = ({ v, red, style }) => (
   <div style={{ position: 'absolute', ...style }}>
@@ -31,11 +31,11 @@ export const S2Silence: React.FC = () => {
   const red = lerp(f, 46, 56, 0, 1);
   return (
     <Paper>
-      <Phone time="08:02" signal={C.red} clock={<span style={{ opacity: f >= 30 ? 1 : 0 }}><BigClock /></span>} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '0 0', ...grow(f, 4, D.slow), scale: PHONE.scale * grow(f, 4, D.slow).scale }}>
-        <div style={{ textAlign: 'center', color: C.phoneInk2, fontSize: 22, marginTop: 30, opacity: lerp(f, 40, 54, 0, 1) }}>ما فيه إشعارات</div>
+      <Phone time="08:02" signal={C.red} clock={<span style={{ opacity: lerp(f, 20, 30, 0, 1) }}><BigClock style={IOS_CLOCK} /></span>} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '0 0', ...grow(f, 4, D.slow), scale: PHONE.scale * grow(f, 4, D.slow).scale }}>
+        <div style={{ textAlign: 'center', color: 'rgba(255,255,255,.55)', fontSize: 15, opacity: lerp(f, 40, 54, 0, 1) }}>ما فيه إشعارات</div>
       </Phone>
       {f < 30 && (
-        <div style={{ position: 'absolute', left: cx, top: cy, translate: '-50% -50%', fontSize: size, color: t > 0.6 ? C.phoneInk : C.ink }}>
+        <div style={{ position: 'absolute', left: cx, top: cy, translate: '-50% -50%', fontSize: size, color: t > 0.6 ? C.phoneInk : C.ink, opacity: 1 - lerp(f, 22, 30, 0, 1) }}>
           <BigClock />
         </div>
       )}

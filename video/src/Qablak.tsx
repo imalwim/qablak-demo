@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill, Series } from 'remotion';
 import { SCENES } from './theme';
 import { loadFonts } from './fonts';
-import { Captions } from './Captions';
+import { Captions, Voice } from './Captions';
 import { Grain } from './ui';
 import { S1Clock } from './scenes/S1Clock';
 import { S2Silence } from './scenes/S2Silence';
@@ -27,6 +27,7 @@ export const Qablak: React.FC = () => (
         <Series.Sequence key={name} name={name} durationInFrames={SCENES[i]}><Comp /></Series.Sequence>
       ))}
     </Series>
+    <Voice />
     <Captions />
     <Grain />
   </AbsoluteFill>

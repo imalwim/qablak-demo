@@ -22,7 +22,7 @@ export const S1Clock: React.FC = () => {
   const dot = lerp(f, 70, 110, 0, 1);
   return (
     <Paper>
-      <Audio src={staticFile('sfx/time-clock.wav')} volume={0.35} />
+      <Audio src={staticFile('sfx/time-clock.wav')} volume={0.2} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center', ...enter(f, 18, D.fast) }}>
         <span style={{ width: 34, height: 34, borderRadius: '50%', background: dot < 0.5 ? C.amber : C.red, opacity: 1, boxShadow: `0 0 0 ${10 * dot}px rgba(200,53,42,${0.12 * dot})`, filter: `saturate(${1 - Math.abs(dot - 0.5)})` }} />
       </div>

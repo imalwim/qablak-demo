@@ -45,12 +45,16 @@
     hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v6M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5c0 4-2.5 6.5-6 6.5-2.6 0-4-1.4-5.4-3.6L4 13.8a1.5 1.5 0 0 1 2.5-1.6L8 14"/>',
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-  const statusRight = (weak) => `<span class="r"><span>5G</span><span class="bars${weak ? ' weak' : ''}"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span>`;
-  const QUICK = `<div class="quick" aria-hidden="true"><span>${ic('cam')}</span><span>${ic('torch')}</span></div>`;
+  // iOS status bar, right side: signal bars, 5G, battery (drawn in iOS points).
+  const SIGNAL = (weak) => `<svg viewBox="0 0 18 12" aria-hidden="true">${[[0, 8, 4], [4.8, 5.5, 6.5], [9.6, 3, 9], [14.4, .5, 11.5]].map(([x, y, h], i) => `<rect x="${x}" y="${y}" width="3.2" height="${h}" rx="1" fill="currentColor"${weak && i ? ' opacity=".3"' : ''}/>`).join('')}</svg>`;
+  const BATTERY = '<svg class="bt" viewBox="0 0 28 13" aria-hidden="true"><rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".38"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor"/><path d="M26 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1s-.6-1.8-1.4-2.1z" fill="currentColor" fill-opacity=".4"/></svg>';
+  const statusRight = (weak) => `<span class="r">${SIGNAL(weak)}<span class="g">5G</span>${BATTERY}</span>`;
+  // flashlight on the left, camera on the right, as on every iPhone
+  const QUICK = `<div class="quick" aria-hidden="true"><span>${ic('torch')}</span><span>${ic('cam')}</span></div>`;
   const OPICON = `<span class="app op">${ic('signal')}</span>`;
 
   function note({ icon, app: appName, time, title, body, cls, actions }) {
-    return `<div class="note ${cls || ''}">${icon}<div class="meta"><b>${esc(appName)}</b><span>${esc(time || 'الحين')}</span></div>
+    return `<div class="note ${cls || ''}">${icon}<div class="meta"><b>${esc(appName)}</b><span>${esc(time || 'الآن')}</span></div>
       <div class="txt">${title ? `<b>${esc(title)}</b>` : ''}${esc(body)}</div>${actions || ''}</div>`;
   }
   const hm = (m) => { const h = Math.floor(m / 60) % 12 || 12; return ar(h) + ':' + ar(m % 60).padStart(2, '٠'); };
@@ -63,8 +67,8 @@
   function Phone(root, { solo, onReply }) {
     const notes = [];
     root.innerHTML = `<div class="phone">
-      <div class="wp"></div>
-      <div class="bar"><span class="num" data-t></span>${statusRight(false)}</div>
+      <span class="island"></span>
+      <div class="bar"><span class="t" data-t></span>${statusRight(false)}</div>
       <div class="who"><div class="d">${solo ? 'جوالك الحين جوال خالد' : esc(S.state.day)}</div><div class="t num" data-big></div></div>
       <div class="list" aria-live="polite"></div>
       ${QUICK}
@@ -76,7 +80,7 @@
     function time() {
       const d = new Date();
       const m = solo ? d.getHours() * 60 + d.getMinutes() : S.state.minute;
-      $('[data-t]', root).textContent = solo ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+      $('[data-t]', root).textContent = (Math.floor(m / 60) % 12 || 12) + ':' + String(m % 60).padStart(2, '0');   // iOS: 8:09, no leading zero
       $('[data-big]', root).textContent = hm(m);
     }
     time();
@@ -109,8 +113,8 @@
     }
     return {
       push(msg) {
-        notes.unshift({ title: msg.title, body: msg.body, actions: msg.actions, caseId: msg.caseId, when: 'الحين' });
-        notes.forEach((n, i) => { if (i) n.when = 'قبل شوي'; });
+        notes.unshift({ title: msg.title, body: msg.body, actions: msg.actions, caseId: msg.caseId, when: 'الآن' });
+        notes.forEach((n, i) => { if (i) n.when = 'قبل قليل'; });
         wake(); draw(true);
         if (solo && navigator.vibrate) navigator.vibrate([60, 40, 60]);
       },
@@ -327,8 +331,10 @@
       </div>
       <div class="stage" id="stage" data-s="-1">
         ${city}
-        <div class="handset" aria-hidden="true"><span class="island"></span><div class="scr"><div class="sbar"><span>8:09</span>${statusRight(false)}</div><div class="clock num">٨:٠٩</div><div class="day">${esc(S.state.day)}</div>
-          <div class="msg"><div class="meta"><b><span class="op"><span class="dot"></span></span>سما للاتصالات</b><span>الحين</span></div>هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div>${QUICK}<div class="home-line"></div></div></div>
+        <div class="handset" aria-hidden="true"><div class="scr"><div class="phone awake"><span class="island"></span>
+          <div class="bar"><span class="t">8:09</span>${statusRight(false)}</div><div class="who"><div class="d">${esc(S.state.day)}</div><div class="t num">٨:٠٩</div></div>
+          <div class="list"><div class="note">${OPICON}<div class="meta"><b>سما للاتصالات</b><span>الآن</span></div><div class="txt">هلا خالد، لاحظنا إن سرعة الإنترنت عندك نزلت من الصباح بسبب خلل عندنا بعد تجديد باقتك. صلّحناه وأضفنا لك ٥ جيجا هدية، وما تحتاج تسوي شي.</div></div></div>
+          ${QUICK}<div class="home-ind"></div></div></div></div>
         <div class="tip" id="tip"></div>
         <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" dir="ltr">© OpenStreetMap</a>
         <div class="stage-cap"><span class="live"><span class="dot"></span><span id="cap">الشبكة مباشرة · ${ar(S.CELLS.length)} برج</span></span>
@@ -1083,7 +1089,7 @@
         </section>
         <section class="panel side" aria-labelledby="h-phone">
           <div class="ph"><h2 id="h-phone">نسخة العميل</h2><small>جوال خالد</small></div>
-          <div class="device"><div class="screen" id="mock"></div><span class="island"></span></div>
+          <div class="device"><div class="screen" id="mock"></div></div>
           <div class="qr"><div class="code" id="qr"></div><p><b>امسح وصِر خالد</b>رسائل الوكيل توصل جوالك مباشرة، وتقدر ترد.</p></div>
         </section>
       </div>

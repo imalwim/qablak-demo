@@ -41,41 +41,70 @@ export const Logo: React.FC<{ size: number; dotOpacity?: number; style?: React.C
   </div>
 );
 
-// Signal bars + 5G, as on the site's lock screen.
-const Status: React.FC<{ time: string; dot: string }> = ({ time, dot }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '26px 38px 0', direction: 'ltr', color: C.phoneInk, fontSize: 21, fontWeight: 600 }}>
-    <span>{time}</span>
-    <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-      <span style={{ width: 13, height: 13, borderRadius: '50%', background: dot }} />
-      <span>5G</span>
-      <span style={{ display: 'flex', gap: 3, alignItems: 'flex-end' }}>{[7, 10, 13, 16].map((h, i) => <i key={i} style={{ width: 4, height: h, borderRadius: 1, background: i < 1 ? C.phoneInk : 'rgba(242,242,240,.3)' }} />)}</span>
-      <span style={{ width: 30, height: 14, borderRadius: 4, border: '1.5px solid rgba(242,242,240,.6)', padding: 1.5 }}><i style={{ display: 'block', width: '70%', height: '100%', borderRadius: 2, background: C.phoneInk }} /></span>
+// Khaled's iPhone, drawn to iOS's own measurements (393 × 852 pt) like the site's lock screen, and framed like
+// iPhone Mirroring: only the screen, its corner radius, a hairline edge and a soft warm shadow. 430 × 932 at scale 1.
+export const PT = 430 / 393;
+const pt = (n: number) => n * PT;
+export const IOS_FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Arabic', system-ui, sans-serif";
+const WALLPAPER = 'radial-gradient(90% 50% at 88% 102%, rgba(214,120,58,.62), transparent 70%), radial-gradient(75% 45% at 8% 92%, rgba(150,62,36,.55), transparent 72%), radial-gradient(120% 60% at 50% -8%, #3a2d38 0%, transparent 70%), linear-gradient(180deg, #1c171e 0%, #251a17 52%, #3d2014 100%)';
+// The lock-screen clock: SF, semibold, a little translucent.
+export const IOS_CLOCK: React.CSSProperties = { fontFamily: IOS_FONT, fontWeight: 600, letterSpacing: '-0.01em', color: 'rgba(255,255,255,.94)' };
+// Where the clock's centre sits inside the phone, for the clock that flies in (scene 2).
+export const PHONE_CLOCK_Y = pt(140);
+export const PHONE_CLOCK_SIZE = pt(96);
+
+const Signal: React.FC<{ weak: boolean }> = ({ weak }) => (
+  <svg viewBox="0 0 18 12" style={{ height: pt(12), display: 'block' }}>
+    {[[0, 8, 4], [4.8, 5.5, 6.5], [9.6, 3, 9], [14.4, 0.5, 11.5]].map(([x, y, h], i) => <rect key={i} x={x} y={y} width={3.2} height={h} rx={1} fill="#fff" opacity={weak && i ? 0.3 : 1} />)}
+  </svg>
+);
+const Battery: React.FC = () => (
+  <svg viewBox="0 0 28 13" style={{ height: pt(13), display: 'block' }}>
+    <rect x={0.5} y={0.5} width={24} height={12} rx={3.8} fill="none" stroke="#fff" strokeOpacity={0.38} />
+    <rect x={2} y={2} width={17} height={9} rx={2.2} fill="#fff" />
+    <path d="M26 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1s-.6-1.8-1.4-2.1z" fill="#fff" fillOpacity={0.4} />
+  </svg>
+);
+const Status: React.FC<{ time: string; weak: boolean }> = ({ time, weak }) => (
+  <div style={{ height: pt(54), paddingTop: pt(4), display: 'grid', gridTemplateColumns: `1fr ${pt(126)}px 1fr`, alignItems: 'center', direction: 'ltr', color: '#fff', fontSize: pt(17), fontWeight: 600, letterSpacing: '-0.02em' }}>
+    <span style={{ justifySelf: 'center', fontVariantNumeric: 'tabular-nums' }}>{time.replace(/^0/, '')}</span>
+    <span style={{ gridColumn: 3, justifySelf: 'center', display: 'flex', alignItems: 'center', gap: pt(5) }}>
+      <Signal weak={weak} /><span style={{ fontSize: pt(15), letterSpacing: 0 }}>5G</span><Battery />
     </span>
   </div>
 );
+const Round: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span style={{ width: pt(50), height: pt(50), borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.3)', backdropFilter: 'blur(20px) saturate(160%)' }}>
+    <svg viewBox="0 0 24 24" style={{ width: '44%', height: '44%', fill: 'none', stroke: '#fff', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }}>{children}</svg>
+  </span>
+);
 
-// Khaled's phone: dark object with a warm brown shadow. 430×900 at scale 1.
 export const Phone: React.FC<{ clock: React.ReactNode; time: string; day?: string; signal?: string; children?: React.ReactNode; style?: React.CSSProperties }> = ({ clock, time, day = 'الاثنين', signal = C.amber, children, style }) => (
-  <div style={{ position: 'absolute', width: 430, height: 900, borderRadius: 64, padding: 12, background: C.bezel, boxShadow: `0 0 0 1px ${C.line2}, 0 40px 100px ${C.shadow}`, ...style }}>
-    <div style={{ position: 'relative', width: '100%', height: '100%', borderRadius: 53, overflow: 'hidden', background: `linear-gradient(180deg, ${C.screenTop}, ${C.screenBottom})`, direction: 'rtl', fontFamily: FONT }}>
-      <div style={{ position: 'absolute', top: 16, left: '50%', translate: '-50% 0', width: 120, height: 34, borderRadius: 20, background: '#000' }} />
-      <Status time={time} dot={signal} />
-      <div style={{ textAlign: 'center', marginTop: 34, color: C.phoneInk2, fontSize: 24 }}>{day}</div>
-      <div style={{ textAlign: 'center', color: C.phoneInk, fontSize: 120, fontWeight: 300, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{clock}</div>
-      <div style={{ position: 'absolute', insetInline: 18, top: 330 }}>{children}</div>
-      <div style={{ position: 'absolute', bottom: 14, left: '50%', translate: '-50% 0', width: 140, height: 5, borderRadius: 4, background: 'rgba(255,255,255,.8)' }} />
+  <div style={{ position: 'absolute', width: 430, height: 932, borderRadius: '14% / 6.46%', overflow: 'hidden', background: WALLPAPER, boxShadow: `0 0 0 1.5px rgba(0,0,0,.6), 0 3px 8px rgba(60,46,26,.18), 0 40px 100px ${C.shadow}`, direction: 'rtl', fontFamily: IOS_FONT, color: '#fff', WebkitFontSmoothing: 'antialiased', ...style }}>
+    <div style={{ position: 'absolute', zIndex: 2, top: pt(11), left: '50%', translate: '-50% 0', width: pt(126), height: pt(37), borderRadius: 999, background: '#000' }} />
+    <Status time={time} weak={signal === C.red} />
+    <div style={{ textAlign: 'center', paddingTop: pt(12) }}>
+      <div style={{ fontSize: pt(21), fontWeight: 600, color: 'rgba(255,255,255,.8)' }}>{day}</div>
+      <div style={{ display: 'flex', justifyContent: 'center', fontSize: pt(96), lineHeight: 1.02 }}>{clock}</div>
     </div>
+    {/* notifications arrive at the bottom of the lock screen, just above the two buttons */}
+    <div style={{ position: 'absolute', insetInline: pt(8), bottom: pt(98) }}>{children}</div>
+    <div style={{ position: 'absolute', insetInline: pt(46), bottom: pt(34), display: 'flex', justifyContent: 'space-between', direction: 'ltr' }}>
+      <Round><path d="M8 3.5h8v3.2l-2 3V20.5h-4V9.7l-2-3z" /><path d="M8 6.7h8M12 13v2" /></Round>
+      <Round><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v11H4z" /><circle cx={12} cy={13.5} r={3.3} /></Round>
+    </div>
+    <div style={{ position: 'absolute', bottom: pt(8), left: '50%', translate: '-50% 0', width: pt(134), height: pt(5), borderRadius: 99, background: '#fff' }} />
   </div>
 );
 
-// The operator's notification card, same shape as the site's .note.
+// A lock-screen notification: frosted platter, the operator's app icon, sender, «الآن», body.
 export const Note: React.FC<{ body: string; style?: React.CSSProperties }> = ({ body, style }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: '6px 16px', padding: '20px 22px', borderRadius: 30, background: C.note, color: '#111', ...style }}>
-    <div style={{ gridRow: 'span 2', width: 58, height: 58, borderRadius: 16, background: C.paper, display: 'grid', placeItems: 'center' }}>
-      <span style={{ width: 20, height: 20, borderRadius: '50%', background: C.amber }} />
+  <div style={{ display: 'grid', gridTemplateColumns: `${pt(38)}px minmax(0,1fr)`, columnGap: pt(10), alignItems: 'start', padding: `${pt(13)}px ${pt(14)}px`, borderRadius: pt(23), background: 'rgba(255,255,255,.17)', backdropFilter: 'blur(30px) saturate(180%)', boxShadow: 'inset 0 0 0 .5px rgba(255,255,255,.12)', color: '#fff', fontSize: pt(15), lineHeight: 1.33, ...style }}>
+    <div style={{ gridRow: '1 / span 2', alignSelf: 'center', width: pt(38), height: pt(38), borderRadius: pt(8.6), background: 'linear-gradient(180deg,#2b2620,#0e0c0a)', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 .5px rgba(255,255,255,.16)' }}>
+      <span style={{ width: pt(13), height: pt(13), borderRadius: '50%', background: C.amber }} />
     </div>
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 21, color: '#555' }}><b style={{ color: '#222', fontWeight: 600 }}>سما للاتصالات</b><span>الحين</span></div>
-    <div style={{ fontSize: 26, lineHeight: 1.55, fontWeight: 400 }}>{body}</div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><b style={{ fontWeight: 600 }}>سما للاتصالات</b><span style={{ fontSize: pt(13), color: 'rgba(255,255,255,.6)' }}>الآن</span></div>
+    <div>{body}</div>
   </div>
 );
 

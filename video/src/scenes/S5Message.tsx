@@ -4,7 +4,7 @@ import { useCurrentFrame, staticFile, Sequence } from 'remotion';
 import { Audio } from '@remotion/media';
 import { C, D, ar } from '../theme';
 import { enter, grow, lerp, spring } from '../anim';
-import { Note, Paper, Phone } from '../ui';
+import { IOS_CLOCK, Note, Paper, Phone } from '../ui';
 import { RiyadhMap } from '../map';
 import { CAM } from './S3Data';
 import { BigClock } from './S1Clock';
@@ -28,7 +28,7 @@ export const S5Message: React.FC = () => {
       </Paper>
     );
   }
-  const drop = spring(f, LAND - 14, -260, 0, 15);
+  const drop = spring(f, LAND - 14, 120, 0, 15); // iOS: it rises into the lock screen from below
   const shake = f >= LAND && f < LAND + 10 ? Math.sin((f - LAND) * 2.2) * (1 - (f - LAND) / 10) * 1.2 : 0;
   const v = lerp(f, 64, 104, 7, 72);
   return (
@@ -36,7 +36,7 @@ export const S5Message: React.FC = () => {
       <Sequence from={LAND - 2} durationInFrames={30} layout="none"><Audio src={staticFile('sfx/notification-message-in-soft.wav')} volume={0.8} /></Sequence>
       <Sequence from={LAND} durationInFrames={14} layout="none"><Audio src={staticFile('sfx/phone-vibrate-hand.wav')} volume={0.35} /></Sequence>
       <RiyadhMap cam={CAM} roads={1} towers={1} khaledRed={0} peers={1} opacity={lerp(f, 0, D.normal, 1, 0.45)} />
-      <Phone time="08:09" signal={C.amber} clock={<BigClock min="٠٩" />} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '50% 50%', rotate: `${shake}deg`, ...grow(f, 2, D.normal), scale: PHONE.scale * grow(f, 2, D.normal).scale }}>
+      <Phone time="08:09" signal={C.amber} clock={<BigClock min="٠٩" style={IOS_CLOCK} />} style={{ left: PHONE.x, top: PHONE.y, transformOrigin: '50% 50%', rotate: `${shake}deg`, ...grow(f, 2, D.normal), scale: PHONE.scale * grow(f, 2, D.normal).scale }}>
         {f >= LAND - 14 && <Note body="لاحظنا إن سرعة الإنترنت عندك نزلت. صلّحناه وأضفنا لك ٥ جيجا." style={{ translate: `0px ${drop}px`, opacity: lerp(f, LAND - 14, LAND - 6, 0, 1) }} />}
       </Phone>
       <div style={{ position: 'absolute', left: 150, top: 250, width: 820, height: 420, borderRadius: 24, background: 'rgba(243,238,228,.86)', ...enter(f, 50, D.normal) }} />

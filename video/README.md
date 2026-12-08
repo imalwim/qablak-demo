@@ -16,4 +16,5 @@ npx remotion render Qablak60 out/qablak-60s.mp4       # تصدير
 - `public/room.mp4` تسجيل حقيقي لغرفة العمليات: `node ../tools/record-room.mjs http://localhost:8080/#room <dir>` ثم تركيب الفريمات حسب توقيت المشهد 6 (الأرقام في `src/scenes/S6Room.tsx`).
 - الأصوات من مكتبة CC0 (`public/sfx`): تكة ساعة للمشهدين 1 و4، ونغمة إشعار في المشهد 5.
 
-**الفويس أوفر:** إذا انضافت ملفات `public/vo/01.mp3`..`08.mp3`، أضفها بـ `<Audio>` من `@remotion/media` داخل `Series.Sequence` لكل مشهد في `src/Qablak.tsx`، واضبط `SCENES` في `theme.ts` على أطوالها (المجموع ≤ 1800).
+**الفويس أوفر:** صوت «Firas / Saudi» من ElevenLabs (نجدي، eleven_v4)، تسجيلة وحدة `public/vo/take-a.mp3` (والاحتياط `take-b.mp3`). الجمل مقصوصة على السكتات إلى `public/vo/line01..13.m4a` بعد loudnorm، وكل جملة تبدأ على فريم ترجمتها في `src/Captions.tsx` (`LINES`، والمكوّن `Voice`).
+النسخة اللي قبل الصوت والجوال الجديد محفوظة بالتاق `video-v1`.

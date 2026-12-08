@@ -35,7 +35,7 @@ export const S4WithQablak: React.FC = () => {
   const fixed = lerp(f, 300, 330, 1, 0);
   return (
     <Paper>
-      <Sequence durationInFrames={70} layout="none"><Audio src={staticFile('sfx/time-clock.wav')} volume={0.3} /></Sequence>
+      <Sequence durationInFrames={70} layout="none"><Audio src={staticFile('sfx/time-clock.wav')} volume={0.18} /></Sequence>
       <RiyadhMap cam={CAM} roads={1} towers={1} khaledRed={fixed} peers={lerp(f, 214, 284, 0, 1)} peersShow={lerp(f, 200, 214, 0, 1)} />
       <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
         {SOURCES.map((s, i) => {

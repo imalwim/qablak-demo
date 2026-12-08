@@ -1,22 +1,25 @@
-// The voice-over as one written line at the bottom, all the way through (the hall's sound is not guaranteed).
+// The voice-over, spoken and written: one line at the bottom too, because the hall's sound is not guaranteed.
 import React from 'react';
-import { useCurrentFrame } from 'remotion';
+import { Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { Audio } from '@remotion/media';
 import { C } from './theme';
 
+// Each line: [from, to, text, clip]. The clip is that sentence cut from one ElevenLabs take (public/vo/lineNN.m4a,
+// voice «Firas / Saudi», Najdi), placed where the caption starts; «to» is where the clip ends.
 export const LINES: [number, number, string][] = [
-  [28, 142, 'الساعة ثمانية ودقيقتين الصبح. نت خالد صار بطيء.'],
-  [176, 292, 'خالد ما اتصل، وما اشتكى. تضايق… وسكت.'],
-  [300, 386, 'وأغلب اللي يتركون شركتهم، يسوون مثله.'],
-  [396, 536, 'مع إن الشركة عندها البيانات من أول دقيقة.'],
-  [548, 650, 'نرجع لثمانية ودقيقتين، بس هالمرة مع قبلك.'],
-  [656, 792, 'يقرا بيانات الشبكة، يلقى السبب، ويلقى مية وثلاثة وسبعين عميل بنفس الخلل.'],
-  [800, 926, 'يصلّحها، ويعوّضهم.'],
-  [936, 1062, 'ثمانية وتسع دقايق، توصل خالد رسالة: لاحظنا، صلّحنا، وعوّضناك.'],
-  [1070, 1166, 'هل اتصل خالد؟ لا.'],
-  [1176, 1332, 'قبلك سوفتوير يشتغل داخل شركة الاتصالات، فوق أنظمتها.'],
-  [1338, 1496, 'البسيط ينفّذه لحاله، والقرار الكبير يوقف عند مدير.'],
-  [1506, 1646, 'والنتيجة: شكاوى ما صارت، وعملاء ما راحوا.'],
-  [1666, 1796, 'قبلك. نعرف بالمشكلة… قبلك.'],
+  [6, 158, 'الساعة ثمان ودقيقتين الصبح… والنت عند خالد فجأة صار بطيء.'],
+  [172, 294, 'خالد ما اتصل، وما اشتكى. تضايق… وسكت.'],
+  [302, 403, 'وأغلب اللي يتركون شركاتهم… يسوون مثله بالضبط.'],
+  [410, 505, 'مع إن الشركة عندها البيانات… من أول دقيقة.'],
+  [548, 670, 'طيب… نرجع لثمان ودقيقتين. بس هالمرة، مع قبلك.'],
+  [676, 859, 'يقرا بيانات الشبكة، يلقى السبب… ويلقى ١٧٣ عميل عندهم نفس الخلل.'],
+  [866, 918, 'يصلّحها… ويعوّضهم.'],
+  [936, 1093, 'ثمان وتسع دقايق، توصل خالد رسالة: لاحظنا، صلّحنا، وعوّضناك.'],
+  [1097, 1146, 'اتصل خالد؟ لا.'],
+  [1178, 1299, 'قبلك سوفتوير يشتغل داخل شركة الاتصالات، فوق أنظمتها.'],
+  [1336, 1457, 'البسيط ينفّذه لحاله… والقرار الكبير يوقف عند المدير.'],
+  [1508, 1615, 'والنتيجة؟ شكاوى ما صارت… وعملاء ما راحوا.'],
+  [1668, 1754, 'قبلك. نعرف بالمشكلة… قبلك.'],
 ];
 
 export const Captions: React.FC = () => {
@@ -31,3 +34,14 @@ export const Captions: React.FC = () => {
     </div>
   );
 };
+
+// The spoken voice-over: one clip per line, at the line's frame.
+export const Voice: React.FC = () => (
+  <>
+    {LINES.map(([a, b], i) => (
+      <Sequence key={i} from={a} durationInFrames={b - a + 6} layout="none" name={`VO ${i + 1}`}>
+        <Audio src={staticFile(`vo/line${String(i + 1).padStart(2, '0')}.m4a`)} volume={1} />
+      </Sequence>
+    ))}
+  </>
+);
