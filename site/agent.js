@@ -100,6 +100,7 @@
     const now = S.subThroughput(i, S.state.minute);
     S.state.khaledProfile = 1; const usual = Math.round(S.subThroughput(i, S.state.minute)); S.state.khaledProfile = 0.08;
     const c = openCase('speed', 'سرعة مشترك نزلت فجأة', cellObj.district);
+    c.usual = usual;
     await step(c, 'رصد', `سرعة المشترك ••٤٤١٢ نزلت من ${ar(usual)} إلى ${ar(now)} ميجا (−${ar(Math.round(100 - (now / usual) * 100))}٪) خلال ١٠ دقائق. ما اشتكى.`, { tag: 'مؤشرات تجربة فقط' });
     const peers = Math.round(S.present(cell, S.state.minute));
     await step(c, 'تحليل', `البرج ${cellObj.code} في ${cellObj.district} يخدم ${ar(peers)} مشترك الحين، ومتوسط سرعتهم ${ar(Math.round(S.throughput(cell, S.state.minute)))} ميجا. البرج سليم.`);
@@ -300,9 +301,11 @@
   async function recheck(c) {
     const i = S.KHALED, m = S.state.minute;
     const now = Math.round(S.subThroughput(i, m));
-    const usual = Math.round(S.throughput(S.servingCell(i, m), m));
+    // Compare with his own usual speed (taken when the case opened), not with his tower right now:
+    // a congested tower is slow for everyone, and that is not «طبيعية» for him.
+    const usual = c.usual || Math.round(S.throughput(S.servingCell(i, m), m));
     const ok = S.state.khaledProfile >= 1 && now >= usual * 0.6;
-    await step(c, 'تحقق', `أعاد قراءة سرعة ••٤٤١٢ الحين: ${ar(now)} ميجا، ومعدّله على نفس البرج ${ar(usual)}. ${ok ? 'القراءة طبيعية.' : 'القراءة ما هي طبيعية.'}`, { strong: !ok });
+    await step(c, 'تحقق', `أعاد قراءة سرعة ••٤٤١٢ الحين: ${ar(now)} ميجا، ومعدّله المعتاد ${ar(usual)}. ${ok ? 'القراءة طبيعية.' : 'القراءة ما هي طبيعية.'}`, { strong: !ok });
     if (!ok) return handoff(c);
     await notify(c, 'khaled', null,
       `فحصنا خطك الحين: السرعة ${ar(now)} ميجا وهي طبيعية. إذا لسه تحس ببطء، نحوّلك لموظف ومعه كل التفاصيل. رقم البلاغ: ${c.ref}. — ${OP}`,

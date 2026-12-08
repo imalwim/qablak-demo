@@ -552,7 +552,7 @@
       box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.x')) shut(); });
       document.addEventListener('keydown', esc1);
       document.body.appendChild(box);
-      box.querySelector('video').focus();
+      box.querySelector('video').focus({ preventScroll: true });
     });
     document.addEventListener('keydown', (e) => {
       if (document.querySelector('.film')) return;   // the film has the keys while it is open

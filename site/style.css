@@ -802,3 +802,4 @@ body.how-page { overflow: auto; }
 /* a presenter key pressed while another case runs waits its turn */
 .ctl .key.queued { box-shadow: inset 0 0 0 2px var(--amber-line); color: var(--amber-text); }
 .ctl .key.queued::after { content: 'بالدور'; font-size: .72rem; font-weight: 600; margin-inline-start: .35rem; }
+.film video:focus { outline: none; }
