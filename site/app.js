@@ -325,7 +325,7 @@
             <a href="#room" data-case="zone"><span class="k">${ic('users')}</span><b>الشبكة ضعيفة في مكان الدوام</b><span class="tag ask">يطلب موافقة</span><p>زحمة المركز المالي وقت الدوام. يحسب المهددين بالانتقال لمنافس، ويطلب موافقة مدير الشبكة.</p></a>
             <a href="#room" data-case="outage"><span class="k">${ic('cut')}</span><b>انقطاع في حي</b><span class="tag auto">ينفّذ بنفسه</span><p>قطع ألياف في النرجس. يفتح بلاغ واحد بدل ثلاث إنذارات، ويبلّغ المتأثرين بالسبب والموعد.</p></a>
           </div>
-          <div class="final"><a class="btn primary lg" href="#room">افتح غرفة العمليات ${ic('left')}</a><a class="btn ghost lg" href="#how">${ic('table')}كيف يشتغل</a><a class="btn ghost lg" href="#model">${ic('chart')}نموذج قبلك</a></div>
+          <div class="final"><a class="btn primary lg" href="#room">افتح غرفة العمليات ${ic('left')}</a><a class="btn ghost lg" href="#how">${ic('table')}كيف يشتغل</a><a class="btn ghost lg" href="#model">${ic('chart')}نموذج قبلك</a><a class="btn ghost lg" href="#vision">${ic('shield')}قبلك ورؤية ٢٠٣٠</a></div>
           <p class="src">في الغرفة: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> كل زر يخرّب شي في الشبكة بس، والوكيل لازم يلقاه بنفسه.</p>
         </section>
       </div>
@@ -618,6 +618,7 @@
         <div class="grow"></div>
         <a class="navlink" href="#">${ic('right')}القصة</a>
         <a class="navlink" href="#model">${ic('chart')}نموذج قبلك</a>
+        <a class="navlink vz-nav" href="#vision">${ic('shield')}رؤية ٢٠٣٠</a>
         <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
       </header>
       <div class="how-body">
@@ -698,6 +699,101 @@
       const k = QM.card;
       $('#how-model span').textContent = `السبب يحدده نموذج قبلك: ${ar(k.trees)} شجرة قرار تدرّبت على ${ar(k.trainRows / 1000)} ألف حالة.`;
     }).catch(() => {});
+  }
+
+  // ---------------- قبلك ورؤية 2030 (#vision) ----------------
+  // From a teammate's research (Dec 2026). Only the claims that file marks safe to cite are here; the ones it flags
+  // as unverified or conflicting (745.9bn, 19.2%, 75bn, «top 15», article numbers, per-operator CX figures) are left out on purpose.
+  function visionView() {
+    document.title = 'قبلك | قبلك ورؤية ٢٠٣٠';
+    document.body.classList.add('how-page', 'vision-page');
+    const L = {
+      ntp: ['https://www.vision2030.gov.sa/media/uxhfb5if/ntp_en_annual_report_2025.pdf', 'التقرير السنوي لبرنامج التحول الوطني ٢٠٢٥'],
+      idi: ['https://www.cst.gov.sa/en/media-center/news/N2026070101', 'هيئة الاتصالات: مؤشر IDI ٢٠٢٦'],
+      speed: ['https://www.cst.gov.sa/en/media-center/news/N2026071901', 'هيئة الاتصالات: الإنترنت السعودي ٢٠٢٥'],
+      cx: ['https://www.cst.gov.sa/-/media/7B83009598CF4AA082E80EB8900DFD04.ashx', 'هيئة الاتصالات: تقرير CX Index ٢٠٢٥'],
+      cxNews: ['https://www.cst.gov.sa/en/media-center/news/N2026071201', 'هيئة الاتصالات: نشر CX Index'],
+      award: ['https://www.cst.gov.sa/en/media-center/news/N2026050601', 'هيئة الاتصالات: جائزة تجربة العميل'],
+      rights: ['https://www.cst.gov.sa/ar/RulesandSystems/RegulatoryDocuments/Documents/ICTuser-rights.pdf', 'تنظيمات حماية حقوق مستخدمي خدمات الاتصالات'],
+      ntpPlan: ['https://andp.unescwa.org/sites/default/files/2022-11/National%20Transformation%20Program%20Delivery%20Plan_.pdf', 'خطة تنفيذ برنامج التحول الوطني'],
+      mcit: ['https://www.mcit.gov.sa/sites/default/files/2026-08/MCIT%20Annual%20Report%202025%20EN.pdf', 'التقرير السنوي لوزارة الاتصالات ٢٠٢٥'],
+      ai: ['https://www.arabnews.com/node/2572046/amp', 'Arab News: مؤشر Tortoise ٢٠٢٤'],
+      pdpl: ['https://www.dlapiperdataprotection.com/index.html?c=SA&t=law', 'DLA Piper: نظام حماية البيانات الشخصية'],
+      sandbox: ['https://www.cst.gov.sa/en/media-center/news/N2025070300', 'هيئة الاتصالات: البيئة التجريبية التنظيمية'],
+    };
+    const cite = (...ks) => ks.map((k) => `<a href="${L[k][0]}" target="_blank" rel="noopener">${L[k][1]}</a>`).join('، ');
+    const ROWS = [
+      ['مؤشر تجربة المستخدمين <span class="mono" dir="ltr">CX Index</span> من هيئة الاتصالات', 'الرضا، وصافي الترويج، وسهولة الخدمة، و<b>الشكاوى المصعّدة للهيئة لكل ١٠٠ ألف اشتراك: من ٢ إلى ٢٣١</b> بين المزودين', 'يحل المشكلة قبل ما تصير شكوى، فيخفّ التصعيد والضغط على مراكز الاتصال', 'top', 'مباشر، الأقوى', ['cx', 'cxNews']],
+      ['جائزة تجربة العميل من الهيئة', 'تُحسم بنفس المعايير الأربعة، ومنها عدد الشكاوى الواردة للهيئة', 'يحسّن المعايير اللي تحسم الجائزة', 'auto', 'مباشر', ['award']],
+      ['تنظيمات حماية حقوق مستخدمي خدمات الاتصالات', 'الإصلاح فور الاكتشاف أو البلاغ؛ رسالة برقم البلاغ ووقت الإصلاح والتسوية؛ إشعار مسبق بالصيانة؛ حل الشكوى خلال ٥ أيام', 'يكتشف العطل ويفتح البلاغ ويرسل الرسالة بنفسه، فيبدأ الإصلاح قبل البلاغ', 'auto', 'مباشر، تنظيمي', ['rights']],
+      ['هدف الرؤية <b>٣.٣.٢ تنمية الاقتصاد الرقمي</b> (برنامج التحول الوطني)', 'سوق الاتصالات وتقنية المعلومات <b>١٩٩ مليار ريال</b> في ٢٠٢٥، منها ٨٣٫٦ مليار للاتصالات؛ وهدف أكبر ٢٠ اقتصاداً رقمياً بحلول ٢٠٣٠', 'قيمة بالذكاء الاصطناعي فوق البنية التحتية، ويحمي إيرادات المشغّل من التسرّب', 'auto', 'مباشر', ['ntpPlan', 'mcit']],
+      ['الاستراتيجية الوطنية للبيانات والذكاء الاصطناعي', 'من ركائزها تسريع التبنّي؛ والمملكة ١٤ عالمياً والأولى في الاستراتيجية الحكومية في مؤشر Tortoise ٢٠٢٤', 'تبنٍّ فعلي للذكاء الاصطناعي داخل قطاع الاتصالات', 'auto', 'مباشر', ['ai']],
+      ['نظام حماية البيانات الشخصية', 'بيانات الموقع من البيانات الحساسة', 'أنماط مجمّعة وبدون هوية، داخل مراكز بيانات المشغّل، وأي تعديل على الشبكة بموافقة بشرية', '', 'امتثال', ['pdpl']],
+      ['مؤشرات التغطية في برنامج التحول الوطني', 'الألياف المنزلية من ١٢٪ (٢٠١٥) إلى <b>٧١٪</b> (٢٠٢٥) والمستهدف ٤٨٪', 'التغطية تحققت، وقبلك يشتغل على المرحلة اللي بعدها: التجربة', '', 'سياق', ['ntp']],
+      ['مؤشرات تجربة المستفيد في برنامج التحول الوطني (للجهات الحكومية)', 'الاستجابة للشكاوى ٨٠٫٠٥٪ والمستهدف ٨٠٪؛ نضج التجربة الرقمية ٨٦٫٧١٪ والمستهدف ٩٠٪', 'ينقل نفس المبدأ للقطاع الخاص: التجاوب ونضج التجربة', '', 'مقارنة فقط', ['ntp']],
+      ['البيئة التجريبية التنظيمية للهيئة، مسار الاتصالات', 'الدفعة الثانية أنجزت ١٥ منتجاً', 'طريق واقعي لتجربة ميدانية مع مشغّل', '', 'فرصة تنفيذ', ['sandbox']],
+    ];
+    app.innerHTML = `<div class="how vision">
+      <header class="formhead">
+        ${MARK}
+        <div class="who"><b>قبلك ورؤية ٢٠٣٠</b>المواءمة مع الرؤية · من مصادر رسمية</div>
+        <div class="grow"></div>
+        <a class="navlink" href="#">${ic('right')}القصة</a>
+        <a class="navlink" href="#how">${ic('table')}كيف يشتغل</a>
+        <a class="btn primary sm" href="#room">غرفة العمليات ${ic('left')}</a>
+      </header>
+      <div class="how-body">
+        <section class="how-intro" aria-labelledby="h-vz">
+          <h1 id="h-vz">من التغطية إلى <span class="vz-a">التجربة</span></h1>
+          <p>المملكة خلّصت مرحلة التغطية وتجاوزت مستهدفاتها. السؤال الجاي: تجربة كل عميل على الشبكة. وهذا شغل قبلك.</p>
+          <div class="mv-facts vz-facts">
+            <div><b>٧١٪</b><span class="u">تغطية الألياف المنزلية</span><span class="s">٢٠٢٥، والمستهدف كان ٤٨٪</span></div>
+            <div><b>الأولى</b><span class="u">عالمياً في تنمية الاتصالات</span><span class="s">مؤشر IDI ٢٠٢٦، من ١٥٩ اقتصاد</span></div>
+            <div><b>٢١٦</b><span class="u">ميجا وسيط سرعة الجوال</span><span class="s">٢٠٢٥، ضمن أفضل خمس في العشرين</span></div>
+            <div><b>٢ ← ٢٣١</b><span class="u">شكوى مصعّدة لكل ١٠٠ ألف</span><span class="s">بين أفضل مزوّد وأسوئه، CX Index</span></div>
+          </div>
+          <p class="src">${cite('ntp', 'idi', 'speed', 'cx')}</p>
+        </section>
+
+        <section class="vz-pillars" aria-labelledby="h-pillars">
+          <div class="samples-head"><h2 id="h-pillars">ثلاث ركائز</h2><p>بالترتيب اللي نعرضها فيه.</p></div>
+          <ol>
+            <li><span class="n">١</span><h3>المقياس اللي تستخدمه الهيئة</h3>
+              <p>مؤشر تجربة المستخدمين <span class="mono" dir="ltr">CX Index</span> انتشر للعموم لأول مرة، ويرتّب المشغّلين على الرضا وصافي الترويج وسهولة الخدمة و<b>الشكاوى المصعّدة للهيئة</b>. وبنفس المعايير تُعطى جائزة تجربة العميل.</p>
+              <p class="vz-q">قبلك يحل المشكلة قبل ما تصير شكوى، فيحرّك الرقم اللي يترتّب عليه المشغّل.</p>
+              <p class="src">${cite('cxNews', 'award')}</p></li>
+            <li><span class="n">٢</span><h3>النص التنظيمي</h3>
+              <p>التنظيمات تُلزم مقدم الخدمة بإصلاح العطل «فور اكتشافها من قبل مقدم الخدمة أو عند إبلاغك عن تعطل الخدمة»، أيهما أولاً، وبرسالة فيها رقم البلاغ ووقت الإصلاح والتسوية.</p>
+              <p class="vz-q">قبلك يضمن إن الاكتشاف من المشغّل يجي أول دايماً.</p>
+              <p class="src">${cite('rights')}</p></li>
+            <li><span class="n">٣</span><h3>الإطار الوطني</h3>
+              <p>هدف الرؤية <b>٣.٣.٢ تنمية الاقتصاد الرقمي</b> في سوق بلغ ١٩٩ مليار ريال في ٢٠٢٥، منها ٨٣٫٦ مليار للاتصالات. والاستراتيجية الوطنية للبيانات والذكاء الاصطناعي تدفع للتبنّي الفعلي.</p>
+              <p class="vz-q">قبلك ذكاء اصطناعي شغّال داخل قطاع الاتصالات، وبحوكمة تطابق نظام حماية البيانات الشخصية.</p>
+              <p class="src">${cite('ntpPlan', 'mcit', 'pdpl')}</p></li>
+          </ol>
+        </section>
+
+        <section class="vz-gap" aria-labelledby="h-gap">
+          <div class="samples-head"><h2 id="h-gap">وين الفجوة بالضبط</h2></div>
+          <div class="vz-gap-grid">
+            <div class="vz-stat"><b>٦٥٪</b><span>رضا العملاء عن مراكز الاتصال</span></div>
+            <div class="vz-stat"><b>٦٧٪</b><span>رضا العملاء عن القنوات الرقمية</span></div>
+            <p>أقل درجات الرضا في القطاع، وفي القنوات اللي يلجأ لها العميل لما تتعطل خدمته. وحسب سلّم التقرير هذا مستوى «متوسط». ووسيط السرعة ٢١٦ ميجا، لكن العميل ما يعيش في المتوسط: قبلك يشوف اللي خارج المتوسط ويوصله قبل ما يشتكي. <b>أفضل مكالمة دعم هي اللي ما احتاجها العميل.</b></p>
+          </div>
+          <p class="src">${cite('cx')}</p>
+        </section>
+
+        <section class="vz-map" aria-labelledby="h-map">
+          <div class="samples-head"><h2 id="h-map">جدول المواءمة</h2><p>كل صف بمصدره، وقوة الربط مكتوبة بصدق.</p></div>
+          <div class="dt-scroll"><table class="data-table vz-table">
+            <thead><tr><th>الإطار</th><th>المؤشر أو المستهدف</th><th>دور قبلك</th><th>الربط</th></tr></thead>
+            <tbody>${ROWS.map(([f, m, r, cls, s, src]) => `<tr${cls === 'top' ? ' class="vz-top"' : ''}><td><b>${f}</b></td><td>${m}<small>${cite(...src)}</small></td><td>${r}</td><td><span class="tag${cls ? ' auto' : ''}">${s}</span></td></tr>`).join('')}</tbody>
+          </table></div>
+        </section>
+
+        <p class="how-law">${ic('shield')}<span><b>حدود الربط.</b> ما فيه في الرؤية مؤشر لرضا عملاء الاتصالات، ومؤشرات الاتصالات في برنامج التحول الوطني كلها تغطية. أقرب مقياس رسمي لشغل قبلك هو CX Index من الهيئة. والهدفان ٥.٢.٥ و٥.٣.٣ يخاطبان الجهات الحكومية، فنذكرهم للمقارنة بس. وما فيه نص يُلزم بالإشعار عند الانقطاع غير المخطط له، فقبلك يتجاوز الحد الأدنى التنظيمي.</span></p>
+      </div>
+    </div>`;
   }
 
   // ---------------- the decision model (#model) ----------------
@@ -1362,6 +1458,7 @@
   if (location.hash === '#phone') phoneView();
   else if (location.hash === '#how') howView();
   else if (location.hash === '#model') modelView();
+  else if (location.hash === '#vision') visionView();
   else if (location.hash === '#room') warRoom();
   else story();
   window.addEventListener('hashchange', () => location.reload());

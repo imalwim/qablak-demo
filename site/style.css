@@ -754,3 +754,48 @@ body.how-page { overflow: auto; }
   .mv-reason { grid-template-columns: minmax(0, 1fr) 4rem 2.6rem; font-size: .84rem; }
   .mv-qs li { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- قبلك ورؤية 2030 (#vision) ---------- */
+.vz-a { color: var(--amber-text); }
+.vz-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vz-facts b { font-size: clamp(2.1rem, 3.2vw, 3.4rem); white-space: nowrap; }
+.vision .how-intro .src { margin-top: .4rem; }
+.vz-pillars ol { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.vz-pillars li { display: grid; align-content: start; gap: .6rem; padding: 1.3rem 1.3rem 1.2rem; border-radius: var(--r-3); border: 1px solid var(--line); background: var(--surface); }
+.vz-pillars li:first-child { border-color: var(--amber-line); box-shadow: inset 0 0 0 1px var(--amber-wash); }
+.vz-pillars .n { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; background: var(--amber); color: var(--amber-ink); font-weight: 700; }
+.vz-pillars h3 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.vz-pillars p { margin: 0; font-size: 1rem; line-height: 1.8; color: var(--text-2); }
+.vz-pillars p.vz-q { color: var(--text); font-weight: 600; padding-inline-start: .8rem; border-inline-start: 3px solid var(--amber); }
+.vz-pillars .src, .vz-gap .src { font-size: .8rem; }
+.vz-gap-grid { margin-top: 1rem; display: grid; grid-template-columns: 12rem 12rem minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+.vz-stat { display: grid; align-content: center; gap: .2rem; padding: 1.1rem 1.2rem; border-radius: var(--r-3); border: 1px solid var(--line); background: var(--surface); }
+.vz-stat b { font-size: 3rem; font-weight: 700; line-height: 1.1; color: var(--red); }
+.vz-stat span { font-size: .88rem; line-height: 1.5; color: var(--text-2); }
+.vz-gap-grid p { margin: 0; align-self: center; font-size: 1.05rem; line-height: 1.85; color: var(--text-2); }
+.vz-gap-grid p b { color: var(--text); }
+.vz-gap .src { margin-top: .6rem; }
+.vz-table td { line-height: 1.7; }
+.vz-table td b { color: var(--text); font-weight: 600; }
+.vz-table td:first-child { min-width: 12rem; }
+.vz-table td small { display: block; margin-top: .3rem; font-size: .76rem; }
+.vz-table td small a { color: var(--amber-text); text-underline-offset: .2em; }
+.vz-table tr.vz-top td { background: var(--amber-wash); }
+.vz-table .tag { margin: 0; }
+.vision .how-body { padding-bottom: 4rem; }
+@media (max-width: 820px) {
+  .vz-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vz-pillars ol, .vz-gap-grid { grid-template-columns: minmax(0, 1fr); }
+  .vz-gap-grid { grid-template-columns: 1fr 1fr; }
+  .vz-gap-grid p { grid-column: 1 / -1; }
+  .vz-nav { display: none !important; }
+  .vz-table thead { display: none; }
+  .vz-table, .vz-table tbody, .vz-table tr, .vz-table td { display: block; width: 100%; }
+  .vz-table tr { padding: .7rem .2rem; border-bottom: 1px solid var(--line); }
+  .vz-table td { border: 0; padding: .2rem .7rem; min-width: 0 !important; }
+}
+.vision .how-intro p.src { font-size: .8rem; color: var(--text-3); }
+.vision .how-body > * { min-width: 0; }
+@media (max-width: 820px) { .vz-facts b { font-size: 2rem; } .vision .how-intro h1 { font-size: 2.3rem; } }
+@media (max-width: 820px) { .vision .formhead .navlink[href="#how"] { display: none; } }
+@media (max-width: 820px) { .vz-facts div:last-child { grid-column: auto; } }
